@@ -1,302 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Localizer Simulation</title>
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background-color: #f4f4f4;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    main {
-      flex: 1;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .ruffle-player {
-      max-width: 960px;
-      margin: 0 auto;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    /* Modal styles */
-    .footer-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .footer-separator {
-      width: 1px;
-      height: 1rem;
-      background-color: #999;
-      display: inline-block;
-    }
-
-    .footer-link a {
-      text-decoration: none;
-    }
-
-    .footer-link a:hover {
-      text-decoration: underline;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.6);
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    #fullscreenModal {
-      display: block; /* Show on page load */
-      background-color: rgba(0,0,0,0.6);
-      overflow: auto;
-    }
-
-    .modal-content {
-      background-color: white;
-      margin: 15% auto;
-      padding: 20px;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 400px;
-      text-align: center;
-      position: relative;
-    }
-
-    .close {
-      color: #aaa;
-      float: right;
-      font-size: 28px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .close:hover {
-      color: black;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
-      background: transparent;
-      border: none;
-      font-size: 1.25rem;
-      cursor: pointer;
-      color: #333;
-    }
-
-    footer {
-      background-color: #f4f4f4;
-      color: #333;
-      text-align: center;
-      padding: 1rem;
-      font-size: 0.9rem;
-      border-top: 1px solid #ccc;
-    }
-
-    .social-icons {
-      margin-top: 0.5rem;
-    }
-
-    .social-icons a {
-      color: white;
-      margin: 0 0.5rem;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .social-icons svg {
-      width: 24px;
-      height: 24px;
-      vertical-align: middle;
-      fill: #cc0000;
-      transition: fill 0.3s;
-    }
-
-    .social-icons a:hover svg {
-      fill: red;
-    }
-
-    .footer-note {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      color: #666;
-    }
-
-.sim-title {
-  font-size: 2.5rem;
-  color: #111;
-  margin-bottom: 0.5rem;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-}
-
-.sim-subtext {
-  font-size: 1.1rem;
-  color: #444;
-  line-height: 1.6;
-  margin: 0 0 0.75rem 0;
-}
-
-    .sim-subtext:last-child {
-      margin-bottom: 0;
-    }
-
-    .text-panel {
-      max-width: 960px;
-      margin: 0 auto 2rem auto;
-      padding: 1rem 1.25rem;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      max-height: 220px;
-      overflow-y: auto;
-      text-align: left;
-    }
-
-    .back-button {
-      display: inline-block;
-      padding: 0.5rem 1rem;
-      background-color: #6c757d;
-      color: white;
-      text-decoration: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      transition: background-color 0.3s ease, box-shadow 0.3s ease;
-    }
-}
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Localizer Simulation | Art of Navaids</title>
+<meta name="description" content="Interactive ILS localizer simulation: CSB and SBO radiation patterns, sideband vectors, DDM and CDI at any observation angle.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="top">
+  <h1>Localizer Simulation</h1>
+  <p class="lede">Adjust the transmitter and move the observation point to see how
+    <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr> combine in space to produce
+    <abbr data-tip="ddm">DDM</abbr>. Every readout updates live at the selected azimuth.
+    Hover or tap any underlined term for its definition.</p>
+  <fieldset class="config" aria-label="Antenna array">
+    <label><input type="radio" name="array" value="sf" checked> <span data-tip="array">Single frequency, 14 element array</span></label>
+    <label><input type="radio" name="array" value="df"> <span data-tip="arrayDF">Dual frequency, 14/10 element array</span></label>
+    <span class="dfnote" id="dfNote" hidden>Preview: the clearance transmitter is not modeled yet, so the simulation still shows the single frequency course signal.</span>
+  </fieldset>
+</header>
 
-<!-- Modal -->
-<div id="fullscreenModal" class="modal">
-  <div class="modal-content">
-    <span class="close" onclick="document.getElementById('fullscreenModal').style.display='none'">&times;</span>
-    <h3>For best viewing right-click on the simulation and select "Enter Fullscreen".</h3>
-      </div>
+<main class="sim">
+<div class="leftcol">
+  <section class="panel controls" aria-labelledby="ctl-h">
+    <h2 id="ctl-h"><span data-tip="txadj">Course transmitter adjustments</span></h2>
+    <div id="controls"></div>
+  </section>
+  <section class="panel scope" aria-labelledby="sc-h">
+    <h2 id="sc-h"><span data-tip="scope">Oscilloscope (at transmitter)</span></h2>
+    <div class="scopesel">
+      <label for="scopeSel"><span data-tip="scopein">Test Input</span></label>
+      <select id="scopeSel"><option value="csb">Course CSB</option><option value="sbo">Course SBO</option></select>
+    </div>
+    <div class="scopescreen"><canvas id="scopeCanvas" width="280" height="200" role="img" aria-label="Oscilloscope trace of the selected transmitter output"></canvas></div>
+    <p class="scopenote" id="scopeNote" aria-live="polite"></p>
+  </section>
 </div>
 
-<main>
-  <h2 class="sim-title">Localizer Simulation</h2>
-  <div class="text-panel">
-    <p class="sim-subtext">
-      This simulation demonstrates how Localizer power, modulation, and phase effect the Localizer signal. Knobs and pots are based on the Mark 1 system. The blue rotary knobs do not function due to Flash Player emulation limitations.
-    <br>
-    </p>
-    <p class="sim-subtext">
-      However, SBO can be adusted with the "SBO Pwr" pot. SBO phase can be adjusted in fixed increments (30 or 90 degrees) using the radio (circle) buttons.
-    <br>
-    </p>
-    <p class="sim-subtext">
-      This is a great tool to visualize the relationship of power and width DDM at various observation points. Your observation point can be adjusted using the arrows above the Localizer radiation pattern. 
-    </p>
-    <p class="sim-subtext">
-      The SBO Null can be shifted left or right of centerline by using the arrows below the Localizer Pattern. This effectively simulates trimming a left or right side feedline cable of an antenna pair. This is how you overcome an improperly aligned SBO null by adjusting the CSB modulation balance (Use Bal Cal or Mod Bal). This is known as deriving a centerline. Not ideal but it works. Especially during a flight check when there is no time to cut nulls in the antenna array. 
-    </p>
-    <p class="sim-subtext">
-      Also, make note of the CSB (red) and SBO (green) vectors, and how they combine in space to create the composite vectors in blue. To see the green SBO vectors, you will need to move the observation point off of centerline (since you're in the SBO null). The 1/2 width point is also known as the course edge. It is where full scale deflection should occur on the aircraft ILS indicator. If you need help understanding vectors, I recommend checking out my video on YouTube here: <a href="https://youtu.be/UjxdW8kRZyc?si=f0M6I5VWjQhBRL2h" target="_blank" rel="noopener">
-  Localizer RF Pattern Development</a>.
-    <br>
-    </p>
-    <p class="sim-subtext">
-      Finally, apply 90 degrees of SBO phase with the radio buttons (either advanced or delayed) to see why 0.000 DDM occurs throughout the pattern in the quadrature condition (keep an eye on those blue vectors). We use this quadrature condition during system optimization to determine if the SBO is properly phased to the CSB. If so, any misphase condition from optimum will cause the system to go wide. We don't want misphase in the ILS because it requires more SBO power to achieve the same desired width.
-    </p>
+  <section class="panel pattern" aria-labelledby="pat-h">
+    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern</span></h2>
+    <div class="anglebar">
+      <button type="button" class="step" id="angDown" aria-label="Move observation point toward the 150 Hz side">◀</button>
+      <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">0° (Centerline)</span></button>
+      <button type="button" class="step" id="angUp" aria-label="Move observation point toward the 90 Hz side">▶</button>
+    </div>
+    <div class="patwrap">
+      <canvas id="patternCanvas" width="560" height="470" role="img" aria-label="Polar plot of CSB and SBO radiation patterns with the observation point"></canvas>
+      <span class="hmi" id="hmiBadge" data-tip="hmi" tabindex="0" role="status" hidden>HMI</span>
+    </div>
+    <div class="legend">
+      <span data-tip="csb"><i class="sw csb"></i>CSB</span>
+      <span data-tip="sbo"><i class="sw sbo"></i>SBO</span>
+      <span data-tip="obs"><i class="sw obs"></i>Observation point</span>
+      <span data-tip="obs"><i class="sw lowclr"></i>Low clearance point</span>
+      <span data-tip="eoc"><i class="sw eoc"></i>EoC (2.5°)</span>
+      <span class="muted">Drag the observation point, or use ◀ ▶ or the ← → keys. Click the azimuth box to return to centerline. Angles exaggerated ×1.25; rings show signal strength in dB.</span>
+    </div>
+  </section>
+
+  <div class="rightcol">
+  <section class="panel readouts" aria-labelledby="rd-h">
+    <h2 id="rd-h"><span data-tip="pir">PIR at observation point</span></h2>
+    <div class="lcd" data-tip="pir" aria-label="PIR DDM display">
+      <div class="lcd-mode"><span>LOC</span><span>DDM</span></div>
+      <div class="lcd-pred"><span class="tiny">MODE</span><span id="ddmPred">150</span><span class="tiny">FCTN</span></div>
+      <div class="lcd-val"><span class="sr" id="ddmVal">+0.000</span><svg id="ddmSeg" aria-hidden="true"></svg></div>
+    </div>
+    <table class="nums">
+      <tr><th><span data-tip="mod90">90 Hz mod</span></th><td id="m90"></td></tr>
+      <tr><th><span data-tip="mod150">150 Hz mod</span></th><td id="m150"></td></tr>
+      <tr><th><span data-tip="sdmread">SDM</span></th><td id="sdmVal"></td></tr>
+      <tr><th><span data-tip="rf">RF level</span></th><td id="rfVal"></td></tr>
+      <tr><th><span data-tip="ua">CDI current</span></th><td id="uaVal"></td></tr>
+      <tr><th><span data-tip="width">Course width</span></th><td id="cwVal"></td></tr>
+    </table>
+  </section>
+
+  <section class="panel cdi" aria-labelledby="cdi-h">
+    <h2 id="cdi-h"><span data-tip="cdi">Aircraft Course Deviation Indicator</span></h2>
+    <canvas id="cdiCanvas" width="220" height="220" role="img" aria-label="Aircraft course deviation indicator" data-tip="cdi"></canvas>
+    <p class="hint" id="cdiNote"></p>
+  </section>
   </div>
 
-  <div class="ruffle-player">
-    <embed src="Localizer.swf" width="100%" height="600" type="application/x-shockwave-flash" />
-  </div>
-
-  <!-- Back link below the simulation -->
-  <div style="margin-top: 2rem;">
-  <a href="../" class="back-button">← Back to Dashboard</a>
-</div>
+  <section class="panel vectors" aria-labelledby="vec-h">
+    <h2 id="vec-h"><span data-tip="vectors">CSB and SBO vectors in space (simplified)</span></h2>
+    <canvas id="vectorCanvas" width="760" height="330" role="img" aria-label="Vector diagram of CSB, SBO and resultant signals at the observation point"></canvas>
+    <div class="legend">
+      <span data-tip="csb"><i class="sw csb"></i>CSB</span>
+      <span data-tip="sbo"><i class="sw sbo"></i>SBO</span>
+      <span data-tip="resultant"><i class="sw res"></i>Resultant</span>
+      <span class="muted">Up = in phase with the carrier. Only the in-phase (vertical) part of a sideband becomes detected modulation.</span>
+    </div>
+  </section>
 </main>
 
-
-<footer style="background-color: #f4f4f4; color: #333; text-align: center; padding: 1rem; font-size: 0.9rem; border-top: 1px solid #ccc;">
-  <div class="footer-row">
-    <span>© 2026 Art of NAVAIDs</span>
-    <span class="footer-separator" aria-hidden="true"></span>
-    <span class="footer-link"><a href="#" id="aboutLink" style="font-weight: normal; color: inherit; text-decoration: none;">About</a></span>
-  </div>
-  <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">
-    This site is provided for public educational use. All simulations and materials are for informational purposes only and do not represent official FAA or DoD guidance.
-  </p>
+<footer class="foot">
+  <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal. Based on the original Flash simulation by Carl Rocco (2006).</p>
+  <p><a href="../">← Back to Dashboard</a></p>
 </footer>
 
-<div id="aboutModal" class="modal" aria-hidden="true">
-  <div class="modal-content" role="dialog" aria-modal="true">
-    <button class="modal-close" aria-label="Close About">X</button>
-    <div style="text-align: center; margin-bottom: 1.5rem;">
-      <img src="../images/logo.png" alt="Art of NAVAIDs Logo" style="max-width: 100px; height: auto;">
-    </div>
-    <p style="text-align: center;">Art of NAVAID's delivers technical training for electronics technicians maintaining ground-based navigation systems.</p>
-    <p style="text-align: center;">The simulations seen here were created by Carl Rocco in Adobe Flash software which is now discontinued. This site serves to preserve these programs using an open source Flash Player emulator.</p>
-    <p style="text-align: center;">artofnavaids@duck.com</p>
-  </div>
-</div>
-
-<script>
-  // Auto-close modal after 7 seconds
-  setTimeout(() => {
-    const modal = document.getElementById('fullscreenModal');
-    if (modal) modal.style.display = 'none';
-  }, 7000);
-
-  // About modal functionality
-  const aboutLink = document.getElementById('aboutLink');
-  const aboutModal = document.getElementById('aboutModal');
-  const modalClose = aboutModal.querySelector('.modal-close');
-
-  function openModal(event) {
-    event.preventDefault();
-    aboutModal.classList.add('active');
-    aboutModal.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeModal() {
-    aboutModal.classList.remove('active');
-    aboutModal.setAttribute('aria-hidden', 'true');
-  }
-
-  aboutLink.addEventListener('click', openModal);
-  modalClose.addEventListener('click', closeModal);
-  aboutModal.addEventListener('click', (event) => {
-    if (event.target === aboutModal) {
-      closeModal();
-    }
-  });
-</script>
-
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>
