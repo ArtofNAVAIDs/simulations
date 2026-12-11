@@ -5,11 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Localizer Simulation | Art of Navaids</title>
 <meta name="description" content="Interactive ILS localizer simulation: CSB and SBO radiation patterns, sideband vectors, DDM and CDI at any observation angle.">
+<link rel="icon" type="image/svg+xml" href="../images/logo-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <h1>Localizer Simulation</h1>
+<div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><img src="../images/logo-mark.svg" alt="" width="46" height="46"><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>Localizer Simulation</h1>
+  </div>
+</header>
+<div class="top">
   <p class="lede">Adjust the transmitter and move the observation point to see how
     <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr> combine in space to produce
     <abbr data-tip="ddm">DDM</abbr>. Every readout updates live at the selected azimuth.
@@ -21,7 +31,7 @@
     <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button>
     <button type="button" class="lessonbtn" id="lessonBtn" aria-expanded="false" aria-controls="lessonPanel">Guided lessons</button></span>
   </fieldset>
-</header>
+</div>
 
 <main class="sim">
 <div class="leftcol">
@@ -103,7 +113,7 @@
 
 <footer class="foot">
   <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal.</p>
-  <p><a href="../">← Back to Dashboard</a></p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
 <aside class="lesson" id="lessonPanel" aria-label="Guided lesson" hidden>
