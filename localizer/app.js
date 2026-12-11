@@ -116,7 +116,7 @@
     c_sboPhase: '<b>SBO Phase.</b> SBO RF phase relative to CSB. 0 degrees is assumed to be at optimum in this simulation. At 0° all of the SBO adds to DDM. At ±90° (quadrature) the SBO adds no DDM anywhere, which is how SBO phasing is checked. Any misphase widens the course.',
     pattern: 'Polar plot of field strength from the antenna array, viewed from above with the antenna at the bottom. The 90 Hz side is on the right, the 150 Hz side on the left.',
     obs: '<b>Observation point.</b> Where the PIR is located. Drag it, or step it 1° at a time from 35° on the 150 Hz side to 35° on the 90 Hz side. The EoC (2.5°) is also a stop. In sector 2 (10° to 35°) the point turns burnt orange at the <b>low clearance point</b>: the azimuth with the lowest DDM (microamps) in that sector on each side, as flight inspection reports it.',
-    pir: '<b>PIR, Portable ILS Receiver.</b> The field test receiver used to measure the localizer signal. In DDM mode the large number is the DDM, a <b>unitless index</b> (a ratio from 0 to 1), not a percentage: 0.155 means the 150 Hz and 90 Hz depths differ by 15.5 percentage points (for example 27.75% vs 12.25%). The sign and the predominance window tell you which tone is stronger: <b>+ and 150</b> = 150 Hz predominates (right of course as seen from an approaching aircraft), <b>− and 90</b> = 90 Hz predominates (left of course). Field notation writes this as 0.155/90. 0.000 (no sign, no tone) is on course.',
+    pir: '<b>PIR, Portable ILS Receiver.</b> The field test receiver used to measure the localizer signal. In DDM mode the large number is the DDM, a <b>unitless index</b> (a ratio from 0 to 1), not a percentage: 0.155 means the 150 Hz and 90 Hz depths differ by 15.5 percentage points (for example 27.75% vs 12.25%). The sign and the predominance window tell you which tone is stronger: <b>+ and 150</b> = 150 Hz predominates (right of course as seen from an approaching aircraft), <b>− and 90</b> = 90 Hz predominates (left of course). Field notation writes this as 0.155/90. On course the PIR still shows a sign and a tone at 0.000, because at its higher 0.0001 resolution one tone always predominates slightly; techs record that reading simply as 0.000. The bar graph under the number has one segment turned off to mark the DDM (center = 0, about 0.016 DDM per segment).',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     ident: '<b>Ident Keying.</b> Identification uses a 1020 Hz tone modulated onto the CSB at 8%, transmitted every 30 seconds. The identifier is the letter I followed by the facility’s three-letter code. Identification uses Morse code to tell pilots the ILS is usable. The identification signal is removed from the Localizer whenever: (1) The facility is involved in maintenance activity that could affect the radiated signal. (2) The facility is being operated in a noncommissioned status. (3) The facility is being operated outside it’s reference parameters. Note: The Glide Slope does not transmit identification. Press ▶ to hear an example ident (sound is off until you press it).',
     modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every azimuth reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier with no SBO, so DDM and SDM read 0 and the CDI shows a NAV flag. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
@@ -150,6 +150,9 @@
   function isZero(v) { return Math.abs(v) < 0.0005; }
   function fmtPir(v) { var p = -v; return isZero(p) ? '0.000' : (p < 0 ? '−' : '+') + Math.abs(p).toFixed(3); }
   function predOf(v) { return isZero(v) ? '' : v > 0 ? '90' : '150'; }
+  // The PIR LCD always shows a sign and a predominating tone, even at 0.000: at 0.0001 resolution
+  // something always predominates. In the sim an exact tie (perfect balance) reads as 150 Hz.
+  function pirIs90(v) { return v > 1e-7; }   // internal v: + = 90 Hz
   function withPred(v) { var t = predOf(v); return t ? '/' + t : ''; }
   function dB(pct) { var d = 10 * Math.log10(pct / 100); return '(' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' dB)'; }
 
@@ -643,28 +646,80 @@
   }
 
   // ---- Seven segment digits for the PIR LCD ------------------------------
-  var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', '+': 'g' };
-  function sevenSeg(str) {
-    var cw = 33, h = 44, t = 4.2, out = [], x = 2;
-    var segs = { a: [3, 0, 17, 0], b: [20, 3, 20, 19], c: [20, 25, 20, 41], d: [3, 44, 17, 44], e: [0, 25, 0, 41], f: [0, 3, 0, 19], g: [3, 22, 17, 22] };
-    function line(s, ox, on) {
-      var p = segs[s];
-      out.push('<line x1="' + (ox + p[0] + 2) + '" y1="' + (p[1] + 2) + '" x2="' + (ox + p[2] + 2) + '" y2="' + (p[3] + 2) + '" stroke="' + (on ? '#111' : 'rgba(0,0,0,0.05)') + '" stroke-width="' + t + '" stroke-linecap="round"/>');
+  var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' };
+  // Thales 7010 PIR LCD, drawn after the manual's "PIR Displays" figure: annunciators, MODE/FREQ/FCTN
+  // window, five large digits with a sign, unit annunciators and the 49-segment bar graph.
+  var PIR_INK = '#1c2118', PIR_GHOST = 'rgba(28,33,24,0.07)';
+  function segDigit(ch, x, y, w, h, t, skew) {
+    var on = ch === ' ' ? '' : (SEG[ch] || ''), m = h / 2, out = [];
+    var S = { a: [0, 0, w, 0], b: [w, 0, w, m], c: [w, m, w, h], d: [0, h, w, h], e: [0, m, 0, h], f: [0, 0, 0, m], g: [0, m, w, m] };
+    function X(px, py) { return (x + px + skew * (h - py)).toFixed(1); }
+    'abcdefg'.split('').forEach(function (k) {
+      var q = S[k], g = t * 0.75, hz = q[1] === q[3];
+      var x1 = hz ? q[0] + g : q[0], x2 = hz ? q[2] - g : q[2], y1 = hz ? q[1] : q[1] + g, y2 = hz ? q[3] : q[3] - g;
+      out.push('<line x1="' + X(x1, y1) + '" y1="' + (y + y1) + '" x2="' + X(x2, y2) + '" y2="' + (y + y2) +
+        '" stroke="' + (on.indexOf(k) >= 0 ? PIR_INK : PIR_GHOST) + '" stroke-width="' + t + '" stroke-linecap="round"/>');
+    });
+    return out.join('');
+  }
+  function pirSvg(v) {
+    var p = -v, is90 = pirIs90(v), digits = Math.abs(p).toFixed(3), o = [];
+    function txt(x, y, s, lit, size, anchor) {
+      o.push('<text x="' + x + '" y="' + y + '" font-size="' + (size || 11) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' font-weight="' + (lit ? 700 : 400) + '" fill="' + (lit ? PIR_INK : PIR_GHOST) + '">' + s + '</text>');
     }
-    for (var i = 0; i < str.length; i++) {
-      var ch = str[i];
-      if (ch === ' ') { x += cw; continue; }
-      if (ch === '.') { out.push('<circle cx="' + (x - 3) + '" cy="' + (h + 1.5) + '" r="3" fill="#111"/>'); x += 6; continue; }
-      var on = SEG[ch] || '';
-      if (ch === '+' || ch === '-') {
-        line('g', x, true);
-        if (ch === '+') out.push('<line x1="' + (x + 12) + '" y1="' + 14 + '" x2="' + (x + 12) + '" y2="' + 34 + '" stroke="#111" stroke-width="' + t + '" stroke-linecap="round"/>');
-      } else {
-        'abcdefg'.split('').forEach(function (s) { line(s, x, on.indexOf(s) >= 0); });
-      }
-      x += cw;
+    // bezel and glass
+    o.push('<rect x="0" y="0" width="480" height="150" rx="10" fill="#2b2e30"/>');
+    o.push('<rect x="7" y="7" width="466" height="111" rx="4" fill="#c7cdb9" stroke="#15171a" stroke-width="1.5"/>');
+    o.push('<g font-family="Arial, Helvetica, sans-serif">');
+    // annunciators: mode block, then function block (LOC and DDM lit)
+    var cols = [11, 37, 58, 83];
+    [['LOC', 'GS', 'MB', 'VOR'], ['AUD', '', 'MEM', 'SPL']].forEach(function (r, i) {
+      r.forEach(function (w, j) { if (w) txt(cols[j], 24 + i * 14, w, w === 'LOC', 10); });
+    });
+    o.push('<line x1="9" y1="46" x2="113" y2="46" stroke="' + PIR_INK + '" stroke-width="1.2"/>');
+    [['DDM', 'CH', 'LVL', 'YR'], ['SDM', 'AF', 'RF', 'M-D'], ['MOD', 'SA', 'THD', 'H:M'], ['DEV', 'AZ', 'REC', 'CALC']].forEach(function (r, i) {
+      r.forEach(function (w, j) { txt(cols[j], 61 + i * 14, w, w === 'DDM', 10); });
+    });
+    o.push('<line x1="115" y1="9" x2="115" y2="116" stroke="' + PIR_INK + '" stroke-width="1.2"/>');
+    // MODE / FREQ (predominating tone) / FCTN window
+    txt(138, 21, 'MODE', true, 9, 'middle');
+    o.push('<rect x="118" y="27" width="40" height="70" rx="2" fill="none" stroke="' + PIR_INK + '" stroke-width="1.2"/>');
+    txt(138, 39, 'FREQ', true, 9, 'middle');
+    var tone = is90 ? ' 90' : '150';
+    for (var i = 0; i < 3; i++) o.push(segDigit(tone[i], 123 + i * 11.5, 55, 7, 20, 2.2, 0.1));
+    txt(138, 110, 'FCTN', true, 9, 'middle');
+    o.push('<line x1="161" y1="9" x2="161" y2="116" stroke="' + PIR_INK + '" stroke-width="1.2"/><line x1="164" y1="9" x2="164" y2="116" stroke="' + PIR_INK + '" stroke-width="1.2"/>');
+    // sign: − = 90 Hz, + = 150 Hz predominates
+    o.push('<line x1="171" y1="42" x2="186" y2="42" stroke="' + PIR_INK + '" stroke-width="5" stroke-linecap="round"/>');
+    o.push('<line x1="178.5" y1="34" x2="178.5" y2="50" stroke="' + (is90 ? PIR_GHOST : PIR_INK) + '" stroke-width="5" stroke-linecap="round"/>');
+    // five large digits with a decimal point after each; DDM uses 0.000, so the fifth stays blank
+    var chars = [digits[0], digits[2], digits[3], digits[4], ' '];
+    for (i = 0; i < 5; i++) {
+      var dx = 196 + i * 41;
+      o.push(segDigit(chars[i], dx, 15, 26, 52, 5.2, 0.14));
+      if (i < 4) o.push('<circle cx="' + (dx + 32) + '" cy="68" r="3.2" fill="' + (i === 0 ? PIR_INK : PIR_GHOST) + '"/>');
     }
-    return { svg: out.join(''), w: x + 2, h: h + 6 };
+    o.push('<circle cx="' + (196 + 2 * 41 + 35) + '" cy="27" r="2.6" fill="' + PIR_GHOST + '"/>');   // time colon (unused)
+    // unit annunciators (none used for DDM)
+    [['VOLTS', 'DEG', ''], ['dBm', 'HZ', 'SET'], ['%', 'KHZ', 'BAT'], ['µA', 'MHZ', 'REL']].forEach(function (r, i) {
+      txt(423, 22 + i * 13, r[0], false, 9, 'end'); txt(446, 22 + i * 13, r[1], false, 9, 'end'); if (r[2]) txt(470, 22 + i * 13, r[2], false, 9, 'end');
+    });
+    o.push('</g>');
+    // 49-segment bar graph: every segment on except the one at the DDM (≈0.016 DDM each, + = right = 150 Hz)
+    var off = 24 + Math.max(-24, Math.min(24, Math.round(p / 0.016)));
+    var x0 = 180, pitch = 5.75;
+    o.push('<path d="M168 92 L177 83 L177 101 Z" fill="' + PIR_INK + '"/><path d="M471 92 L462 83 L462 101 Z" fill="' + PIR_INK + '"/>');
+    for (i = 0; i < 49; i++) {
+      var tall = (i - 24) % 5 === 0, sx = x0 + i * pitch;
+      o.push('<rect x="' + sx.toFixed(1) + '" y="' + (tall ? 79 : 84) + '" width="3.4" height="' + (tall ? 25 : 16) + '" fill="' + (i === off ? PIR_GHOST : PIR_INK) + '"/>');
+    }
+    // printed on the case below the glass
+    var cx = x0 + 24 * pitch + 1.7;
+    o.push('<g fill="#e9ecef" font-family="Arial, Helvetica, sans-serif" font-size="12"><text x="' + (cx - 62) + '" y="139" text-anchor="end">90</text>' +
+      '<text x="' + (cx + 62) + '" y="139">150</text></g>');
+    o.push('<path d="M' + (cx - 52) + ' 135 H' + (cx + 52) + ' M' + (cx - 46) + ' 130 L' + (cx - 53) + ' 135 L' + (cx - 46) + ' 140 M' + (cx + 46) + ' 130 L' + (cx + 53) + ' 135 L' + (cx + 46) + ' 140" stroke="#e9ecef" stroke-width="1.4" fill="none"/>');
+    return o.join('');
   }
 
   // ---- Readouts ----------------------------------------------------------
@@ -759,10 +814,9 @@
     el('angText').textContent = angleLabel(state.angle);
     el('angDown').disabled = state.angle <= -ANGLE_MAX;
     el('angUp').disabled = state.angle >= ANGLE_MAX;
-    var dv = fmtPir(r.ddm).replace('−', '-'); if (/^\d/.test(dv)) dv = ' ' + dv;  // blank sign position at 0.000
-    el('ddmVal').textContent = fmtPir(r.ddm);
-    var sg = sevenSeg(dv), svg = el('ddmSeg'); svg.setAttribute('viewBox', '0 0 ' + sg.w + ' ' + sg.h); svg.innerHTML = sg.svg; svg.style.width = (40 * sg.w / sg.h) + 'px';
-    el('ddmPred').textContent = predOf(r.ddm) || '\u00a0';  // keep the empty tone window visible
+    var pv = Math.abs(r.ddm).toFixed(3);
+    el('ddmVal').textContent = (pirIs90(r.ddm) ? '−' : '+') + pv + ' DDM, ' + (pirIs90(r.ddm) ? '90' : '150') + ' Hz predominates';
+    el('pirSvg').innerHTML = pirSvg(r.ddm);
     var p = P();
     el('hmiBadge').hidden = !anyHMI();
     quadBox.checked = p.quad; quadRow.classList.toggle('on', p.quad);

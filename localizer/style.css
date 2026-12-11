@@ -73,14 +73,8 @@ abbr[data-tip],span[data-tip]{text-decoration:underline dotted #8a94a3;text-unde
 }
 
 /* PIR LCD (seven segment) */
-.lcd{display:grid;grid-template-columns:auto auto 1fr;background:#dfeccc;border:2px solid #222;border-radius:5px;color:#111;overflow:hidden;margin-bottom:10px;font-family:Arial,Helvetica,sans-serif}
-.lcd-mode{display:flex;flex-direction:column;justify-content:space-around;font-weight:700;font-size:.85rem;padding:2px 6px;border-right:1.5px solid #222}
-.lcd-mode span+span{border-top:1.5px solid #222}
-.lcd-pred{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1.5px solid #222;padding:0 4px;font-weight:700;font-size:.95rem;line-height:1.05}
-.lcd-pred .tiny{font-size:.5rem}
-.lcd-pred #ddmPred{border:1.5px solid #222;padding:0 2px;margin:2px 0;display:inline-block;width:2.4em;text-align:center}
-.lcd-val{display:flex;align-items:center;justify-content:flex-end;padding:6px 8px}
-.lcd-val svg{height:40px;width:auto;display:block}
+.lcd{margin-bottom:10px;line-height:0}
+.lcd svg{display:block;width:100%;height:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* quadrature switch */
 .quad.track{border-top:0;padding-top:2px;margin-top:0}
@@ -147,7 +141,7 @@ table.mon tr{cursor:help}
 
 /* guided lessons */
 .lessonbtn{font-weight:700;color:var(--title);background:#eaf0fa;border-color:#b9c7de}
-.lessonbtn[aria-expanded="true"]{background:var(--title);color:#fff}
+.lessonbtn[aria-expanded="true"],.lessonbtn[aria-pressed="true"]{background:var(--title);color:#fff}
 .lesson{position:fixed;right:16px;bottom:16px;width:340px;max-width:calc(100vw - 32px);z-index:40;background:#fff;border:1px solid #b9c7de;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,50,.22);display:flex;flex-direction:column;font-size:.9rem}
 .lesson.left{right:auto;left:16px}
 .lesson[hidden]{display:none}
@@ -186,7 +180,6 @@ table.mon tr{cursor:help}
 /* tooltips off: no hover cue (the HMI warning keeps its tooltip) */
 body.notips [data-tip]:not(.hmi){text-decoration:none !important;cursor:inherit}
 body.notips table.mon tr,body.notips .monitor{cursor:default}
-.tipbtn[aria-pressed="false"]{color:var(--muted)}
 body.notips .tiphint{display:none}
 .resetbtn:disabled{opacity:.45;cursor:default}
 .resetbtn.active{background:#fff3e3;color:#b35c00;border-color:#e0a25a}
