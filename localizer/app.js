@@ -119,7 +119,7 @@
     pir: '<b>PIR, Portable ILS Receiver.</b> The field test receiver used to measure the localizer signal. In DDM mode the large number is the DDM, a <b>unitless index</b> (a ratio from 0 to 1), not a percentage: 0.155 means the 150 Hz and 90 Hz depths differ by 15.5 percentage points (for example 27.75% vs 12.25%). The sign and the predominance window tell you which tone is stronger: <b>+ and 150</b> = 150 Hz predominates (right of course as seen from an approaching aircraft), <b>− and 90</b> = 90 Hz predominates (left of course). Field notation writes this as 0.155/90. On course the PIR still shows a sign and a tone at 0.000, because at its higher 0.0001 resolution one tone always predominates slightly; techs record that reading simply as 0.000.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     ident: '<b>Ident Keying.</b> Identification uses a 1020 Hz tone modulated onto the CSB at 8%, transmitted every 30 seconds. The identifier is the letter I followed by the facility’s three-letter code. Identification uses Morse code to tell pilots the ILS is usable. The identification signal is removed from the Localizer whenever: (1) The facility is involved in maintenance activity that could affect the radiated signal. (2) The facility is being operated in a noncommissioned status. (3) The facility is being operated outside it’s reference parameters. Note: The Glide Slope does not transmit identification. Press ▶ to hear an example ident (sound is off until you press it).',
-    modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every azimuth reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier with no SBO, so DDM and SDM read 0 and the CDI shows a NAV flag. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
+    modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every azimuth reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier; 90 Hz, 150 Hz and ident are all off, so SDM reads 0 and the CDI shows a NAV flag. The ident is also removed in the 90 Hz and 150 Hz modes. <b>CSB Only</b>: the SBO is removed; the CSB keeps both tones and the ident at its SDM, so DDM reads the CSB modulation balance (0.000) at every azimuth with no NAV flag. This is HMI. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
     track: '<b>SBO tracks CSB power.</b> In most modern transmitters, adjusting CSB power makes the SBO power follow by the same percentage, so the SBO/CSB power ratio stays fixed and DDM and course width are maintained. Adjusting SBO power by itself still changes the width. Uncheck this to see what happens to DDM and width when CSB power changes alone.',
     moncat: '<b>Equipment category.</b> Selects the Category I, II or III standards and tolerances. Only Course Alignment changes: ±0.010/±0.013 DDM (prealarm/alarm) for CAT I, ±0.006/±0.009 for CAT II and ±0.004/±0.007 for CAT III.',
     monitor: '<b>Monitor.</b> The executive monitor watches the radiated signal against the standards and tolerances for the selected category (CAT I, II or III). A <b>prealarm</b> (amber) is a maintenance alert that a parameter is about to reach a hard <b>alarm</b> (red), which removes the facility from service. Hover a row for its limits. Course Alignment and the widths are in DDM (+ = 150 Hz); RF level is a detected voltage in % of nominal. <b>Width follows alignment:</b> the width monitor looks at the 150 Hz side, so it sees modulation balance too (more 150 Hz reads higher, more 90 Hz lower), so a large alignment error can also cause a width prealarm or alarm. Check Course Alignment first to find the root cause. Clearance rows appear with the dual frequency array.<br><br>* Final tolerance will be established by flight inspection. These values apply to the executive and standby monitors of transmitter one and two.',
@@ -183,10 +183,10 @@
   function P() { return tx[isDF() ? state.edit : 'crs']; }      // transmitter shown in the controls
   function active() { return isDF() ? [tx.crs, tx.clr] : [tx.crs]; }
   function allNormal() { return active().every(function (t) { return t.on && t.modType === 'normal'; }); }
-  function anyHMI() { return active().some(function (t) { return t.on && (t.quad || t.modType !== 'normal'); }); }
+  function anyHMI() { return active().some(function (t) { return t.on && (t.quad || t.modType === 'csb'); }); }
   // SBO power actually transmitted. With tracking on, SBO follows CSB power changes so the
   // SBO/CSB power ratio (and therefore DDM and width) is held; t.sboPwr is the SBO setting.
-  function sboOn(t) { t = t || P(); return t.on && sboEff(t) > 0 && t.modType !== 'rf'; }
+  function sboOn(t) { t = t || P(); return t.on && sboEff(t) > 0 && t.modType !== 'rf' && t.modType !== 'csb'; }
   function sboEff(s) { return s.sboPwr * (s.track ? s.csbPwr / 100 : 1); }
 
   // ---- Model -------------------------------------------------------------
@@ -235,11 +235,13 @@
     }
     var Ac = Math.sqrt(s.csbPwr / 100);                     // carrier (relative)
     // Modulation type: Normal = both tones; 90 Hz / 150 Hz = only that tone, on CSB and SBO;
-    // RF Only = unmodulated carrier, no SBO.
+    // RF Only = unmodulated carrier: 90 Hz, 150 Hz and ident all off, no SBO.
+    // CSB Only = CSB with both tones and ident at its SDM, SBO removed.
     var mt = s.modType || 'normal';
-    var k90 = (mt === 'normal' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'm150') ? 1 : 0;
+    var k90 = (mt === 'normal' || mt === 'csb' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'csb' || mt === 'm150') ? 1 : 0;
+    var sb = mt === 'csb' ? 0 : 1;
     var m90 = k90 * (s.sdm / 100 + s.ddm) / 2, m150 = k150 * (s.sdm / 100 - s.ddm) / 2;
-    var S = S0 * (s.sboMod / 100) * Math.sqrt(sboEff(s) / 100) * cv.ddm(theta) / EDGE_DDM; // SBO sideband, signed
+    var S = sb * S0 * (s.sboMod / 100) * Math.sqrt(sboEff(s) / 100) * cv.ddm(theta) / EDGE_DDM; // SBO sideband, signed
     var ph = (s.sboPhase + (s.quad ? -90 : 0)) * Math.PI / 180;
     var csb90 = Ac * m90, csb150 = Ac * m150;
     var sbo90 = { x: k90 * S * Math.sin(ph), y: k90 * S * Math.cos(ph) };  // y = in phase with carrier
@@ -590,15 +592,15 @@
       var base = H - dy * 0.5, full = (H - dy * 1.5) / 1.81;
       ctx.beginPath();
       for (k = 0; k <= N; k++) {
-        var th = k / N * CYC * D, v = Math.abs(Math.sin(3 * th) - Math.sin(5 * th));
+        var th = k / N * CYC * D, v = sboOn() ? Math.abs(Math.sin(3 * th) - Math.sin(5 * th)) : 0;
         var x = k / N * W, y = base - v * full;
         if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       }
       ctx.stroke();
-      note.innerHTML = '<b>' + txName() + ' SBO:</b> sidebands only, 150 Hz at 180°.';
+      note.innerHTML = sboOn() ? '<b>' + txName() + ' SBO:</b> sidebands only, 150 Hz at 180°.' : '<b>' + txName() + ' SBO:</b> no SBO radiated, flat trace.';
     } else {
       var s = P(), mt = s.on ? s.modType : 'rf';
-      var k90 = (mt === 'normal' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'm150') ? 1 : 0;
+      var k90 = (mt === 'normal' || mt === 'csb' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'csb' || mt === 'm150') ? 1 : 0;
       var Ac = Math.sqrt(s.csbPwr / 100);
       var a90 = Ac * k90 * (s.sdm / 100 + s.ddm) / 2 / 0.2, a150 = Ac * k150 * (s.sdm / 100 - s.ddm) / 2 / 0.2;
       var amp = (H / 2) * 0.82 / 1.81;
@@ -614,7 +616,7 @@
       var bal = -s.ddm, txt;
       if (!s.on) txt = '<b>Transmitter off:</b> no signal.';
       else if (mt === 'rf') txt = '<b>RF Only:</b> no tones, flat trace.';
-      else if (mt !== 'normal') txt = '<b>' + (mt === 'm90' ? '90' : '150') + ' Hz only:</b> one tone, no kiss.';
+      else if (mt === 'm90' || mt === 'm150') txt = '<b>' + (mt === 'm90' ? '90' : '150') + ' Hz only:</b> one tone, no kiss.';
       else if (Math.abs(bal) < 0.0005) txt = '<b>Balanced:</b> the inner lobes just kiss.';
       else if (bal > 0) txt = '<b>Over-kissed:</b> too much 150 Hz.';
       else txt = '<b>Under-kissed:</b> too much 90 Hz.';
@@ -715,7 +717,7 @@
       sdm: c0.sdm * 100,
       rf: c.on ? 100 * Math.sqrt(c.csbPwr / 100) : 0,
       wid: widthDdm(c, cv, EOC),
-      idt: c.on && state.ident === 'keyed' && c.modType !== 'rf' ? 8.0 : 0.0
+      idt: c.on && state.ident === 'keyed' && (c.modType === 'normal' || c.modType === 'csb') ? 8.0 : 0.0
     };
     if (isDF()) {
       v.crf = tx.clr.on ? 100 * Math.sqrt(tx.clr.csbPwr / 100) : 0;
@@ -803,7 +805,7 @@
     el('ctlTitle').textContent = isDF() ? 'Transmitter adjustments' : 'Course transmitter adjustments';
     el('optCsb').textContent = txName() + ' CSB'; el('optSbo').textContent = txName() + ' SBO';
     el('identSel').value = state.ident; identRow.classList.toggle('on', state.ident !== 'keyed');
-    el('identPlay').disabled = state.ident !== 'keyed' || p.modType === 'rf' || !p.on;
+    el('identPlay').disabled = state.ident !== 'keyed' || (p.modType !== 'normal' && p.modType !== 'csb') || !p.on;
     el('identPlay').textContent = identPlaying ? '■ Stop' : '▶ Hear ident';
     el('identSub').textContent = state.ident === 'keyed' ? IDENT_CODE.split('').join(' ') + ' (1020 Hz, every 30 s)' : 'Ident removed from the CSB';
     el('m90').textContent = (r.mod90 * 100).toFixed(1) + ' %';
@@ -948,7 +950,7 @@
   var modRow = document.createElement('div'); modRow.className = 'sel';
   modRow.innerHTML = '<label for="modSel"><span data-tip="modtype">Modulation Type</span></label>' +
     '<div class="selrow"><select id="modSel"><option value="normal">Normal</option><option value="m90">90 Hz</option>' +
-    '<option value="m150">150 Hz</option><option value="rf">RF Only</option></select></div>';
+    '<option value="m150">150 Hz</option><option value="csb">CSB Only</option><option value="rf">RF Only</option></select></div>';
   host.appendChild(modRow);
   el('modSel').addEventListener('change', function (e) { P().modType = e.target.value; render(); });
   el('resetAllBtn').addEventListener('click', function () { stopIdent(); resetAll(); });
