@@ -8,6 +8,7 @@
   var REF = 'Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures before making any adjustment.';
 
   // target: CSS selector, or "ctl:<key>" for a transmitter control row
+  // Order follows transmitter optimization priority: powers, modulations, then phasing.
   var LESSONS = [
     { title: 'Reading the PIR', sf: true, steps: [
       { t: '.lcd', h: 'The DDM display', p: 'The large number is DDM, Difference in Depth of Modulation. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, with no sign or tone because neither predominates.' },
@@ -17,23 +18,29 @@
       { t: '.cdi', h: 'The CDI', p: 'The needle is at full scale (the fifth dot, 150 µA). It always points toward the course: here, on the 90 Hz side, it deflects right, telling the pilot to fly right to get back on centerline.' },
       { t: '.anglebar', h: 'Try the other side', p: 'Step to <b>2.5° on the 150 Hz side</b>. The PIR reads <b>+0.155/150</b> and the needle swings the other way.' }
     ] },
-    { title: 'Kissing pattern (modulation balance)', sf: true, steps: [
-      { t: '.scope', h: 'The balanced CSB', p: 'With <b>Test Input: Course CSB</b>, the scope shows the 90 Hz and 150 Hz tones together, with their mirror image. When the tones are balanced, the inner lobes just touch (kiss) on the center line.', reset: true },
+    { title: 'Powers: RF Level and Sideband Amplitude', sf: true, steps: [
+      { t: '#cwVal', h: 'Nominal width', p: 'Course width reads <b>5.00°</b>: the angle between the two points where DDM reaches 0.155. Localizer course width is tailored: it is set by the runway length (the distance from the localizer to the threshold) and established by flight inspection.', reset: true },
+      { t: 'ctl:csbPwr', h: 'RF Level (CSB power)', p: 'Lower <b>RF Level</b> a few steps. The RF level on the PIR drops, but SBO tracks CSB, so DDM and course width hold. Watch <b>Course RF Level</b> in the Monitor: it reads detected voltage, so it prealarms near 86% power and alarms near 81%. Press <b>↺</b> when done.' },
+      { t: 'ctl:sboPwr', h: 'More SBO narrows the course', p: 'Press <b>▲</b> on Sideband Amplitude (shift-click steps ×10) to about 130%. Watch the width get narrower and the blue SBO lobes grow in the pattern.' },
+      { t: '.lcd', h: 'Off course DDM rises', p: 'Move to 2.5°. DDM is now above 0.155, because more SBO means more DDM for the same angle. Less SBO does the opposite and widens the course. Press <b>↺</b> on Sideband Amplitude when done.' }
+    ] },
+    { title: 'Modulations: SDM and modulation balance', sf: true, steps: [
+      { t: 'ctl:sdm', h: 'SDM', p: 'SDM is always set to 40%. Raise it to 44%: the scope trace grows and the Monitor shows <b>Course SDM ALARM HIGH</b>, but DDM at the Edge of Course stays 0.155. SDM does not move the course. Press <b>↺</b>.', reset: true },
+      { t: '.scope', h: 'The balanced CSB', p: 'With <b>Test Input: Course CSB</b>, the scope shows the 90 Hz and 150 Hz tones together, with their mirror image. When the tones are balanced, the inner lobes just touch (kiss) on the center line.' },
       { t: 'ctl:ddm', h: 'Too much 150 Hz', p: 'Press <b>▲</b> on Modulation Balance about 10 times. On the <b>oscilloscope</b> (Test Input: Course CSB), the inner lobes cross over: an <b>over-kissed</b> pattern.' },
       { t: '.lcd', h: 'The course has moved', p: 'At centerline the PIR now reads a 150 Hz DDM: modulation balance shifts the whole course. In the Monitor tile (CAT I), Course Alignment reaches PRE HIGH at 0.010 and ALARM HIGH at 0.013. Course Width rises with it, because the width monitor looks at the 150 Hz side and also sees the alignment error: at 0.013 Width is in PRE HIGH too. Always check alignment first to find the root cause.' },
       { t: 'ctl:ddm', h: 'Too much 90 Hz', p: 'Press <b>▼</b> until the value passes zero toward 90. On the <b>oscilloscope</b> (Test Input: Course CSB), the inner lobes pull apart and leave a gap: an <b>under-kissed</b> pattern. Press <b>↺</b> to return to nominal.' }
     ] },
-    { title: 'Course width and sideband amplitude', sf: true, steps: [
-      { t: '#cwVal', h: 'Nominal width', p: 'Course width reads <b>5.00°</b>: the angle between the two points where DDM reaches 0.155. Localizer course width is tailored: it is set by the runway length (the distance from the localizer to the threshold) and established by flight inspection.', reset: true },
-      { t: 'ctl:sboPwr', h: 'More SBO narrows the course', p: 'Press <b>▲</b> on Sideband Amplitude (shift-click steps ×10) to about 130%. Watch the width get narrower and the blue SBO lobes grow in the pattern.' },
-      { t: '.lcd', h: 'Off course DDM rises', p: 'Move to 2.5°. DDM is now above 0.155, because more SBO means more DDM for the same angle. Less SBO does the opposite and widens the course.' },
-      { t: 'ctl:csbPwr', h: 'RF Level and tracking', p: 'Reset Sideband Amplitude, then change <b>RF Level</b>. SBO tracks CSB, so the width and DDM hold while the RF level changes.' }
+    { title: 'Phasing: SBO phase', sf: true, steps: [
+      { t: '.anglebar', h: 'Move to the Edge of Course', p: 'Press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>.', reset: true },
+      { t: '.lcd', h: 'Note the DDM', p: 'Write down the PIR reading: <b>−0.155/90</b>. This is the reference you compare against while phasing.' },
+      { t: 'ctl:sboPhase', h: 'Move the SBO phase', p: 'Press <b>▲</b> on SBO Phase to <b>+30°</b> (shift-click steps ×10). The PIR drops to about <b>0.134</b>: only the part of the SBO in phase with the CSB makes DDM. Now try <b>−30°</b>: it drops the same amount.' },
+      { t: '#cwVal', h: 'Misphase widens the course', p: 'At ±30° the course width grows to about <b>5.80°</b> and the Monitor shows Course Width ALARM LOW. DDM at the Edge of Course is highest, and the course narrowest, when the SBO is in phase (0° here). That peak is what phasing looks for. Press <b>↺</b> to restore.' }
     ] },
-    { title: 'Quadrature phasing', sf: true, steps: [
+    { title: 'Quadrature', sf: true, steps: [
       { t: '.quad', h: 'Put the SBO in quadrature', p: 'Check <b>Quadrature</b>. The SBO is now 90° from the CSB, so none of it adds to DDM.', reset: true },
       { t: '.anglebar', h: 'DDM is the same everywhere', p: 'Step the observation point anywhere. The PIR stays at the CSB modulation balance (0.000 at nominal), and the Monitor shows Course Width ALARM LOW. The HMI warning shows on the pattern.' },
       { t: '.vectors', h: 'Why', p: 'Only the in-phase part of the SBO is drawn, so the SBO vectors shrink to nothing in quadrature. Uncheck Quadrature when done.' },
-      { t: 'ctl:sboPhase', h: 'Misphase widens the course', p: 'Move <b>SBO Phase</b> away from 0° (for example to 30°). Less of the SBO is in phase, so DDM off course drops and the course widens. Press ↺ to restore.' },
       { t: '.config', df: true, h: 'Quadrature in dual frequency', p: 'Now select <b>Dual frequency, 14/10 element array</b> at the top of the page. In dual frequency the clearance signal still produces DDM, so quadrature on the course alone does not read 0.000 everywhere. To check course phasing there, select <b>CLR</b> and set the <b>CLR Transmitter</b> to <b>Off</b>; then select <b>CRS</b> and use Quadrature as above. Turn the CLR back on afterwards (or press <b>Reset all adjustments</b>).' }
     ] },
     { title: 'Capture effect (dual frequency)', steps: [
