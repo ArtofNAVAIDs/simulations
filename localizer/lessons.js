@@ -11,24 +11,24 @@
   // Order follows transmitter optimization priority: powers, modulations, then phasing.
   var LESSONS = [
     { title: 'Reading the PIR', sf: true, steps: [
-      { t: '.lcd', h: 'The DDM display', p: 'The large number is DDM, Difference in Depth of Modulation. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but the PIR still shows a sign and a tone: at its finer 0.0001 resolution one tone always predominates, however slightly. You record it simply as 0.000, with no sign.' },
-      { t: '.anglebar', h: 'Move to the Edge of Course', p: 'Press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>.', reset: true },
+      { t: '.lcd', h: 'The DDM display', p: 'The PIR can read DDM, SDM, 90 Hz only, 150 Hz only, and RF level. The large number is set to DDM, Difference in Depth of Modulation, as the primary function, but you can see the other functions below it. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but not always in the real world: at its finer 0.0001 resolution one tone almost always predominates, however slightly. We record DDM to 3 places past the decimal.' },
+      { t: '.anglebar', h: 'Move to the Edge of Course', p: 'Press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>.' },
       { t: '.lcd', h: 'Edge of Course reading', p: 'The PIR now reads <b>−0.155/90</b>. 0.155 DDM is the Edge of Course: the 90 Hz and 150 Hz depths differ by 15.5 percentage points.' },
-      { t: 'table.nums', h: 'Tone depths and SDM', p: '90 Hz reads about <b>27.75%</b> and 150 Hz about <b>12.25%</b>. Their sum, SDM, is still <b>40%</b>: DDM does not change SDM.' },
-      { t: '.cdi', h: 'The CDI', p: 'The needle is at full scale (the fifth dot, 150 µA). It always points toward the course: here, on the 90 Hz side, it deflects right, telling the pilot to fly right to get back on centerline.' },
+      { t: 'table.nums', h: 'Tone depths and SDM', p: '90 Hz reads about <b>27.75%</b> and 150 Hz about <b>12.25%</b>. Their sum, SDM, is still <b>40%</b>: changing the modulation balance or DDM at the transmitters does not change the total modulation between the two tones, known as SDM or Sum of Depth of Modulation.' },
+      { t: '.cdi', h: 'The CDI', p: 'The needle is at full scale (the fifth dot, 150 µA). It always points toward the course from the pilot’s perspective: here, on the 90 Hz side, it deflects right, telling the pilot to fly right to get back on centerline. At the bottom is the course width. Each facility has a <b>Commissioned Width</b> that the localizer should be set to by way of SBO power (Sideband Amplitude); <b>Actual Width</b> below it shows the width with the current settings.' },
       { t: '.anglebar', h: 'Try the other side', p: 'Step to <b>2.5° on the 150 Hz side</b>. The PIR reads <b>+0.155/150</b> and the needle swings the other way.' }
     ] },
     { title: 'Powers: RF Level and Sideband Amplitude', sf: true, steps: [
-      { t: '#cwVal', h: 'Nominal width', p: 'Course width reads <b>5.00°</b>: the angle between the two points where DDM reaches 0.155. Localizer course width is tailored: it is set by the runway length (the distance from the localizer to the threshold) and established by flight inspection.', reset: true },
-      { t: 'ctl:csbPwr', h: 'RF Level (CSB power)', p: 'Lower <b>RF Level</b> a few steps. The RF level on the PIR drops, but SBO tracks CSB, so DDM and course width hold. Watch <b>Course RF Level</b> in the Monitor: it reads detected voltage, so it prealarms near 86% power and alarms near 81%. Press <b>↺</b> when done.' },
-      { t: 'ctl:sboPwr', h: 'More SBO narrows the course', p: 'Press <b>▲</b> on Sideband Amplitude (shift-click steps ×10) to about 130%. Watch the width get narrower and the blue SBO lobes grow in the pattern.' },
-      { t: '.lcd', h: 'Off course DDM rises', p: 'Move to 2.5°. DDM is now above 0.155, because more SBO means more DDM for the same angle. Less SBO does the opposite and widens the course. Press <b>↺</b> on Sideband Amplitude when done.' }
+      { t: '#cwVal', h: 'Nominal width', p: '<b>Actual Width</b> reads <b>5.00°</b>, matching the Commissioned Width: the angle between the two points where DDM reaches 0.155. Localizer course width is tailored: it is set by the runway length (the distance from the localizer to the threshold) and established by flight inspection.', reset: true },
+      { t: 'ctl:csbPwr', h: 'RF Level (CSB power)', p: 'First press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>. Now lower <b>RF Level</b> a few steps. The RF level on the PIR drops, but SBO tracks CSB, so DDM and course width hold. Watch <b>Course RF Level</b> in the Monitor. It reads detected voltage, not power: it reaches <b>PRE LOW at 92.5</b> (85% on the RF Level control) and <b>ALARM LOW at 90.0</b> (81%). When done, press <b>Reset all adjustments</b> below.', reset: true },
+      { t: ['ctl:sboPwr', '#cwVal'], h: 'More SBO narrows the course', p: 'Press <b>▲</b> on Sideband Amplitude (shift-click steps ×10) to about 130%. Watch the <b>Actual Width</b> get narrower and the blue SBO lobes grow in the pattern.' },
+      { t: '.lcd', h: 'Off course DDM rises', p: 'Move to 2.5° Edge of Course on either side. DDM is now above 0.155, because more SBO means more DDM for the same angle. Less SBO does the opposite and widens the course. Press <b>↺</b> on Sideband Amplitude when done.' }
     ] },
     { title: 'Modulations: SDM and modulation balance', sf: true, steps: [
       { t: 'ctl:sdm', h: 'SDM', p: 'SDM is always set to 40%. Raise it to 44%: the scope trace grows and the Monitor shows <b>Course SDM ALARM HIGH</b>, but DDM at the Edge of Course stays 0.155. SDM does not move the course. Press <b>↺</b>.', reset: true },
       { t: '.scope', h: 'The balanced CSB', p: 'With <b>Test Input: Course CSB</b>, the scope shows the 90 Hz and 150 Hz tones together, with their mirror image. When the tones are balanced, the inner lobes just touch (kiss) on the center line.' },
       { t: 'ctl:ddm', h: 'Too much 150 Hz', p: 'Press <b>▲</b> on Modulation Balance about 10 times. On the <b>oscilloscope</b> (Test Input: Course CSB), the inner lobes cross over: an <b>over-kissed</b> pattern.' },
-      { t: '.lcd', h: 'The course has moved', p: 'At centerline the PIR now reads a 150 Hz DDM: modulation balance shifts the whole course. In the Monitor tile (CAT I), Course Alignment reaches PRE HIGH at 0.010 and ALARM HIGH at 0.013. Course Width rises with it, because the width monitor looks at the 150 Hz side and also sees the alignment error: at 0.013 Width is in PRE HIGH too. Always check alignment first to find the root cause.' },
+      { t: '.lcd', h: 'The course has moved', p: 'At centerline the PIR now reads a 150 Hz DDM: modulation balance shifts the whole course. In the Monitor tile (CAT I), Course Alignment reaches PRE HIGH at 0.010 and ALARM HIGH at 0.013. Course Width rises with it, because the width monitor looks at the 150 Hz side and also sees the alignment error. Always check alignment to see if that is the root cause.' },
       { t: 'ctl:ddm', h: 'Too much 90 Hz', p: 'Press <b>▼</b> until the value passes zero toward 90. On the <b>oscilloscope</b> (Test Input: Course CSB), the inner lobes pull apart and leave a gap: an <b>under-kissed</b> pattern. Press <b>↺</b> to return to nominal.' }
     ] },
     { title: 'Phasing: SBO phase', sf: true, steps: [
@@ -58,7 +58,7 @@
   ];
   var el = function (id) { return document.getElementById(id); };
   var panel = el('lessonPanel'), sel = el('lessonSel'), body = el('lessonBody'), btn = el('lessonBtn');
-  var cur = 0, step = 0, hl = null;
+  var cur = 0, step = 0, hl = null, hls = [];
 
   LESSONS.forEach(function (l, i) { var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + l.title; sel.appendChild(o); });
 
@@ -68,12 +68,24 @@
     if (n && (n.tagName === 'SELECT' || n.tagName === 'TD')) n = n.closest('.sel, tr') || n;
     return n;
   }
-  function clearHl() { if (hl) hl.classList.remove('lesson-hl'); hl = null; }
-  function place() {   // keep the panel off the highlighted element when possible
-    panel.classList.remove('left');
-    if (!hl || window.innerWidth <= 720) return;
-    var a = hl.getBoundingClientRect(), b = panel.getBoundingClientRect();
-    if (a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) panel.classList.add('left');
+  function clearHl() { hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); hls = []; hl = null; }
+  function place() {   // keep the panel off the highlighted elements: use the side that covers the least of them
+    panel.classList.remove('left', 'mid');
+    if (!hls.length || window.innerWidth <= 720) return;
+    function covered() {
+      var b = panel.getBoundingClientRect();
+      return hls.reduce(function (sum, n) {
+        var a = n.getBoundingClientRect();
+        return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      }, 0);
+    }
+    if (!covered()) return;
+    var best = '', least = covered();
+    ['left', 'mid'].forEach(function (c) {
+      panel.classList.add(c); var v = covered(); panel.classList.remove(c);
+      if (v < least) { least = v; best = c; }
+    });
+    if (best) panel.classList.add(best);
   }
   function show() {
     var L = LESSONS[cur], s = L.steps[step];
@@ -94,9 +106,10 @@
     el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
     el('lessonBack').disabled = step === 0;
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
-    hl = target(s.t);
+    // t may be one target or a list; the first one is scrolled into view
+    hls = [].concat(s.t).map(target).filter(Boolean); hl = hls[0] || null;
+    hls.forEach(function (n) { n.classList.add('lesson-hl'); });
     if (hl) {
-      hl.classList.add('lesson-hl');
       var r = hl.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) hl.scrollIntoView({ block: window.innerWidth <= 720 ? 'start' : 'center', behavior: 'smooth' });
     }
@@ -112,9 +125,22 @@
   el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); } });
   // Confetti when a lesson is completed (no libraries; a calm message instead for reduced motion)
   function celebrate(title) {
-    var toast = document.createElement('div'); toast.className = 'lesson-done'; toast.setAttribute('role', 'status');
-    toast.textContent = 'Lesson complete: ' + title;
-    document.body.appendChild(toast); setTimeout(function () { toast.remove(); }, 2600);
+    // Square "Lesson complete" card with a trophy; stays up until the student closes it
+    var old = document.querySelector('.lesson-done'); if (old) old.remove();
+    var card = document.createElement('div'); card.className = 'lesson-done'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Lesson complete');
+    card.innerHTML = '<button type="button" class="lesson-done-x" aria-label="Close">×</button>' +
+      '<svg class="trophy" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true">' +
+      '<path d="M18 10h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#F5B301" stroke="#B8860B" stroke-width="2"/>' +
+      '<path d="M18 14H9c0 9 4 14 10 15M46 14h9c0 9-4 14-10 15" fill="none" stroke="#B8860B" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="29" y="39" width="6" height="9" fill="#D99A00"/><rect x="21" y="48" width="22" height="6" rx="1.5" fill="#B8860B"/>' +
+      '<rect x="17" y="54" width="30" height="5" rx="1.5" fill="#8a6508"/><path d="M27 18l2 6M25 16h2" stroke="#fff6cf" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<div class="lesson-done-h">Lesson complete</div><div class="lesson-done-t"></div>';
+    card.querySelector('.lesson-done-t').textContent = title;
+    function closeCard() { card.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') closeCard(); }
+    card.querySelector('.lesson-done-x').addEventListener('click', closeCard);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(card); card.querySelector('.lesson-done-x').focus();
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var c = document.createElement('canvas'), W = window.innerWidth, H = window.innerHeight, d = Math.min(2, window.devicePixelRatio || 1);
     c.className = 'confetti'; c.width = W * d; c.height = H * d; document.body.appendChild(c);
