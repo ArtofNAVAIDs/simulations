@@ -668,8 +668,7 @@
       o.push('<text x="' + x + '" y="' + y + '" font-size="' + (size || 11) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
         ' font-weight="' + (lit ? 700 : 400) + '" fill="' + (lit ? PIR_INK : PIR_GHOST) + '">' + s + '</text>');
     }
-    // bezel and glass
-    o.push('<rect x="0" y="0" width="480" height="150" rx="10" fill="#2b2e30"/>');
+    // LCD glass
     o.push('<rect x="7" y="7" width="466" height="111" rx="4" fill="#c7cdb9" stroke="#15171a" stroke-width="1.5"/>');
     o.push('<g font-family="Arial, Helvetica, sans-serif">');
     // annunciators: mode block, then function block (LOC and DDM lit)
@@ -714,11 +713,6 @@
       var tall = (i - 24) % 5 === 0, sx = x0 + i * pitch;
       o.push('<rect x="' + sx.toFixed(1) + '" y="' + (tall ? 79 : 84) + '" width="3.4" height="' + (tall ? 25 : 16) + '" fill="' + (i === off ? PIR_GHOST : PIR_INK) + '"/>');
     }
-    // printed on the case below the glass
-    var cx = x0 + 24 * pitch + 1.7;
-    o.push('<g fill="#e9ecef" font-family="Arial, Helvetica, sans-serif" font-size="12"><text x="' + (cx - 62) + '" y="139" text-anchor="end">90</text>' +
-      '<text x="' + (cx + 62) + '" y="139">150</text></g>');
-    o.push('<path d="M' + (cx - 52) + ' 135 H' + (cx + 52) + ' M' + (cx - 46) + ' 130 L' + (cx - 53) + ' 135 L' + (cx - 46) + ' 140 M' + (cx + 46) + ' 130 L' + (cx + 53) + ' 135 L' + (cx + 46) + ' 140" stroke="#e9ecef" stroke-width="1.4" fill="none"/>');
     return o.join('');
   }
 
