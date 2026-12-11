@@ -11,7 +11,7 @@
   // Order follows transmitter optimization priority: powers, modulations, then phasing.
   var LESSONS = [
     { title: 'Reading the PIR', sf: true, steps: [
-      { t: '.lcd', h: 'The DDM display', p: 'The large number is DDM, Difference in Depth of Modulation. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but the PIR still shows a sign and a tone: at its finer 0.0001 resolution one tone always predominates, however slightly. You record it simply as 0.000, with no sign. The gap in the bar graph below the number marks the DDM too.' },
+      { t: '.lcd', h: 'The DDM display', p: 'The large number is DDM, Difference in Depth of Modulation. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but the PIR still shows a sign and a tone: at its finer 0.0001 resolution one tone always predominates, however slightly. You record it simply as 0.000, with no sign.' },
       { t: '.anglebar', h: 'Move to the Edge of Course', p: 'Press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>.', reset: true },
       { t: '.lcd', h: 'Edge of Course reading', p: 'The PIR now reads <b>−0.155/90</b>. 0.155 DDM is the Edge of Course: the 90 Hz and 150 Hz depths differ by 15.5 percentage points.' },
       { t: 'table.nums', h: 'Tone depths and SDM', p: '90 Hz reads about <b>27.75%</b> and 150 Hz about <b>12.25%</b>. Their sum, SDM, is still <b>40%</b>: DDM does not change SDM.' },
