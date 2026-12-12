@@ -129,3 +129,10 @@ abbr[data-tip],span[data-tip]{text-decoration:underline dotted #8a94a3;text-unde
 body.notips [data-tip]{text-decoration:none !important;cursor:inherit}
 body.notips .tiphint{display:none}
 body.notips .chk[data-tip]{cursor:pointer}
+
+/* single / second observation point */
+.obs[hidden]{display:none}
+.rightcol>.addobs{flex:none;font-weight:700;color:var(--title);background:#eaf0fa;border:1px dashed #9fb2d0;padding:9px 10px}
+.rightcol>.addobs[aria-pressed="true"]{border-style:solid;background:#f7f9fc;color:var(--muted)}
+body.notips .addobs[data-tip]{cursor:pointer}
+.txsw[hidden]{display:none}

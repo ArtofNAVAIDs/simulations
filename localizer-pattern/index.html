@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
@@ -24,7 +24,7 @@
 <div class="top">
   <p class="lede">See how one <abbr data-tip="pair">antenna pair</abbr> of the 14 element array builds its RF pattern.
     Feed the pair in phase (<abbr data-tip="csb">CSB</abbr>) or 180° out of phase (<abbr data-tip="sbo">SBO</abbr>), pick a pair,
-    and drag the observation points to see the two antenna signals add or cancel. CSB and SBO alone show the RF only (CW) pattern; CSB + SBO adds the 90 Hz and 150 Hz modulation to show how DDM forms in space.
+    and drag the observation point to see the two antenna signals add or cancel. CSB and SBO alone show the RF only (CW) pattern; CSB + SBO adds the 90 Hz and 150 Hz modulation to show how DDM forms in space.
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
     <span class="cfgtext">Single frequency, 14 element array · <span data-tip="freq">110.00 MHz carrier</span></span>
@@ -43,7 +43,7 @@
     <div class="quadrow" id="quadRow" hidden>
       <span class="name"><span data-tip="quadfeed">SBO feed vs CSB</span></span>
       <div class="txsw quadsw" role="group" aria-label="SBO feed phase relative to CSB">
-        <button type="button" id="quad-90" aria-pressed="true">90° <small>Normal</small></button><button type="button" id="quad-0" aria-pressed="false">0° <small>Quadrature</small></button>
+        <button type="button" id="quad-90" aria-pressed="true">Normal</button><button type="button" id="quad-0" aria-pressed="false">Quadrature</button>
       </div>
     </div>
 
@@ -62,9 +62,9 @@
       <tr><th><span data-tip="spacing">Antenna to centerline</span></th><td id="halfVal"></td></tr>
       <tr><th><span data-tip="spacing">Pair spacing</span></th><td id="fullVal"></td></tr>
       <tr><th><span data-tip="lambda">Spacing in λ</span></th><td id="lamVal"></td></tr>
-      <tr><th><span data-tip="lobes">Lobes in ±90°</span></th><td id="lobeVal"></td></tr>
-      <tr><th><span data-tip="dist">Feed amplitude</span></th><td id="ampVal"></td></tr>
-      <tr><th><span data-tip="dist">Feed phase L/R</span></th><td id="phVal"></td></tr>
+      <tr id="lobeRow"><th><span data-tip="lobes">Lobes in ±90°</span></th><td id="lobeVal"></td></tr>
+      <tr id="ampRow"><th><span data-tip="dist">Feed amplitude</span></th><td id="ampVal"></td></tr>
+      <tr id="phRow"><th><span data-tip="dist">Feed phase L/R</span></th><td id="phVal"></td></tr>
     </table>
 
     <label class="chk" data-tip="ampscale"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
@@ -82,7 +82,8 @@
 
   <div class="rightcol">
     <section class="panel obs" id="obsA" aria-labelledby="obsA-h"></section>
-    <section class="panel obs" id="obsB" aria-labelledby="obsB-h"></section>
+    <section class="panel obs" id="obsB" aria-labelledby="obsB-h" hidden></section>
+    <button type="button" class="addobs" id="addB" aria-pressed="false" data-tip="addb">＋ Add observation point B</button>
   </div>
 
   <section class="panel phasor" id="phasorPanel" aria-labelledby="pha-h" hidden>
@@ -109,6 +110,6 @@
 </footer>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

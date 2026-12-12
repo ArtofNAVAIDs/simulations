@@ -44,8 +44,8 @@
   function ampOf(p, feed) { return (feed === 'sbo' ? SBO_AMP : CSB_AMP)[p - 1]; }
 
   // ---- State -------------------------------------------------------------
-  var DEFAULTS = { feed: 'csb', pair: 1, obs: [0, 25], ampScale: false, quad: true, phaObs: 0 };
-  var state = { feed: DEFAULTS.feed, pair: DEFAULTS.pair, obs: DEFAULTS.obs.slice(), ampScale: false, animate: true, quad: true, phaObs: 0 };
+  var DEFAULTS = { feed: 'csb', pair: 1, obs: [0, 25], ampScale: false, quad: true, phaObs: 0, showB: false };
+  var state = { feed: DEFAULTS.feed, pair: DEFAULTS.pair, obs: DEFAULTS.obs.slice(), ampScale: false, animate: true, quad: true, phaObs: 0, showB: false };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) state.animate = false;
 
@@ -182,7 +182,8 @@
 
     // observation points
     state.obs.forEach(function (az, i) {
-      var c = i ? COLORS.obsB : COLORS.obsA, tip = pt(az, R), sg = signals(az);
+      if (i && !state.showB) return;
+      var c = i ? COLORS.obsB : COLORS.obsA, tip = pt(az, R), sg = signals(az), dr = state.showB ? 11 : 14;
       ctx.strokeStyle = c; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
       kinds.forEach(function (kind) {   // where the line meets each pattern
@@ -190,9 +191,9 @@
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(on[0], on[1], 4.5, 0, 2 * Math.PI); ctx.fill();
         ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.stroke();
       });
-      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tip[0], tip[1], 11, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tip[0], tip[1], dr, 0, 2 * Math.PI); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-      text(ctx, i ? 'B' : 'A', tip[0], tip[1] + 1, { align: 'center', base: 'middle', size: 12, bold: true, color: '#fff' });
+      text(ctx, i ? 'B' : 'A', tip[0], tip[1] + 1, { align: 'center', base: 'middle', size: state.showB ? 12 : 14, bold: true, color: '#fff' });
     });
 
     // antenna pair marker at the origin
@@ -276,6 +277,12 @@
              ph: sec.querySelector('.v-ph'), res: sec.querySelector('.v-res'), lph: sec.querySelector('.l-ph'),
              lres: sec.querySelector('.l-res'), rq: sec.querySelector('.r-q'), q: sec.querySelector('.v-q'), qlab: sec.querySelector('.l-q') };
   });
+  // the wave canvas is taller when point A is on its own
+  function sizeWave(t, h) {
+    if (t.wave.h === h) return;
+    var c = t.wave.c; c.width = Math.round(262 * dpr); c.height = Math.round(h * dpr);
+    t.wave.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); t.wave.h = h;
+  }
   function azLabel(a) { return a === 0 ? '0° (Centerline)' : Math.abs(a).toFixed(Number.isInteger(a) ? 0 : 1) + '° ' + (a < 0 ? 'Left' : 'Right'); }
   function sgn(v, dp) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dp); }
 
@@ -326,6 +333,7 @@
   }
   function drawTiles() {
     tiles.forEach(function (t, i) {
+      if (i && !state.showB) return;
       var az = state.obs[i], sg = signals(az);
       t.label.textContent = azLabel(az);
       var pl = sg.path / LAMBDA_IN;
@@ -394,6 +402,7 @@
   function degTxt(v) { return sgn(Math.round(v), 0) + '°'; }
   function drawPhasors() {
     var ctx = pha.ctx, W = pha.w, H = pha.h; clear(pha);
+    if (!state.showB) state.phaObs = 0;
     var az = state.obs[state.phaObs], cw = W / 4, U = 150, US = U * 3.5, P = state.phaObs ? 'B' : 'A';
     var md = modAt(az);
     var titles = ['1. At the feedpoint', '2. At point ' + P + ' (' + azLabel(az) + ')', '3. Superposition of vectors', '4. Resultants at point ' + P];
@@ -468,7 +477,7 @@
         text(ctx, 'so the predominant tone flips.', cw * 3 + 12, 262 + 4 * 18 - 4, { size: 11, color: '#b35c00' });
       else if (Math.abs(md.q90) > 0.005) text(ctx, 'Grey dashed: quadrature part, not detected.', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: COLORS.muted });
     }
-    text(ctx, state.quad ? 'Normal: SBO fed 90° from CSB, space adds the other 90°.' : 'In quadrature: SBO fed in phase, it stays 90° off the carrier.', cw * 3 + 12, H - 16,
+    text(ctx, state.quad ? 'Normal: SBO fed 90° from CSB, space adds 90°.' : 'Quadrature: SBO stays 90° off the carrier.', cw * 3 + 12, H - 16,
          { size: 11, bold: true, color: state.quad ? COLORS.csb : '#b35c00' });
   }
 
@@ -512,6 +521,12 @@
       var b = el(q[0]); b.classList.toggle('on', q[1]); b.setAttribute('aria-pressed', String(q[1]));
     });
     el('quadRow').hidden = !both(); el('phasorPanel').hidden = !both();
+    ['lobeRow', 'ampRow', 'phRow'].forEach(function (id) { el(id).hidden = both(); });   // CSB and SBO each have their own values
+    if (!state.showB) state.phaObs = 0;
+    tiles[1].sec.hidden = !state.showB;
+    document.querySelector('.obssw').hidden = !state.showB;
+    sizeWave(tiles[0], state.showB ? 150 : 270);
+    var ab = el('addB'); ab.textContent = state.showB ? '✕ Remove point B' : '＋ Add observation point B'; ab.setAttribute('aria-pressed', String(state.showB));
     el('halfVal').textContent = halfTxt(p);
     el('fullVal').textContent = fmtIn(spacingIn(p));
     el('lamVal').textContent = (spacingIn(p) / LAMBDA_IN).toFixed(2) + ' λ';
@@ -527,8 +542,8 @@
             '<span><i class="sw fill" style="background:' + hexA(col, 0.07) + ';border-color:' + col + ';border-style:dashed"></i><span data-tip="lobephase">' + n + '− phase lobe</span></span>';
     });
     el('patLegend').innerHTML = lg +
-      '<span class="muted">Rings: relative field 25%, 50%, 75%, 100%.' + (both() ? ' Patterns are the RF of each; SBO drawn at 50% of CSB.' : '') + ' Drag A or B around the plot.</span>';
-    var moved = state.feed !== DEFAULTS.feed || state.pair !== DEFAULTS.pair || state.ampScale || !state.quad ||
+      '<span class="muted">Rings: relative field 25%, 50%, 75%, 100%.' + (both() ? ' Patterns are the RF of each; SBO drawn at 50% of CSB.' : '') + (state.showB ? ' Drag A or B around the plot.' : ' Drag A around the plot.') + '</span>';
+    var moved = state.feed !== DEFAULTS.feed || state.pair !== DEFAULTS.pair || state.ampScale || !state.quad || state.showB ||
                 state.obs[0] !== DEFAULTS.obs[0] || state.obs[1] !== DEFAULTS.obs[1];
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', moved);
     drawPattern(); drawArray(); drawTiles(); updateTable(); if (both()) drawPhasors();
@@ -543,6 +558,7 @@
   el('feed-both').addEventListener('click', function () { state.feed = 'both'; render(); });
   el('quad-90').addEventListener('click', function () { state.quad = true; render(); });
   el('quad-0').addEventListener('click', function () { state.quad = false; render(); });
+  el('addB').addEventListener('click', function () { state.showB = !state.showB; hideTip(); render(); });
   el('pha-0').addEventListener('click', function () { state.phaObs = 0; render(); });
   el('pha-1').addEventListener('click', function () { state.phaObs = 1; render(); });
   el('pairSlider').addEventListener('input', function (e) { setPair(+e.target.value); });
@@ -551,7 +567,7 @@
   el('ampScale').addEventListener('change', function (e) { state.ampScale = e.target.checked; render(); });
   el('animate').addEventListener('change', function (e) { state.animate = e.target.checked; if (state.animate) loop(); });
   el('resetAllBtn').addEventListener('click', function () {
-    state.feed = DEFAULTS.feed; state.pair = DEFAULTS.pair; state.obs = DEFAULTS.obs.slice(); state.ampScale = false; state.quad = true; state.phaObs = 0; render();
+    state.feed = DEFAULTS.feed; state.pair = DEFAULTS.pair; state.obs = DEFAULTS.obs.slice(); state.ampScale = false; state.quad = true; state.phaObs = 0; state.showB = false; render();
   });
 
   // drag observation points on the pattern
@@ -566,7 +582,7 @@
     if (e.button !== 0) return;
     var az = pointerAz(e);
     // grab the nearer point (by angle); ties go to the point that is not on centerline
-    dragIdx = Math.abs(az - state.obs[0]) <= Math.abs(az - state.obs[1]) ? 0 : 1;
+    dragIdx = !state.showB || Math.abs(az - state.obs[0]) <= Math.abs(az - state.obs[1]) ? 0 : 1;
     pat.c.classList.add('dragging');
     try { pat.c.setPointerCapture(e.pointerId); } catch (_) {}
     setObs(dragIdx, az); e.preventDefault();
@@ -598,7 +614,7 @@
     pair: '<b>Antenna pair.</b> Two antennas the same distance either side of the array centerline (1L and 1R, 2L and 2R, and so on). The 14 element array is 7 pairs. Each pair is fed CSB in phase (SIP, Signal In Phase) and SBO out of phase (SOP, Signal Out of Phase), and the array pattern is the sum of all 7 pair patterns.',
     csb: '<b>CSB, Carrier with Sidebands.</b> Fed to both antennas of a pair <b>in phase</b> (0° and 0°). The two signals add on centerline, so the CSB pattern is strongest there.',
     sbo: '<b>SBO, Sidebands Only.</b> Fed to the antennas of a pair <b>180° out of phase</b> (0° and 180°). The two signals cancel on centerline, so the SBO pattern has a null there and its phase reverses from one side to the other.',
-    feed: '<b>Feed.</b> Choose how the active pair is fed. <b>CSB</b>: both antennas in phase. <b>SBO</b>: the right antenna 180° from the left. <b>CSB + SBO with modulation</b>: both together with their 90 Hz and 150 Hz sidebands, the SBO fed 90° (quadrature) from the CSB, and a phasor view of how they form DDM in space. The CSB and SBO RF only views show the unmodulated carrier (CW) pattern of the pair.',
+    feed: '<b>Feed.</b> Choose how the active pair is fed. <b>CSB</b>: both antennas in phase. <b>SBO</b>: the right antenna 180° from the left. <b>CSB + SBO with modulation</b>: both together with their 90 Hz and 150 Hz sidebands, the SBO fed 90° from the CSB (Normal), and a phasor view of how they form DDM in space. The CSB and SBO RF only views show the unmodulated carrier (CW) pattern of the pair.',
     pairsel: '<b>Active pair.</b> Only one pair radiates at a time. Pair 1 (1L/1R) is the innermost pair and pair 7 (7L/7R) the outermost. Wider spacing means more, narrower lobes. You can also click an antenna in the array drawing or a column in the distribution table.',
     freq: '<b>Carrier frequency.</b> Fixed at 110.00 MHz, a wavelength (λ) of about 107.3 in. At this frequency the pairs are 0.6, 2.1, 3.6, 5.1, 6.6, 8.1 and 9.6 λ apart: each pair is 1.5 λ wider than the one inside it.',
     spacing: '<b>Spacing.</b> From the 14 element LPDA array figure: each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
@@ -610,12 +626,13 @@
     pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly.',
     lobephase: '<b>Lobe phase.</b> Next to each null the field reverses phase by 180°. Solid lobes are in phase with the main CSB lobe (or the right SBO lobe); dashed lobes are reversed. For SBO the two lobes beside centerline are opposite in phase, which is what tells the receiver which side it is on once modulation is added.',
     obsA: '<b>Observation point A.</b> A receiver far from the array. Drag A on the pattern or step it with ◀ ▶ (drag moves in 0.5° steps).',
+    addb: 'Add a second observation point (B) to compare two azimuths side by side. Remove it to go back to one larger point.',
     obsB: '<b>Observation point B.</b> A second receiver so you can compare two azimuths. Drag B on the pattern or step it with ◀ ▶.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     pathdiff: '<b>Path difference.</b> How much closer one antenna is to the observation point than the other: spacing × sin(azimuth). One wavelength of path difference is a 360° phase shift.',
     phasediff: '<b>Phase R vs L.</b> How far the right antenna’s signal leads (+) or lags (−) the left antenna’s signal at the observation point: the path difference in degrees plus the feed phase difference (0° CSB, 180° SBO). Near 0° the signals add; near ±180° they cancel.',
     resultant: '<b>Resultant.</b> The sum of the two antenna signals at the observation point, as a percentage of the pair’s maximum (both signals in phase, on boresight), and in dB.',
-    resetall: '<b>Reset all.</b> Back to CSB, pair 1, point A on centerline and point B at 25° right, unscaled, SBO feed Normal.',
+    resetall: '<b>Reset all.</b> Back to CSB, pair 1, one observation point on centerline, unscaled, SBO feed Normal.',
     quadfeed: '<b>SBO feed vs CSB.</b> The phase of the SBO sidebands relative to the CSB where they enter the antennas. <b>Normal (90°)</b> is how a localizer runs: the SBO is fed 90° from the CSB, an out-of-phase pair adds its own 90° in space, so at the observation point the SBO sidebands land in line with the carrier, adding to one tone and taking from the other, and DDM appears off centerline. <b>Quadrature (0°)</b> is what techs call putting the system in quad: it shifts the SBO 90° from normal, which here leaves it in phase with the CSB at the feedpoint. In space it then arrives 90° from the carrier everywhere, the receiver ignores it and DDM stays 0.<br><br>Yes, you put the system in quad by taking the SBO out of quadrature at the feedpoint. You do this with a quadrature line section or electronically through the transmitter. It is not a well known concept, because manuals do not discuss the phase relationship between CSB and SBO in the array. Studying the phasor diagram below should help you understand it.',
     phasors: '<b>Phasors.</b> Each arrow is a signal: its length is the amplitude and its angle the phase relative to the carrier. Each sideband vector stands for the upper and lower sideband pair of that tone. 1: what each antenna is fed: carrier and CSB sidebands in phase (0°), SBO sidebands in quadrature (±90°). 2: at the observation point the farther antenna’s vectors are delayed (rotated clockwise) and the closer antenna’s advanced (counterclockwise). 3: all the 150 Hz vectors add tip to tail, the carriers add, and all the 90 Hz vectors add. 4: the receiver measures each tone’s resultant in line with the resultant carrier; the difference is the DDM.',
     depths: '<b>90 Hz and 150 Hz depth of modulation</b> detected at the point. The receiver measures only the part of each sideband vector that lines up with the carrier, as a % of the carrier. Both are 20% on centerline.',
