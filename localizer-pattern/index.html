@@ -1,295 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Localizer Antenna Pattern Simulation</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background-color: #f4f4f4;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    main {
-      flex: 1;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .ruffle-player {
-      max-width: 960px;
-      margin: 0 auto;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    /* Modal styles */
-    .footer-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .footer-separator {
-      width: 1px;
-      height: 1rem;
-      background-color: #999;
-      display: inline-block;
-    }
-
-    .footer-link a {
-      text-decoration: none;
-    }
-
-    .footer-link a:hover {
-      text-decoration: underline;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.6);
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    #fullscreenModal {
-      display: block; /* Show on page load */
-      background-color: rgba(0,0,0,0.6);
-      overflow: auto;
-    }
-
-    .modal-content {
-      background-color: white;
-      margin: 15% auto;
-      padding: 20px;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 400px;
-      text-align: center;
-      position: relative;
-    }
-
-    .close {
-      color: #aaa;
-      float: right;
-      font-size: 28px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .close:hover {
-      color: black;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
-      background: transparent;
-      border: none;
-      font-size: 1.25rem;
-      cursor: pointer;
-      color: #333;
-    }
-
-    footer {
-      background-color: #f4f4f4;
-      color: #333;
-      text-align: center;
-      padding: 1rem;
-      font-size: 0.9rem;
-      border-top: 1px solid #ccc;
-    }
-
-    .social-icons {
-      margin-top: 0.5rem;
-    }
-
-    .social-icons a {
-      color: white;
-      margin: 0 0.5rem;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .social-icons svg {
-      width: 24px;
-      height: 24px;
-      vertical-align: middle;
-      fill: #cc0000;
-      transition: fill 0.3s;
-    }
-
-    .social-icons a:hover svg {
-      fill: red;
-    }
-
-    .footer-note {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      color: #666;
-    }
-
-.sim-title {
-  font-size: 2.5rem;
-  color: #111;
-  margin-bottom: 0.5rem;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-}
-
-.sim-subtext {
-  font-size: 1.1rem;
-  color: #444;
-  line-height: 1.6;
-  margin: 0 0 0.75rem 0;
-}
-
-    .sim-subtext:last-child {
-      margin-bottom: 0;
-    }
-
-    .text-panel {
-      max-width: 960px;
-      margin: 0 auto 2rem auto;
-      padding: 1rem 1.25rem;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      max-height: 220px;
-      overflow-y: auto;
-      text-align: left;
-    }
-
-.back-button {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  background-color: #6c757d;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.back-button:hover {
-  background-color: #5a6268;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Localizer Array Phasor Lab | Art of Navaids</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Interactive localizer antenna pair simulation: CW RF patterns of each SIP/SOP pair of the 14 element single frequency array, fed CSB (in phase) or SBO (out of phase).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
+<div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><img src="../images/logo-mark.svg" alt="" width="46" height="46"><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>Localizer Array Phasor Lab</h1>
+  </div>
+</header>
+<div class="top">
+  <p class="lede">See how one <abbr data-tip="pair">antenna pair</abbr> of the 14 element array builds its RF pattern.
+    Feed the pair in phase (<abbr data-tip="csb">CSB</abbr>) or 180° out of phase (<abbr data-tip="sbo">SBO</abbr>), pick a pair,
+    and drag the observation points to see the two antenna signals add or cancel. CSB and SBO alone show the RF only (CW) pattern; CSB + SBO adds the 90 Hz and 150 Hz modulation to show how DDM forms in space.
+    <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
+  <div class="config">
+    <span class="cfgtext">Single frequency, 14 element array · <span data-tip="freq">110.00 MHz carrier</span></span>
+    <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
+  </div>
+</div>
 
-<!-- Modal -->
-<div id="fullscreenModal" class="modal">
-  <div class="modal-content">
-    <span class="close" onclick="document.getElementById('fullscreenModal').style.display='none'">&times;</span>
-    <h3>For best viewing right-click on the simulation and select "Enter Fullscreen".</h3>
+<main class="sim">
+  <section class="panel controls" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Antenna pair</h2>
+
+    <div class="txsw feedsw" id="feedSwitch" role="group" aria-label="Feed" data-tip="feed">
+      <button type="button" id="feed-csb" aria-pressed="true">CSB<small>RF only</small></button><button type="button" id="feed-sbo" aria-pressed="false">SBO<small>RF only</small></button><button type="button" id="feed-both" aria-pressed="false">CSB + SBO<small>with modulation</small></button>
+    </div>
+    <div class="quadrow" id="quadRow" hidden>
+      <span class="name"><span data-tip="quadfeed">SBO feed vs CSB</span></span>
+      <div class="txsw quadsw" role="group" aria-label="SBO feed phase relative to CSB">
+        <button type="button" id="quad-90" aria-pressed="true">90° <small>Normal</small></button><button type="button" id="quad-0" aria-pressed="false">0° <small>Quadrature</small></button>
       </div>
-</div>
+    </div>
 
-<main>
-  <h2 class="sim-title">Localizer Antenna Pattern Simulation</h2>
-  <div class="text-panel">
-  <p class="sim-subtext">
-    This simulation illustrates the RF pattern (using an unmodulated carrier or Continuous Wave) for an in-phase localizer antenna pair and the effect of antenna a-spacing. You can click and drag the right antenna to widen the pair. 
-  </p>
-  <p class="sim-subtext">
-  Due to Flash Player emulation limitations, the rotary knob for adjusting the transmission line electrical length of the right antenna is not functional. So by default, the configuration can only represent an in-phase antenna pair, producing the CSB pattern. If the right antenna phase were adjustable by 180 degrees, a null would appear on the centerline, representing the SBO pattern.
-  </p>
-  <p class="sim-subtext">
-  These phase relationships are managed through the antenna distribution unit and the length of the transmission lines. You can click and drag the green or blue dots (observation points) to view the individual antenna signals and the resulting composite signal that emerges when they "space modulate". See how they add or subtract depending on your location.
-  </p>
-  </div>
-  <div class="ruffle-player">
-    <embed src="Localizer_Antenna_Pattern.swf" width="100%" height="600" type="application/x-shockwave-flash" />
+    <div class="pairsel">
+      <label for="pairSlider" class="name"><span data-tip="pairsel">Active pair</span></label>
+      <div class="pairrow">
+        <button type="button" class="step" id="pairDown" aria-label="Previous pair (narrower)">◀</button>
+        <input type="range" id="pairSlider" min="1" max="7" step="1" value="1" list="pairTicks" aria-describedby="pairName">
+        <button type="button" class="step" id="pairUp" aria-label="Next pair (wider)">▶</button>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      <div class="pairname" id="pairName" aria-live="polite">Pair 1 · 1L / 1R</div>
+    </div>
+
+    <table class="nums">
+      <tr><th><span data-tip="spacing">Antenna to centerline</span></th><td id="halfVal"></td></tr>
+      <tr><th><span data-tip="spacing">Pair spacing</span></th><td id="fullVal"></td></tr>
+      <tr><th><span data-tip="lambda">Spacing in λ</span></th><td id="lamVal"></td></tr>
+      <tr><th><span data-tip="lobes">Lobes in ±90°</span></th><td id="lobeVal"></td></tr>
+      <tr><th><span data-tip="dist">Feed amplitude</span></th><td id="ampVal"></td></tr>
+      <tr><th><span data-tip="dist">Feed phase L/R</span></th><td id="phVal"></td></tr>
+    </table>
+
+    <label class="chk" data-tip="ampscale"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
+    <label class="chk" data-tip="animate"><input type="checkbox" id="animate" checked> Animate RF signals</label>
+  </section>
+
+  <section class="panel pattern" aria-labelledby="pat-h">
+    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (RF, viewed from above)</span></h2>
+    <div class="patwrap">
+      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Polar plot of the antenna pair pattern with two observation points"></canvas>
+    </div>
+    <div class="legend" id="patLegend"></div>
+    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale, with the active pair highlighted. Click an antenna to select its pair."></canvas>
+  </section>
+
+  <div class="rightcol">
+    <section class="panel obs" id="obsA" aria-labelledby="obsA-h"></section>
+    <section class="panel obs" id="obsB" aria-labelledby="obsB-h"></section>
   </div>
 
-  <!-- Back link below the simulation -->
-  <div style="margin-top: 2rem;">
-  <a href="../" class="back-button">← Back to Dashboard</a>
-</div>
+  <section class="panel phasor" id="phasorPanel" aria-labelledby="pha-h" hidden>
+    <div class="phahead">
+      <h2 id="pha-h"><span data-tip="phasors">CSB and SBO phasors with 90 Hz and 150 Hz modulation</span></h2>
+      <div class="txsw obssw" role="group" aria-label="Observation point for the phasors">
+        <button type="button" id="pha-0" aria-pressed="true">Point A</button><button type="button" id="pha-1" aria-pressed="false">Point B</button>
+      </div>
+    </div>
+    <canvas id="phasorCanvas" width="1240" height="400" role="img" aria-label="Phasor diagrams of the CSB and SBO from each antenna at the feedpoint and at the observation point, their superposition and the resultants"></canvas>
+    <p class="hint">Counterclockwise is a phase advance (the closer antenna), clockwise is a phase delay (the farther antenna). Dashed arrows are the left antenna, solid arrows the right antenna, thick teal arrows the resultants. Green: carrier sidebands of the CSB, blue: SBO sidebands. Sidebands are drawn 3.5× larger than the carrier so they are readable; the SBO to CSB ratio is a fixed teaching value.</p>
+  </section>
+
+  <section class="panel dist" aria-labelledby="dist-h">
+    <h2 id="dist-h"><span data-tip="dist">14 element amplitude and phase distribution</span></h2>
+    <div class="tablewrap"><table class="disttab" id="distTable"></table></div>
+    <p class="hint">Click a column to select that pair. Spacings and distribution from the 14 element LPDA array (single frequency).</p>
+  </section>
 </main>
 
-
-<footer style="background-color: #f4f4f4; color: #333; text-align: center; padding: 1rem; font-size: 0.9rem; border-top: 1px solid #ccc;">
-  <div class="footer-row">
-    <span>© 2026 Art of NAVAIDs</span>
-    <span class="footer-separator" aria-hidden="true"></span>
-    <span class="footer-link"><a href="#" id="aboutLink" style="font-weight: normal; color: inherit; text-decoration: none;">About</a></span>
-  </div>
-  <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">
-    This site is provided for public educational use. All simulations and materials are for informational purposes only and do not represent official FAA or DoD guidance.
-  </p>
+<footer class="foot">
+  <p>Teaching model only. A single antenna pair in the far field: RF only (CW) for CSB or SBO alone, 90 Hz and 150 Hz modulation for CSB + SBO. Each LPDA element is modeled with a simple cosine pattern.</p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
-<div id="aboutModal" class="modal" aria-hidden="true">
-  <div class="modal-content" role="dialog" aria-modal="true">
-    <button class="modal-close" aria-label="Close About">×</button>
-    <div style="text-align: center; margin-bottom: 1.5rem;">
-      <img src="../images/logo.png" alt="Art of NAVAIDs Logo" style="max-width: 100px; height: auto;">
-    </div>
-    <p style="text-align: center;">Art of NAVAID's delivers technical training for electronics technicians maintaining ground-based navigation systems.</p>
-    <p style="text-align: center;">The simulations seen here were created by Carl Rocco in Adobe Flash software which is now discontinued. This site serves to preserve these programs using an open source Flash Player emulator.</p>
-    <p style="text-align: center;">artofnavaids@duck.com</p>
-  </div>
-</div>
-
-<script>
-  // Auto-close modal after 7 seconds
-  setTimeout(() => {
-    const modal = document.getElementById('fullscreenModal');
-    if (modal) modal.style.display = 'none';
-  }, 7000);
-
-  // About modal functionality
-  const aboutLink = document.getElementById('aboutLink');
-  const aboutModal = document.getElementById('aboutModal');
-  const modalClose = aboutModal.querySelector('.modal-close');
-
-  function openModal(event) {
-    event.preventDefault();
-    aboutModal.classList.add('active');
-    aboutModal.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeModal() {
-    aboutModal.classList.remove('active');
-    aboutModal.setAttribute('aria-hidden', 'true');
-  }
-
-  aboutLink.addEventListener('click', openModal);
-  modalClose.addEventListener('click', closeModal);
-  aboutModal.addEventListener('click', (event) => {
-    if (event.target === aboutModal) {
-      closeModal();
-    }
-  });
-</script>
-
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js?v=6"></script>
 </body>
 </html>
