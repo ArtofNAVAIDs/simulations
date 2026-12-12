@@ -1,22 +1,20 @@
-# Localizer Array Phasor Lab (HTML version)
+# Localizer RF Pattern Development (HTML version)
 
-Folder name stays `localizer-pattern/` so existing links keep working.
+Replaces the Flash `Localizer_Antenna_Pattern.swf`. Folder name stays `localizer-pattern/` so existing links keep working.
+Same design scheme as `../localizer/`. The old Ruffle page is kept as `index_backup.html`.
 
-Replaces the Flash `Localizer_Antenna_Pattern.swf`. Three files, no build step, no libraries.
-Same design scheme as `../localizer/`.
+What it shows: one antenna pair of the 14 element single frequency LPDA array radiating RF only (CW, no modulation).
+- CSB RF only | SBO RF only: the pair fed 0°/0° (in phase) or 0°/180° (out of phase).
+- Pair slider 1-7 plus **All** (all 7 pairs at their distribution amplitudes: the composite array pattern; also click an antenna or a distribution table column).
+- Pattern Linear | dB switch. dB is a rectangular chart, ±40°, 0 to −30 dB, like JO 6750.49B Fig 2-11.
+- Observation point A (drag it on the plot), optional point B, with left antenna, right antenna and resultant shown as waves or as phasors (Waves | Phasors switch in each point panel; the RF page only).
+- Distribution table, optional "Scale by distribution amplitude".
 
-- Files: `index.html`, `style.css`, `app.js`. The old Ruffle page is kept as `index_backup.html`.
-- Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop.
+The CSB + SBO with modulation view lives in `../localizer-space-modulation/`.
+Both pages share the same `app.js` and `style.css` (copies in each folder); `<body data-mode="rf">` or `"mod"` picks the mode.
+If you change one copy, copy it to the other folder too, or let them diverge on purpose.
+Diverged on purpose (Dec 12): the RF copy has the Waves | Phasors view (`drawPhasorTile`, `state.view`), guarded by MODE === "rf" so it is safe to copy across.
 
-What it shows: one antenna pair of the 14 element single frequency LPDA array.
-- CSB RF only | SBO RF only: CW pattern with the pair fed 0°/0° (in phase) or 0°/180° (out of phase).
-- CSB + SBO with modulation: carrier, 90 Hz and 150 Hz sidebands. SBO fed in quadrature (90°, or 0° to show why).
-  Phasor panel: feedpoint, at the point (path delay/advance), superposition, resultants with DDM/SDM.
-- Pair slider 1-7 (also click an antenna or a distribution table column).
-- Two draggable observation points (A, B) with left antenna, right antenna and resultant waves, path difference, phase and resultant level.
-- Distribution table (amplitude and phase), with optional "Scale by distribution amplitude".
-
-Tuning (top of `app.js`): `FREQ_MHZ` (110 MHz, λ ≈ 107.3 in), `HALF` (antenna distance from centerline in inches,
-from the 14 element LPDA figure), `CSB_AMP`, `SBO_AMP`, `ELEMENT_EXP` (element pattern cos^n), `CSB_MOD` (20% per tone), `SBO_SB` (SBO sideband per tone vs carrier, teaching value). Tooltip text is in `TIPS`.
-Colors: CSB #1A9940, SBO #1A52AD, resultant #007A81, left antenna #C2410C, right antenna #7C3AED, point A #78350F, point B #B8860B.
+Tuning (top of `app.js`): `FREQ_MHZ` (110 MHz, λ ≈ 107.3 in), `HALF` (antenna distance from centerline, inches),
+`CSB_AMP`, `SBO_AMP`, `ELEMENT_EXP` (element pattern cos^n; 4 fits the JO 6750.49B Fig 2-11 chart). Composite SBO is scaled (`SBO_K`) so its ±5° peak meets the CSB, as in that chart. Tooltip text is in `TIPS`.
+Bump the `?v=` number on the `app.js` and `style.css` links in `index.html` after each change so browsers reload them.

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Localizer Space Modulation | Art of Navaids</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from one antenna pair, phasors at the feedpoint and in space, and the resulting DDM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body data-mode="mod">
+<div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><img src="../images/logo-mark.svg" alt="" width="46" height="46"><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>Localizer Space Modulation</h1>
+  </div>
+</header>
+<div class="top">
+  <p class="lede">See how DDM forms in space. One <abbr data-tip="pair">antenna pair</abbr> (or the whole array, with All) radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
+    with 90 Hz and 150 Hz sidebands. Follow the phasors from the feedpoint to the observation point, see how the two antennas' phasors add,
+    and watch the 90 Hz and 150 Hz depths split apart off centerline. Switch the SBO feed between Normal and Quadrature to see why the phase between CSB and SBO matters.
+    <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
+  <div class="config">
+    <span class="cfgtext">Single frequency, 14 element array · <span data-tip="freq">110.00 MHz carrier</span></span>
+    <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
+  </div>
+</div>
+
+<main class="sim">
+  <section class="panel controls" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Feed and antenna pair</h2>
+
+    <div class="quadrow" id="quadRow">
+      <span class="name"><span data-tip="quadfeed">SBO feed vs CSB</span></span>
+      <div class="txsw quadsw" role="group" aria-label="SBO feed phase relative to CSB">
+        <button type="button" id="quad-90" aria-pressed="true">Normal</button><button type="button" id="quad-0" aria-pressed="false">Quadrature</button>
+      </div>
+    </div>
+
+    <div class="pairsel">
+      <label for="pairSlider" class="name"><span data-tip="pairsel">Active pair</span></label>
+      <div class="pairrow">
+        <button type="button" class="step" id="pairDown" aria-label="Previous pair (narrower)">◀</button>
+        <input type="range" id="pairSlider" min="1" max="8" step="1" value="1" list="pairTicks" aria-describedby="pairName">
+        <button type="button" class="step" id="pairUp" aria-label="Next pair (wider)">▶</button>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>All</span></div>
+      <div class="pairname" id="pairName" aria-live="polite">Pair 1 · 1L / 1R</div>
+    </div>
+
+    <table class="nums">
+      <tr><th><span data-tip="spacing">Antenna to centerline</span></th><td id="halfVal"></td></tr>
+      <tr><th><span data-tip="spacing">Pair spacing</span></th><td id="fullVal"></td></tr>
+      <tr><th><span data-tip="lambda">Spacing in λ</span></th><td id="lamVal"></td></tr>
+    </table>
+
+    <h3 class="subh"><span data-tip="dist" id="distHead">Pair distribution</span></h3>
+    <table class="nums dnums">
+      <tr class="csbr"><th><span data-tip="dist">CSB amplitude</span></th><td id="csbAmpVal"></td></tr>
+      <tr class="csbr"><th><span data-tip="dist">CSB phase L / R</span></th><td id="csbPhVal"></td></tr>
+      <tr class="sbor"><th><span data-tip="dist">SBO amplitude</span></th><td id="sboAmpVal"></td></tr>
+      <tr class="sbor"><th><span data-tip="sbophase">SBO phase L / R</span></th><td id="sboPhVal"></td></tr>
+    </table>
+
+    <label class="chk" data-tip="ampscale"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
+    <label class="chk" data-tip="animate"><input type="checkbox" id="animate" checked> Animate RF signals</label>
+  </section>
+
+  <section class="panel pattern" aria-labelledby="pat-h">
+    <div class="pathead">
+      <h2 id="pat-h"><span data-tip="pattern">Radiation patterns, CSB and SBO</span></h2>
+      <div class="txsw viewsw" role="group" aria-label="Pattern view" data-tip="patview">
+        <button type="button" id="pv-polar" aria-pressed="true">Polar</button><button type="button" id="pv-db" aria-pressed="false">dB chart</button>
+      </div>
+    </div>
+    <div class="patwrap">
+      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Polar plot of the antenna pair pattern with two observation points"></canvas>
+    </div>
+    <div class="legend" id="patLegend"></div>
+    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale, with the active pair highlighted. Click an antenna to select its pair."></canvas>
+  </section>
+
+  <div class="rightcol">
+    <section class="panel obs" id="obsA" aria-labelledby="obsA-h"></section>
+    <section class="panel obs" id="obsB" aria-labelledby="obsB-h" hidden></section>
+    <button type="button" class="addobs" id="addB" aria-pressed="false" data-tip="addb">＋ Add observation point B</button>
+  </div>
+
+  <section class="panel phasor" id="phasorPanel" aria-labelledby="pha-h">
+    <div class="phahead">
+      <h2 id="pha-h"><span data-tip="phasors">CSB and SBO phasors with 90 Hz and 150 Hz modulation</span></h2>
+      <div class="phaaz">
+        <span class="name"><span class="dot" id="phaDot">A</span><span data-tip="phaaz">Azimuth</span></span>
+        <button type="button" class="step" id="phaAzDown" aria-label="Move the point 1 degree left">◀</button>
+        <input type="range" id="phaAz" min="-90" max="90" step="0.5" value="0" aria-label="Azimuth of the observation point shown in the phasors">
+        <button type="button" class="step" id="phaAzUp" aria-label="Move the point 1 degree right">▶</button>
+        <button type="button" class="phaazval" id="phaAzVal" data-tip="azbox">0° (Centerline)</button>
+      </div>
+      <div class="txsw obssw" role="group" aria-label="Observation point for the phasors">
+        <button type="button" id="pha-0" aria-pressed="true">Point A</button><button type="button" id="pha-1" aria-pressed="false">Point B</button>
+      </div>
+    </div>
+    <canvas id="phasorCanvas" width="1240" height="400" role="img" aria-label="Phasor diagrams of the CSB and SBO from each antenna at the feedpoint and at the observation point, their phasor addition and the resultants"></canvas>
+    <p class="hint">Counterclockwise is a phase advance (the closer antenna), clockwise is a phase delay (the farther antenna). Dashed arrows are the left antenna, solid arrows the right antenna, thick teal arrows the resultants. Green: carrier sidebands of the CSB, blue: SBO sidebands. Sidebands are drawn <span id="sbScale">3.5×</span> larger than the carrier so they are readable; the SBO to CSB ratio is a fixed teaching value.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Teaching model only. One antenna pair, or all 14 antennas (All), in the far field, radiating CSB and SBO with 90 Hz and 150 Hz modulation. Each LPDA element is modeled with a cos⁴ pattern, which matches the roll-off in JO 6750.49B Fig. 2-11. For a single pair the SBO to CSB ratio is a fixed teaching value; with all pairs it is set so DDM is 0.155 at 2° (4° course width). For the RF patterns on their own, see <a href="../localizer-pattern/">Localizer RF Pattern Development</a>.</p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js?v=10"></script>
+</body>
+</html>

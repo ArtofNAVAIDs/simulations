@@ -112,6 +112,7 @@
     c_sdm: '<b>SDM, Sum of Depth of Modulation.</b> Total CSB modulation, 90 Hz % + 150 Hz %. Changing SDM changes the sideband levels but not the course. This is always set to 40% in the Localizer.',
     c_sboMod: '<b>SBO % Mod.</b> SBO Percent of Modulation. This is always 100%. It is not adjustable in most systems.',
     c_csbPwr: '<b>RF Level.</b> CSB RF Power from the transmitter. This is often around 15W. Changes to CSB output power cause SBO to track in most modern transmitters to maintain the power ratios between the two. This simulation does the same: when RF Level changes, Sideband Amplitude follows by the same percentage, so DDM and course width are maintained.',
+    c_clrCsbPwr: '<b>RF Level.</b> Clearance (CLR) CSB RF Power from the transmitter. Nominal is about 7.5 W. Changes to CSB output power cause SBO to track in most modern transmitters to maintain the power ratios between the two. This simulation does the same: when RF Level changes, Sideband Amplitude follows by the same percentage, so DDM and course width are maintained.',
     c_sboPwr: '<b>Sideband Amplitude.</b> SBO RF Power from the transmitter. This is often in the milliwatt (mW) range. Changes to SBO output power affect the width of the localizer. More power decreases width. Less power widens the width. Note that when off course (not at centerline), DDM goes up when the width is narrowed and vice versa.',
     c_sboPhase: '<b>SBO Phase.</b> SBO RF phase relative to CSB. 0 degrees is assumed to be at optimum in this simulation. At 0° all of the SBO adds to DDM. At ±90° (quadrature) the SBO adds no DDM anywhere, which is how SBO phasing is checked. Any misphase widens the course.',
     pattern: 'Polar plot of field strength from the antenna array, viewed from above with the antenna at the bottom. The 90 Hz side is on the right, the 150 Hz side on the left.',
@@ -674,7 +675,7 @@
     o.push('<g font-family="Arial, Helvetica, sans-serif">');
     // mode and function annunciators
     txt(43, 38, 'LOC', 25); txt(43, 88, 'DDM', 25);
-    o.push('<line x1="1" y1="52" x2="86" y2="52"' + L + '/><line x1="86" y1="1" x2="86" y2="107"' + L + '/>');
+    o.push('<line x1="1" y1="52" x2="86" y2="52"' + L + '/>');
     // MODE / FREQ (predominating tone) / FCTN window
     txt(117, 17, 'MODE', 11);
     o.push('<rect x="86" y="24" width="62" height="62" fill="none"' + L + '/>');
@@ -798,6 +799,8 @@
     quadBox.checked = p.quad; quadRow.classList.toggle('on', p.quad);
     el('modSel').value = p.modType; modRow.classList.toggle('on', p.modType !== 'normal');
     el('txOnSel').value = p.on ? 'on' : 'off'; txOnRow.classList.toggle('on', !p.on);
+    var rfTip = document.querySelector('#val-csbPwr').closest('.ctl').querySelector('[data-tip]');
+    rfTip.setAttribute('data-tip', isDF() && state.edit === 'clr' ? 'c_clrCsbPwr' : 'c_csbPwr');
     el('txOnLbl').textContent = isDF() ? (state.edit === 'clr' ? 'CLR Transmitter' : 'CRS Transmitter') : 'Course Transmitter';
     // Transmitter switch (dual frequency only) and labels that follow it
     el('txSwitch').hidden = !isDF();
@@ -916,7 +919,6 @@
     row.innerHTML =
       '<span class="name"><span data-tip="' + c.tip + '">' + c.name + '</span></span>' +
       '<output class="val" id="val-' + c.key + '" aria-live="polite"></output>' +
-      '<span class="sub">' + c.sub + '</span>' +
       '<div class="btns">' +
       '<button type="button" aria-label="Decrease ' + c.name + '">▼</button>' +
       '<button type="button" aria-label="Increase ' + c.name + '">▲</button>' +

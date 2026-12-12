@@ -1,4 +1,4 @@
-/* Localizer Array Phasor Lab - Art of Navaids
+/* Localizer RF Pattern Development and Localizer Space Modulation - Art of Navaids
  * Plain JavaScript, no libraries. Works offline and on GitHub Pages.
  *
  * Teaching model
@@ -18,12 +18,15 @@
  */
 (function () {
   'use strict';
+  // Shared by two pages: data-mode="rf" (RF Pattern Development: CSB / SBO RF only) and
+  // data-mode="mod" (Space Modulation: CSB + SBO with 90/150 Hz modulation).
+  var MODE = document.body.getAttribute('data-mode') === 'mod' ? 'mod' : 'rf';
 
   // ---- Fixed values ------------------------------------------------------
   var FREQ_MHZ = 110.0;                                   // carrier used for all spacings
   var LAMBDA_IN = 299792458 / (FREQ_MHZ * 1e6) / 0.0254;  // wavelength in inches (about 107.3)
   var ANGLE_MAX = 90;                                     // plot covers +/-90 deg
-  var ELEMENT_EXP = 1;                                    // element pattern cos(theta)^n
+  var ELEMENT_EXP = 4;                                    // element pattern cos(theta)^n; 4 fits the JO 6750.49B Fig 2-11 chart (LPDA elements are directive)
   var SBO_LEVEL = 0.5;                                    // SBO field relative to CSB in CSB + SBO mode (drawing only)
 
   // Distance of each antenna from centerline, inches (14 element LPDA array figure).
@@ -42,10 +45,14 @@
   function halfTxt(p) { var h = HALF[p - 1]; return h[0] + ' ' + h[1] + '/' + h[2] + ' in'; }
   function spacingIn(p) { return 2 * halfIn(p); }
   function ampOf(p, feed) { return (feed === 'sbo' ? SBO_AMP : CSB_AMP)[p - 1]; }
+  var ALL = 8;   // pair slider position 8: all 7 pairs radiating together (composite)
+  function isAll(p) { return (p || state.pair) === ALL; }
+  var CSB_SUM = CSB_AMP.reduce(function (a, b) { return a + b; }, 0);
+  var SBO_K = 1;   // composite SBO scale, set below so the SBO peak meets the CSB there (as in JO 6750.49B Fig 2-11)
 
   // ---- State -------------------------------------------------------------
-  var DEFAULTS = { feed: 'csb', pair: 1, obs: [0, 25], ampScale: false, quad: true, phaObs: 0, showB: false };
-  var state = { feed: DEFAULTS.feed, pair: DEFAULTS.pair, obs: DEFAULTS.obs.slice(), ampScale: false, animate: true, quad: true, phaObs: 0, showB: false };
+  var DEFAULTS = { feed: MODE === 'mod' ? 'both' : 'csb', pair: 1, obs: [0, 25], ampScale: false, quad: true, phaObs: 0, showB: false, view: 'waves', scale: 'lin' };
+  var state = { feed: DEFAULTS.feed, pair: DEFAULTS.pair, obs: DEFAULTS.obs.slice(), ampScale: false, animate: true, quad: true, phaObs: 0, showB: false, view: 'waves', scale: 'lin' };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) state.animate = false;
 
@@ -62,14 +69,33 @@
   // feedPt true: at the feedpoint (no path difference, no element pattern).
   function field(theta, kind, p, feedPt) {
     p = p || state.pair;
+    if (isAll(p)) return fieldAll(theta, kind, feedPt);
     var d = spacingIn(p), psi = feedPt ? 0 : 360 * d * Math.sin(theta * D2R) / LAMBDA_IN;
     var a = 0.5 * (feedPt ? 1 : element(theta)) * level(kind, p);
     var phL = feedPhase(kind, 'L') - psi / 2, phR = feedPhase(kind, 'R') + psi / 2;
     var re = a * (Math.cos(phL * D2R) + Math.cos(phR * D2R)), im = a * (Math.sin(phL * D2R) + Math.sin(phR * D2R));
     // signed array factor: + = same phase as the centerline/right-side reference, - = reversed 180 deg
     var af = kind === 'sbo' ? Math.sin(psi / 2 * D2R) : Math.cos(psi / 2 * D2R);
-    return { psi: psi, path: d * Math.sin(theta * D2R), a: a, phL: phL, phR: phR, re: re, im: im,
+    return { psi: psi, path: d * Math.sin(theta * D2R), a: a, aL: a, aR: a, phL: phL, phR: phR, re: re, im: im,
              res: Math.hypot(re, im), phRes: Math.atan2(im, re) / D2R, signed: 2 * a * af };
+  }
+  // resultant color: the RF page draws it in the pattern color (CSB green, SBO blue)
+  function resCol() { return MODE === 'rf' && !both() ? COLORS[state.feed] : COLORS.res; }
+  // All 7 pairs at their distribution amplitudes. Each side (7 antennas) is summed to one phasor.
+  // Normalized so the CSB on centerline is 1.0 (each side 0.5), the same scale as one pair.
+  function fieldAll(theta, kind, feedPt) {
+    var e = feedPt ? 1 : element(theta), s = feedPt ? 0 : Math.sin(theta * D2R), k = 0.5 / CSB_SUM * e * (kind === 'sbo' ? SBO_K : 1);
+    var L = [0, 0], R = [0, 0], antsL = [], antsR = [];
+    for (var p = 1; p <= 7; p++) {
+      var psi = 360 * spacingIn(p) * s / LAMBDA_IN, m = k * ampOf(p, kind);
+      var l = [m, FEED[kind].L - psi / 2], r = [m, FEED[kind].R + psi / 2];
+      antsL.push(l); antsR.push(r);
+      L = cadd(L, cx(l[0], l[1])); R = cadd(R, cx(r[0], r[1]));
+    }
+    var re = L[0] + R[0], im = L[1] + R[1];
+    // signed: CSB sums along 0 deg, SBO along -90 deg (the same reference as one pair)
+    return { psi: null, path: null, a: cmag(L), aL: cmag(L), aR: cmag(R), phL: cang(L), phR: cang(R), re: re, im: im,
+             res: Math.hypot(re, im), phRes: Math.atan2(im, re) / D2R, signed: kind === 'sbo' ? -im : re, antsL: antsL, antsR: antsR };
   }
   function signals(theta, p) { return field(theta, both() ? 'csb' : state.feed, p); }
   // ---- CSB + SBO with 90/150 Hz modulation -----------------------------------
@@ -83,6 +109,11 @@
   function cadd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
   function cmag(a) { return Math.hypot(a[0], a[1]); }
   function cang(a) { return Math.atan2(a[1], a[0]) / D2R; }
+  (function () {   // composite SBO scale: SBO peak (near +/-5 deg) equal to the CSB at that angle
+    var best = 0, at = 5;
+    for (var t = 0.5; t <= 15; t += 0.05) { var v = Math.abs(fieldAll(t, 'sbo').signed); if (v > best) { best = v; at = t; } }
+    SBO_K = Math.abs(fieldAll(at, 'csb').signed) / best;
+  })();
   // vectors for one antenna: [amplitude, phase deg]. feedPt: no path difference and no element pattern.
   function antVecs(theta, side, feedPt) {
     var p = state.pair, psi = feedPt ? 0 : 360 * spacingIn(p) * Math.sin(theta * D2R) / LAMBDA_IN;
@@ -132,12 +163,70 @@
   function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function el(id) { return document.getElementById(id); }
 
-  var pat = setup('patternCanvas'), arr = setup('arrayCanvas'), pha = setup('phasorCanvas');
+  var pat = setup('patternCanvas'), arr = setup('arrayCanvas'), pha = document.getElementById('phasorCanvas') ? setup('phasorCanvas') : null;
 
   // ---- Radiation pattern -------------------------------------------------
   var geom = null;
+  // relative field of a pattern as a fraction of its reference: 1.0 = one pair at full strength, or the composite CSB on course
+  function fullOf(kind) { return isAll() ? 1 : level(kind, state.pair); }
+  var DB_MIN = -30, DB_AZ = 40;
+  function toDb(v) { return v <= 0 ? DB_MIN : Math.max(DB_MIN, 20 * Math.log10(v)); }
+  // dB view: a rectangular chart like JO 6750.49B Fig 2-11, +/-40 deg, 0 to -30 dB
+  function drawPatternDb() {
+    var ctx = pat.ctx, W = pat.w, H = pat.h;
+    var x0 = 46, x1 = W - 16, y0 = 30, y1 = H - 36;
+    geom = { db: true, x0: x0, x1: x1 };
+    function X(az) { return x0 + (az + DB_AZ) / (2 * DB_AZ) * (x1 - x0); }
+    function Y(db) { return y0 + db / DB_MIN * (y1 - y0); }
+    ctx.lineWidth = 1;
+    for (var a = -DB_AZ; a <= DB_AZ; a += 5) {
+      ctx.strokeStyle = a === 0 ? COLORS.gridDark : COLORS.grid; ctx.beginPath(); ctx.moveTo(X(a), y0); ctx.lineTo(X(a), y1); ctx.stroke();
+      if (a % 10 === 0) text(ctx, Math.abs(a) + '°', X(a), y1 + 6, { align: 'center', base: 'top', size: 11, color: COLORS.muted });
+    }
+    for (var d = 0; d >= DB_MIN; d -= 5) {
+      ctx.strokeStyle = d === 0 ? '#c3cad4' : COLORS.grid; ctx.beginPath(); ctx.moveTo(x0, Y(d)); ctx.lineTo(x1, Y(d)); ctx.stroke();
+      text(ctx, d + ' dB', x0 - 6, Y(d), { align: 'right', base: 'middle', size: 11, color: COLORS.muted });
+    }
+    text(ctx, 'Left Side (150)', x0 + 4, 18, { size: 13, bold: true });
+    text(ctx, 'Right Side (90)', x1 - 4, 18, { size: 13, bold: true, align: 'right' });
+    text(ctx, 'Azimuth', (x0 + x1) / 2, y1 + 21, { align: 'center', base: 'top', size: 11, color: COLORS.muted });
+    var kinds = both() ? ['csb', 'sbo'] : [state.feed];
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0 - 2, x1 - x0, y1 - y0 + 4); ctx.clip();
+    kinds.forEach(function (kind) {
+      var col = COLORS[kind], full = fullOf(kind), pts = [], prev = null;
+      for (var t = -DB_AZ; t <= DB_AZ + 1e-9; t += 0.1) {
+        var sg = field(t, kind).signed; pts.push([X(t), Y(toDb(Math.abs(sg) / full)), sg >= 0]);
+      }
+      ctx.beginPath(); ctx.moveTo(pts[0][0], y1); pts.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(pts[pts.length - 1][0], y1); ctx.closePath();
+      ctx.fillStyle = hexA(col, 0.10); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      var i = 0;
+      while (i < pts.length - 1) {   // solid where the field is + phase, dashed where it is - phase
+        var sgn0 = pts[i][2], j = i;
+        ctx.setLineDash(sgn0 ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]);
+        while (j < pts.length - 1 && pts[j + 1][2] === sgn0) { j++; ctx.lineTo(pts[j][0], pts[j][1]); }
+        if (j < pts.length - 1) { j++; ctx.lineTo(pts[j][0], pts[j][1]); }
+        ctx.stroke(); i = j;
+      }
+      ctx.setLineDash([]);
+    });
+    ctx.restore();
+    state.obs.forEach(function (az, i) {
+      if (i && !state.showB) return;
+      var c = i ? COLORS.obsB : COLORS.obsA, out = Math.abs(az) > DB_AZ, x = X(Math.max(-DB_AZ, Math.min(DB_AZ, az))), dr = state.showB ? 10 : 12;
+      ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(out ? [4, 4] : []);
+      ctx.beginPath(); ctx.moveTo(x, y0 - 2); ctx.lineTo(x, y1); ctx.stroke(); ctx.setLineDash([]);
+      if (!out) kinds.forEach(function (kind) {
+        var y = Y(toDb(Math.abs(field(az, kind).signed) / fullOf(kind)));
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.stroke();
+      });
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y0 - 2, dr, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      text(ctx, i ? 'B' : 'A', x, y0 - 1, { align: 'center', base: 'middle', size: 12, bold: true, color: '#fff' });
+    });
+  }
   function drawPattern() {
     var ctx = pat.ctx, W = pat.w, H = pat.h; clear(pat);
+    if (state.scale === 'db') return drawPatternDb();
     var ox = W / 2, oy = H - 14, R = Math.min(W / 2 - 46, H - 50);
     geom = { ox: ox, oy: oy, R: R };
     function pt(theta, r) { var a = theta * D2R; return [ox + r * Math.sin(a), oy - r * Math.cos(a)]; }
@@ -196,9 +285,9 @@
       text(ctx, i ? 'B' : 'A', tip[0], tip[1] + 1, { align: 'center', base: 'middle', size: state.showB ? 12 : 14, bold: true, color: '#fff' });
     });
 
-    // antenna pair marker at the origin
+    // antenna pair (or the whole array) marker at the origin
     ctx.fillStyle = COLORS.array;
-    ctx.fillRect(ox - 12, oy + 3, 5, 9); ctx.fillRect(ox + 7, oy + 3, 5, 9);
+    if (isAll()) ctx.fillRect(ox - 16, oy + 5, 32, 5); else { ctx.fillRect(ox - 12, oy + 3, 5, 9); ctx.fillRect(ox + 7, oy + 3, 5, 9); }
   }
 
   // ---- Array to scale ----------------------------------------------------
@@ -213,9 +302,12 @@
     text(ctx, '℄', cx, 10, { align: 'center', size: 12, color: COLORS.muted, base: 'top' });
     for (var p = 1; p <= 7; p++) {
       [-1, 1].forEach(function (side) {
-        var x = cx + side * halfIn(p) * scale, on = p === state.pair;
+        var x = cx + side * halfIn(p) * scale, on = p === state.pair || isAll();
         arrGeom.push({ x: x, pair: p });
-        ctx.fillStyle = on ? col : '#fff'; ctx.strokeStyle = on ? col : COLORS.idle; ctx.lineWidth = on ? 2 : 1.5;
+        // RF page: the active antennas take the colors of their own waves and vectors
+        var ac = on && MODE === 'rf' && !both() ? (side < 0 ? COLORS.left : COLORS.right) : col;
+        // all pairs: the fill shows each antenna's share of the distribution
+        ctx.fillStyle = on ? (isAll() ? hexA(ac, 0.2 + 0.8 * ampOf(p, state.feed)) : ac) : '#fff'; ctx.strokeStyle = on ? ac : COLORS.idle; ctx.lineWidth = on ? 2 : 1.5;
         ctx.beginPath(); ctx.moveTo(x - 9, ty); ctx.lineTo(x + 9, ty); ctx.lineTo(x, ty + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x, ty + 20); ctx.lineTo(x, ty + 30); ctx.stroke();
         text(ctx, p + (side < 0 ? 'L' : 'R'), x, ty - 6, { align: 'center', size: 11, bold: on, color: on ? COLORS.ink : COLORS.muted });
@@ -227,12 +319,12 @@
             text(ctx, 'CSB 0°', lx, ty + 42, { align: al, size: 11, bold: true, color: COLORS.csb });
             text(ctx, 'SBO90 ' + s90 + '°', lx, ty + 55, { align: al, size: 11, bold: true, color: COLORS.sbo });
             text(ctx, 'SBO150 ' + s150 + '°', lx, ty + 68, { align: al, size: 11, bold: true, color: COLORS.sbo });
-          } else text(ctx, feedPhase(state.feed, sd) + '°', x, ty + 42, { align: 'center', size: 11, bold: true, color: col });
+          } else text(ctx, feedPhase(state.feed, sd) + '°', x, ty + 42, { align: 'center', size: 11, bold: true, color: ac });
         }
       });
     }
     // dimension lines from centerline to the active pair
-    var y = ty + (both() ? 90 : 66), xs = halfIn(state.pair) * scale;
+    var pp = isAll() ? 7 : state.pair, y = ty + (both() ? 90 : 66), xs = halfIn(pp) * scale;
     ctx.strokeStyle = COLORS.ink; ctx.fillStyle = COLORS.ink; ctx.lineWidth = 1.2;
     [-1, 1].forEach(function (side) {
       var x1 = cx + side * xs;
@@ -244,11 +336,11 @@
     var narrow = xs < 70;
     [-1, 1].forEach(function (side) {
       var lx = narrow ? cx + side * (xs + 8) : cx + side * xs / 2;
-      ctx.font = '12px Arial'; var tw = ctx.measureText(halfTxt(state.pair)).width;
+      ctx.font = '12px Arial'; var tw = ctx.measureText(halfTxt(pp)).width;
       if (!narrow) { ctx.fillStyle = '#fff'; ctx.fillRect(lx - tw / 2 - 3, y - 8, tw + 6, 16); }
-      text(ctx, halfTxt(state.pair), lx, y, { align: narrow ? (side < 0 ? 'right' : 'left') : 'center', base: 'middle', size: 12 });
+      text(ctx, halfTxt(pp), lx, y, { align: narrow ? (side < 0 ? 'right' : 'left') : 'center', base: 'middle', size: 12 });
     });
-    text(ctx, 'Pair spacing ' + fmtIn(spacingIn(state.pair)) + ' = ' + (spacingIn(state.pair) / LAMBDA_IN).toFixed(2) + ' λ', cx, y + 26,
+    text(ctx, (isAll() ? 'All 7 pairs · array width (7L to 7R) ' : 'Pair spacing ') + fmtIn(spacingIn(pp)) + ' = ' + (spacingIn(pp) / LAMBDA_IN).toFixed(2) + ' λ', cx, y + 26,
          { align: 'center', size: 12, bold: true, color: '#1F3264' });
   }
   function fmtIn(v) { return v.toFixed(1) + ' in (' + (v / 12).toFixed(1) + ' ft)'; }
@@ -262,6 +354,8 @@
       '<div class="anglebar"><button type="button" class="step" aria-label="Move point ' + L + ' 1 degree left">◀</button>' +
       '<button type="button" class="anglelabel" data-tip="azbox" aria-live="polite"></button>' +
       '<button type="button" class="step" aria-label="Move point ' + L + ' 1 degree right">▶</button></div>' +
+      (MODE === 'rf' ? '<div class="txsw viewsw" role="group" aria-label="Show signals at point ' + L + ' as" data-tip="sigview">' +
+        '<button type="button" data-view="waves" aria-pressed="true">Waves</button><button type="button" data-view="phasors" aria-pressed="false">Phasors</button></div>' : '') +
       '<canvas class="wave" width="262" height="150" role="img" aria-label="Signals from the left antenna, the right antenna and their resultant at point ' + L + '"></canvas>' +
       '<table class="nums">' +
       '<tr><th><span data-tip="pathdiff">Path difference</span></th><td class="v-path"></td></tr>' +
@@ -269,11 +363,14 @@
       '<tr><th><span class="l-res" data-tip="resultant">Resultant</span></th><td class="v-res"></td></tr>' +
       '<tr class="r-q" hidden><th><span class="l-q" data-tip="sdm">SDM</span></th><td class="v-q"></td></tr>' +
       '</table>';
-    var b = sec.querySelectorAll('button');
+    var b = sec.querySelectorAll('.anglebar button');
+    sec.querySelectorAll('.viewsw button').forEach(function (v) {
+      v.addEventListener('click', function () { state.view = v.getAttribute('data-view'); hideTip(); render(); });
+    });
     b[0].addEventListener('click', function () { setObs(i, state.obs[i] - 1); });
     b[2].addEventListener('click', function () { setObs(i, state.obs[i] + 1); });
     b[1].addEventListener('click', function () { setObs(i, 0); });
-    return { sec: sec, label: b[1], wave: setup(sec.querySelector('canvas')), path: sec.querySelector('.v-path'),
+    return { sec: sec, label: b[1], views: sec.querySelectorAll('.viewsw button'), wave: setup(sec.querySelector('canvas')), path: sec.querySelector('.v-path'),
              ph: sec.querySelector('.v-ph'), res: sec.querySelector('.v-res'), lph: sec.querySelector('.l-ph'),
              lres: sec.querySelector('.l-res'), rq: sec.querySelector('.r-q'), q: sec.querySelector('.v-q'), qlab: sec.querySelector('.l-q') };
   });
@@ -290,7 +387,9 @@
   function drawWave(t, sg, cb) {
     var ctx = t.wave.ctx, W = t.wave.w, H = t.wave.h; clear(t.wave);
     if (cb) return drawAudio(t, cb);
-    var lanes = [['Left antenna', COLORS.left, sg.a, sg.phL], ['Right antenna', COLORS.right, sg.a, sg.phR], ['Resultant', COLORS.res, sg.res, sg.phRes]];
+    if (state.view === 'phasors') return drawPhasorTile(t, sg);
+    var lanes = [[isAll() ? 'Left side (7 antennas)' : 'Left antenna', COLORS.left, sg.aL, sg.phL],
+                 [isAll() ? 'Right side (7 antennas)' : 'Right antenna', COLORS.right, sg.aR, sg.phR], ['Resultant', resCol(), sg.res, sg.phRes]];
     var gain = 1;
     var lh = H / 3, x0 = 4, x1 = W - 4, amp = lh / 2 - 6, cycles = 2;
     lanes.forEach(function (ln, k) {
@@ -307,6 +406,48 @@
       ctx.font = '700 10px Arial'; var tw = ctx.measureText(ln[0]).width;
       ctx.fillStyle = 'rgba(251,252,253,0.85)'; ctx.fillRect(4, lh * k + 6, tw + 6, 13);
       text(ctx, ln[0], 7, lh * k + 7, { size: 10, bold: true, color: ln[1], base: 'top' });
+    });
+  }
+  // the same three signals as phasors: L and R from the origin, R again tip to tail on L, and their sum.
+  // Frozen in time: 0 deg (to the right) is the carrier phase at the array center. Counterclockwise = phase lead.
+  function drawPhasorTile(t, sg) {
+    var ctx = t.wave.ctx, W = t.wave.w, H = t.wave.h, top = 20;
+    var U = Math.min(W / 2 - 12, (H - top) / 2 - 8), ox = W / 2, oy = top + (H - top) / 2;
+    // rings: one antenna at full strength (0.5) and the largest possible resultant (1.0)
+    ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
+    [0.5, 1].forEach(function (r) { ctx.setLineDash(r < 1 ? [3, 3] : []); ctx.beginPath(); ctx.arc(ox, oy, U * r, 0, 2 * Math.PI); ctx.stroke(); });
+    ctx.setLineDash([]);
+    refAxis(ctx, ox, oy, U + 6);
+    ctx.strokeStyle = COLORS.grid; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ox, oy - U - 4); ctx.lineTo(ox, oy + U + 4); ctx.stroke(); ctx.setLineDash([]);
+    text(ctx, '0°', ox + U + 2, oy - 4, { size: 9, color: COLORS.muted, align: 'right' });
+    var small = H < 200, lw = small ? 2 : 2.5;
+    // resultant underneath so the L and R arrows stay visible on top of it
+    var rc = resCol();
+    if (sg.res > 0.004) vec(ctx, ox, oy, sg.res, sg.phRes, U, rc, { w: small ? 4 : 5 });
+    else { ctx.fillStyle = rc; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, 2 * Math.PI); ctx.fill(); text(ctx, 'null', ox, oy - 12, { size: 10, bold: true, color: rc, align: 'center' }); }
+    var close = Math.abs(wrap(sg.phR - sg.phL)) < 25 && Math.abs(sg.aL - sg.aR) < 0.05;   // L and R on top of each other: one shared label beside them
+    if (sg.antsL) {   // all pairs: every antenna's phasor tip to tail, the 7 left ones then the 7 right ones
+      var px = ox, py = oy;
+      sg.antsL.concat(sg.antsR).forEach(function (a, j) {
+        var q = vec(ctx, px, py, a[0], a[1], U, hexA(j < 7 ? COLORS.left : COLORS.right, 0.55), { w: 1.3, dash: j >= 7 });
+        px = q[0]; py = q[1];
+      });
+    }
+    vec(ctx, ox, oy, sg.aR, sg.phR, U, COLORS.right, { w: lw, label: close ? '' : 'R' });
+    var tipL = vec(ctx, ox, oy, sg.aL, sg.phL, U, COLORS.left, { w: close ? lw - 0.8 : lw, label: close ? '' : 'L' });
+    if (!sg.antsL) vec(ctx, tipL[0], tipL[1], sg.aR, sg.phR, U, hexA(COLORS.right, 0.6), { w: 1.6, dash: true });   // R moved tip to tail
+    if (close) {
+      var m = (sg.phL + sg.phR) / 2 + 90, mx = ox + U * sg.a * 0.5 * Math.cos(((sg.phL + sg.phR) / 2) * D2R) + 13 * Math.cos(m * D2R),
+          my = oy - U * sg.a * 0.5 * Math.sin(((sg.phL + sg.phR) / 2) * D2R) - 13 * Math.sin(m * D2R);
+      text(ctx, 'L', mx - 1, my, { size: 11, bold: true, color: COLORS.left, align: 'right', base: 'middle' });
+      text(ctx, '+R', mx - 1, my, { size: 11, bold: true, color: COLORS.right, align: 'left', base: 'middle' });
+    }
+    ctx.beginPath(); ctx.arc(ox, oy, 2.5, 0, 2 * Math.PI); ctx.fillStyle = COLORS.ink; ctx.fill();
+    // key across the top, colors as in the wave view
+    var x = 4;
+    [[isAll() ? 'Left side' : 'Left antenna', COLORS.left], [isAll() ? 'Right side' : 'Right antenna', COLORS.right], ['Resultant', rc]].forEach(function (k) {
+      text(ctx, k[0], x, 4, { size: 10, bold: true, color: k[1], base: 'top' });
+      ctx.font = '700 10px Arial'; x += ctx.measureText(k[0]).width + 12;
     });
   }
   // detected audio at the point: the 90 Hz and 150 Hz tones at their depths, and the two together
@@ -336,9 +477,15 @@
       if (i && !state.showB) return;
       var az = state.obs[i], sg = signals(az);
       t.label.textContent = azLabel(az);
+      if (isAll()) {   // every pair has its own path difference: show the range, inner pair to outer pair
+        var sn = Math.abs(Math.sin(az * D2R));
+        t.path.textContent = sn < 1e-6 ? '0 in (equal)' : (spacingIn(1) * sn / LAMBDA_IN).toFixed(2) + ' to ' + (spacingIn(7) * sn / LAMBDA_IN).toFixed(2) + ' λ';
+        t.path.title = sn < 1e-6 ? '' : 'Pair 1 to pair 7; ' + (az > 0 ? 'right' : 'left') + ' antennas closer';
+      } else {
       var pl = sg.path / LAMBDA_IN;
       t.path.textContent = Math.abs(sg.path) < 0.05 ? '0 in (equal)' : Math.abs(sg.path).toFixed(1) + ' in = ' + Math.abs(pl).toFixed(2) + ' λ';
       t.path.title = Math.abs(sg.path) < 0.05 ? '' : (sg.path > 0 ? 'Right' : 'Left') + ' antenna is closer';
+      }
       t.rq.hidden = !both();
       if (both()) {
         var md = modAt(az);
@@ -357,9 +504,9 @@
       t.lph.textContent = 'Phase R vs L'; t.lph.setAttribute('data-tip', 'phasediff');
       t.lres.textContent = 'Resultant'; t.lres.setAttribute('data-tip', 'resultant');
       t.ph.textContent = sgn(Math.round(wrap(sg.phR - sg.phL)), 0) + '°';
-      var full = level(state.feed, state.pair);
+      var full = fullOf(state.feed);
       var pct = full > 0 ? sg.res / full * 100 : 0;
-      t.res.textContent = pct < 0.5 ? 'null (0%)' : pct.toFixed(0) + '% ' + (pct >= 99.5 ? '(max)' : '(' + (20 * Math.log10(pct / 100)).toFixed(1) + ' dB)');
+      t.res.textContent = pct < 0.5 ? 'null (0%)' : (pct < 9.5 ? pct.toFixed(1) : pct.toFixed(0)) + '% ' + (pct >= 99.5 ? '(max)' : '(' + (20 * Math.log10(pct / 100)).toFixed(1) + ' dB)');
       drawWave(t, sg);
     });
   }
@@ -506,7 +653,7 @@
   }
   function updateTable() {
     var tb = el('distTable');
-    tb.querySelectorAll('[data-pair]').forEach(function (n) { n.classList.toggle('col-on', +n.getAttribute('data-pair') === state.pair); });
+    tb.querySelectorAll('[data-pair]').forEach(function (n) { n.classList.toggle('col-on', isAll() || +n.getAttribute('data-pair') === state.pair); });
     tb.querySelectorAll('tr[data-feed]').forEach(function (r) { r.classList.toggle('feedrow', both() || r.getAttribute('data-feed') === state.feed); });
   }
 
@@ -514,27 +661,44 @@
   function render() {
     var p = state.pair;
     el('pairSlider').value = p;
-    el('pairName').textContent = 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R';
-    el('pairDown').disabled = p <= 1; el('pairUp').disabled = p >= 7;
-    ['csb', 'sbo', 'both'].forEach(function (k) { var b = el('feed-' + k), on = state.feed === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    [['quad-90', state.quad], ['quad-0', !state.quad], ['pha-0', state.phaObs === 0], ['pha-1', state.phaObs === 1]].forEach(function (q) {
-      var b = el(q[0]); b.classList.toggle('on', q[1]); b.setAttribute('aria-pressed', String(q[1]));
+    var pmax = +el('pairSlider').max || 7;
+    el('pairName').textContent = isAll() ? 'All 7 pairs · 14 antennas' : 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R';
+    el('pairDown').disabled = p <= 1; el('pairUp').disabled = p >= pmax;
+    [['scale-lin', state.scale === 'lin'], ['scale-db', state.scale === 'db']].forEach(function (q) {
+      var b = el(q[0]); if (!b) return; b.classList.toggle('on', q[1]); b.setAttribute('aria-pressed', String(q[1]));
     });
-    el('quadRow').hidden = !both(); el('phasorPanel').hidden = !both();
-    ['lobeRow', 'ampRow', 'phRow'].forEach(function (id) { el(id).hidden = both(); });   // CSB and SBO each have their own values
+    ['csb', 'sbo', 'both'].forEach(function (k) { var b = el('feed-' + k), on = state.feed === k; if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    [['quad-90', state.quad], ['quad-0', !state.quad], ['pha-0', state.phaObs === 0], ['pha-1', state.phaObs === 1]].forEach(function (q) {
+      var b = el(q[0]); if (!b) return; b.classList.toggle('on', q[1]); b.setAttribute('aria-pressed', String(q[1]));
+    });
+    show('quadRow', both()); show('phasorPanel', both());
+    ['lobeRow', 'ampRow', 'phRow'].forEach(function (id) { show(id, !both()); });   // CSB and SBO each have their own values
     if (!state.showB) state.phaObs = 0;
     tiles[1].sec.hidden = !state.showB;
-    document.querySelector('.obssw').hidden = !state.showB;
-    sizeWave(tiles[0], state.showB ? 150 : 270);
+    tiles.forEach(function (t, i) {
+      t.views.forEach(function (v) { var on = v.getAttribute('data-view') === state.view; v.classList.toggle('on', on); v.setAttribute('aria-pressed', String(on)); });
+      t.wave.c.setAttribute('aria-label', (state.view === 'phasors' ? 'Phasors' : 'Waves') + ' of the left antenna, the right antenna and their resultant at point ' + (i ? 'B' : 'A'));
+    });
+    var osw = document.querySelector('.obssw'); if (osw) osw.hidden = !state.showB;
+    var hh = state.showB ? (state.view === 'phasors' && MODE === 'rf' ? 196 : 150) : 270;
+    sizeWave(tiles[0], hh); sizeWave(tiles[1], hh);
     var ab = el('addB'); ab.textContent = state.showB ? '✕ Remove point B' : '＋ Add observation point B'; ab.setAttribute('aria-pressed', String(state.showB));
+    if (isAll()) {
+      el('halfVal').textContent = Math.round(halfIn(1)) + '–' + Math.round(halfIn(7)) + ' in';
+      el('fullVal').textContent = Math.round(spacingIn(1)) + '–' + Math.round(spacingIn(7)) + ' in';
+      el('lamVal').textContent = (spacingIn(1) / LAMBDA_IN).toFixed(1) + '–' + (spacingIn(7) / LAMBDA_IN).toFixed(1) + ' λ';
+    } else {
     el('halfVal').textContent = halfTxt(p);
     el('fullVal').textContent = fmtIn(spacingIn(p));
     el('lamVal').textContent = (spacingIn(p) / LAMBDA_IN).toFixed(2) + ' λ';
-    el('lobeVal').textContent = lobeCount(p);
-    el('ampVal').textContent = both() ? ampOf(p, 'csb').toFixed(3) + ' / ' + ampOf(p, 'sbo').toFixed(3) : ampOf(p, state.feed).toFixed(3);
-    el('phVal').textContent = both() ? 'SBO90 ' + wrap(state.quad ? 90 : 0) + '° / ' + wrap(state.quad ? 270 : 180) + '°'
+    }
+    if (!both()) el('lobeVal').textContent = lobeCount(p);
+    var ph = el('pat-h').querySelector('span'); if (ph) ph.textContent = state.scale === 'db' ? 'Radiation pattern (RF, in dB)' : 'Radiation pattern (RF, viewed from above)';
+    if (el('ampVal')) el('ampVal').textContent = isAll() ? 'table below' : both() ? ampOf(p, 'csb').toFixed(3) + ' / ' + ampOf(p, 'sbo').toFixed(3) : ampOf(p, state.feed).toFixed(3);
+    if (el('phVal')) el('phVal').textContent = both() ? 'SBO90 ' + wrap(state.quad ? 90 : 0) + '° / ' + wrap(state.quad ? 270 : 180) + '°'
                                      : feedPhase(state.feed, 'L') + '° / ' + feedPhase(state.feed, 'R') + '°';
-    el('ampScale').checked = state.ampScale; el('animate').checked = state.animate;
+    el('ampScale').checked = state.ampScale || isAll(); el('ampScale').disabled = isAll();
+    el('ampScale').closest('label').classList.toggle('off', isAll()); el('animate').checked = state.animate;
     var lg = '';
     (both() ? ['csb', 'sbo'] : [state.feed]).forEach(function (k) {
       var col = COLORS[k], n = both() ? k.toUpperCase() + ' ' : '';
@@ -542,38 +706,45 @@
             '<span><i class="sw fill" style="background:' + hexA(col, 0.07) + ';border-color:' + col + ';border-style:dashed"></i><span data-tip="lobephase">' + n + '− phase lobe</span></span>';
     });
     el('patLegend').innerHTML = lg +
-      '<span class="muted">Rings: relative field 25%, 50%, 75%, 100%.' + (both() ? ' Patterns are the RF of each; SBO drawn at 50% of CSB.' : '') + (state.showB ? ' Drag A or B around the plot.' : ' Drag A around the plot.') + '</span>';
-    var moved = state.feed !== DEFAULTS.feed || state.pair !== DEFAULTS.pair || state.ampScale || !state.quad || state.showB ||
+      '<span class="muted">' + (state.scale === 'db' ? 'Relative field in dB, 0 dB = ' + (isAll() ? 'CSB on course' : 'both antennas adding fully') + '.' : 'Rings: relative field 25%, 50%, 75%, 100%.') +
+      (isAll() && state.feed === 'sbo' ? ' SBO shown at its level relative to the CSB.' : '') + (both() ? ' Patterns are the RF of each; SBO drawn at 50% of CSB.' : '') + (state.showB ? ' Drag A or B around the plot.' : ' Drag A around the plot.') + '</span>';
+    var moved = state.feed !== DEFAULTS.feed || state.pair !== DEFAULTS.pair || state.ampScale || !state.quad || state.showB || state.view !== DEFAULTS.view || state.scale !== DEFAULTS.scale ||
                 state.obs[0] !== DEFAULTS.obs[0] || state.obs[1] !== DEFAULTS.obs[1];
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', moved);
-    drawPattern(); drawArray(); drawTiles(); updateTable(); if (both()) drawPhasors();
+    drawPattern(); drawArray(); drawTiles(); updateTable(); if (both() && pha) drawPhasors();
   }
 
-  function setPair(p) { state.pair = Math.max(1, Math.min(7, p)); render(); }
+  function show(id, on) { var n = el(id); if (n) n.hidden = !on; }
+  function onClick(id, fn) { var n = el(id); if (n) n.addEventListener('click', fn); }
+  function setPair(p) { state.pair = Math.max(1, Math.min(+el('pairSlider').max || 7, p)); render(); }
   function setObs(i, a) { a = Math.max(-ANGLE_MAX, Math.min(ANGLE_MAX, Math.round(a * 2) / 2)); if (a !== state.obs[i]) { state.obs[i] = a; render(); } }
 
   // ---- Input -------------------------------------------------------------
-  el('feed-csb').addEventListener('click', function () { state.feed = 'csb'; render(); });
-  el('feed-sbo').addEventListener('click', function () { state.feed = 'sbo'; render(); });
-  el('feed-both').addEventListener('click', function () { state.feed = 'both'; render(); });
-  el('quad-90').addEventListener('click', function () { state.quad = true; render(); });
-  el('quad-0').addEventListener('click', function () { state.quad = false; render(); });
+  onClick('feed-csb', function () { state.feed = 'csb'; render(); });
+  onClick('feed-sbo', function () { state.feed = 'sbo'; render(); });
+  onClick('feed-both', function () { state.feed = 'both'; render(); });
+  onClick('scale-lin', function () { state.scale = 'lin'; render(); });
+  onClick('scale-db', function () { state.scale = 'db'; render(); });
+  onClick('quad-90', function () { state.quad = true; render(); });
+  onClick('quad-0', function () { state.quad = false; render(); });
   el('addB').addEventListener('click', function () { state.showB = !state.showB; hideTip(); render(); });
-  el('pha-0').addEventListener('click', function () { state.phaObs = 0; render(); });
-  el('pha-1').addEventListener('click', function () { state.phaObs = 1; render(); });
+  onClick('pha-0', function () { state.phaObs = 0; render(); });
+  onClick('pha-1', function () { state.phaObs = 1; render(); });
   el('pairSlider').addEventListener('input', function (e) { setPair(+e.target.value); });
   el('pairDown').addEventListener('click', function () { setPair(state.pair - 1); });
   el('pairUp').addEventListener('click', function () { setPair(state.pair + 1); });
   el('ampScale').addEventListener('change', function (e) { state.ampScale = e.target.checked; render(); });
   el('animate').addEventListener('change', function (e) { state.animate = e.target.checked; if (state.animate) loop(); });
   el('resetAllBtn').addEventListener('click', function () {
-    state.feed = DEFAULTS.feed; state.pair = DEFAULTS.pair; state.obs = DEFAULTS.obs.slice(); state.ampScale = false; state.quad = true; state.phaObs = 0; state.showB = false; render();
+    state.feed = DEFAULTS.feed; state.pair = DEFAULTS.pair; state.obs = DEFAULTS.obs.slice(); state.ampScale = false; state.quad = true; state.phaObs = 0; state.showB = false; state.view = DEFAULTS.view; state.scale = DEFAULTS.scale; render();
   });
 
   // drag observation points on the pattern
   function canvasXY(cv, ev) { var r = cv.c.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.w / r.width, (ev.clientY - r.top) * cv.h / r.height]; }
   function pointerAz(ev) {
-    var xy = canvasXY(pat, ev), dx = xy[0] - geom.ox, dy = geom.oy - xy[1];
+    var xy = canvasXY(pat, ev);
+    if (geom.db) return Math.max(-DB_AZ, Math.min(DB_AZ, ((xy[0] - geom.x0) / (geom.x1 - geom.x0) * 2 - 1) * DB_AZ));
+    var dx = xy[0] - geom.ox, dy = geom.oy - xy[1];
     if (dy < 0) dy = 0;
     return Math.atan2(dx, dy) / D2R;
   }
@@ -614,25 +785,27 @@
     pair: '<b>Antenna pair.</b> Two antennas the same distance either side of the array centerline (1L and 1R, 2L and 2R, and so on). The 14 element array is 7 pairs. Each pair is fed CSB in phase (SIP, Signal In Phase) and SBO out of phase (SOP, Signal Out of Phase), and the array pattern is the sum of all 7 pair patterns.',
     csb: '<b>CSB, Carrier with Sidebands.</b> Fed to both antennas of a pair <b>in phase</b> (0° and 0°). The two signals add on centerline, so the CSB pattern is strongest there.',
     sbo: '<b>SBO, Sidebands Only.</b> Fed to the antennas of a pair <b>180° out of phase</b> (0° and 180°). The two signals cancel on centerline, so the SBO pattern has a null there and its phase reverses from one side to the other.',
-    feed: '<b>Feed.</b> Choose how the active pair is fed. <b>CSB</b>: both antennas in phase. <b>SBO</b>: the right antenna 180° from the left. <b>CSB + SBO with modulation</b>: both together with their 90 Hz and 150 Hz sidebands, the SBO fed 90° from the CSB (Normal), and a phasor view of how they form DDM in space. The CSB and SBO RF only views show the unmodulated carrier (CW) pattern of the pair.',
-    pairsel: '<b>Active pair.</b> Only one pair radiates at a time. Pair 1 (1L/1R) is the innermost pair and pair 7 (7L/7R) the outermost. Wider spacing means more, narrower lobes. You can also click an antenna in the array drawing or a column in the distribution table.',
+    feed: '<b>Feed.</b> Choose how the active pair is fed. <b>CSB</b>: both antennas in phase (0° and 0°). <b>SBO</b>: the right antenna 180° from the left. RF only: the pair radiates an unmodulated carrier (CW), so only the RF phase relationship matters.',
+    pairsel: '<b>Active pair.</b> Only one pair radiates at a time. Pair 1 (1L/1R) is the innermost pair and pair 7 (7L/7R) the outermost. Wider spacing means more, narrower lobes. The last position, <b>All</b>, turns on all 7 pairs (14 antennas) at their amplitudes from the distribution table: the composite pattern of the whole array. You can also click an antenna in the array drawing or a column in the distribution table.',
     freq: '<b>Carrier frequency.</b> Fixed at 110.00 MHz, a wavelength (λ) of about 107.3 in. At this frequency the pairs are 0.6, 2.1, 3.6, 5.1, 6.6, 8.1 and 9.6 λ apart: each pair is 1.5 λ wider than the one inside it.',
     spacing: '<b>Spacing.</b> From the 14 element LPDA array figure: each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
     lambda: '<b>Spacing in wavelengths.</b> Pair spacing divided by the wavelength (about 107.3 in at 110 MHz). The pattern depends only on this ratio: the larger it is, the more lobes the pair produces.',
     lobes: '<b>Lobes.</b> The number of lobes this pair produces between 90° left and 90° right. A pair about n wavelengths apart has roughly 2n lobes across the front.',
     dist: '<b>Distribution.</b> The relative amplitude and phase each antenna is fed for CSB and SBO. CSB is strongest in the center pairs and tapered toward the outside. Every SBO pair is fed 0° left and 180° right.',
-    ampscale: '<b>Scale by distribution amplitude.</b> Off: every pair is drawn full size so its shape is easy to see. On: the pattern and signals are scaled by the pair’s amplitude from the distribution table, so the outer CSB pairs become small (0.060 for pairs 6 and 7).',
+    ampscale: '<b>Scale by distribution amplitude.</b> Off: every pair is drawn full size so its shape is easy to see. On: the pattern and signals are scaled by the pair’s amplitude from the distribution table, so the outer CSB pairs become small (0.060 for pairs 6 and 7). With All pairs the distribution is always used.',
     animate: '<b>Animate RF signals.</b> Moves the carrier waves in the observation point panels, slowed far below the real 110 MHz so you can follow the peaks.',
-    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly.',
+    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly (with All pairs, the CSB on course). Switch to <b>dB</b> for a chart like JO 6750.49B Fig 2-11: relative field in decibels from 40° left to 40° right, down to −30 dB.',
+    scale: '<b>Linear or dB.</b> Linear: the polar plot, field strength as distance from the array. dB: a rectangular chart of the same field in decibels, 0 dB at the top, like the pattern charts in JO 6750.49B. Small sidelobes that hide near the center of the polar plot are easy to see in dB.',
     lobephase: '<b>Lobe phase.</b> Next to each null the field reverses phase by 180°. Solid lobes are in phase with the main CSB lobe (or the right SBO lobe); dashed lobes are reversed. For SBO the two lobes beside centerline are opposite in phase, which is what tells the receiver which side it is on once modulation is added.',
     obsA: '<b>Observation point A.</b> A receiver far from the array. Drag A on the pattern or step it with ◀ ▶ (drag moves in 0.5° steps).',
     addb: 'Add a second observation point (B) to compare two azimuths side by side. Remove it to go back to one larger point.',
     obsB: '<b>Observation point B.</b> A second receiver so you can compare two azimuths. Drag B on the pattern or step it with ◀ ▶.',
+    sigview: '<b>Waves or phasors.</b> Two ways to show the same three signals. <b>Waves</b>: each signal as a sinewave over time. <b>Phasors</b>: each signal as a phasor (rotating vector), an arrow whose length is the amplitude and whose angle is the phase, frozen in time; counterclockwise is a phase lead. 0° (to the right) is the carrier phase at the array center. The dashed arrow is the right antenna’s phasor moved tip to tail onto the left’s: where it ends is the resultant. Inner ring: one antenna at full strength; outer ring: the largest possible resultant, both in phase.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     pathdiff: '<b>Path difference.</b> How much closer one antenna is to the observation point than the other: spacing × sin(azimuth). One wavelength of path difference is a 360° phase shift.',
     phasediff: '<b>Phase R vs L.</b> How far the right antenna’s signal leads (+) or lags (−) the left antenna’s signal at the observation point: the path difference in degrees plus the feed phase difference (0° CSB, 180° SBO). Near 0° the signals add; near ±180° they cancel.',
-    resultant: '<b>Resultant.</b> The sum of the two antenna signals at the observation point, as a percentage of the pair’s maximum (both signals in phase, on boresight), and in dB.',
-    resetall: '<b>Reset all.</b> Back to CSB, pair 1, one observation point on centerline, unscaled, SBO feed Normal.',
+    resultant: '<b>Resultant.</b> The sum of the two antenna signals at the observation point, as a percentage of the pair’s maximum (both signals in phase, on boresight), and in dB. With All pairs: a percentage of the CSB on course, and the left and right sides are the sums of their 7 antennas.',
+    resetall: '<b>Reset all.</b> Back to ' + (MODE === 'mod' ? 'SBO feed Normal, ' : 'CSB, ') + 'pair 1, one observation point on centerline, unscaled' + (MODE === 'rf' ? ', waves.' : '.'),
     quadfeed: '<b>SBO feed vs CSB.</b> The phase of the SBO sidebands relative to the CSB where they enter the antennas. <b>Normal (90°)</b> is how a localizer runs: the SBO is fed 90° from the CSB, an out-of-phase pair adds its own 90° in space, so at the observation point the SBO sidebands land in line with the carrier, adding to one tone and taking from the other, and DDM appears off centerline. <b>Quadrature (0°)</b> is what techs call putting the system in quad: it shifts the SBO 90° from normal, which here leaves it in phase with the CSB at the feedpoint. In space it then arrives 90° from the carrier everywhere, the receiver ignores it and DDM stays 0.<br><br>Yes, you put the system in quad by taking the SBO out of quadrature at the feedpoint. You do this with a quadrature line section or electronically through the transmitter. It is not a well known concept, because manuals do not discuss the phase relationship between CSB and SBO in the array. Studying the phasor diagram below should help you understand it.',
     phasors: '<b>Phasors.</b> Each arrow is a signal: its length is the amplitude and its angle the phase relative to the carrier. Each sideband vector stands for the upper and lower sideband pair of that tone. 1: what each antenna is fed: carrier and CSB sidebands in phase (0°), SBO sidebands in quadrature (±90°). 2: at the observation point the farther antenna’s vectors are delayed (rotated clockwise) and the closer antenna’s advanced (counterclockwise). 3: all the 150 Hz vectors add tip to tail, the carriers add, and all the 90 Hz vectors add. 4: the receiver measures each tone’s resultant in line with the resultant carrier; the difference is the DDM.',
     depths: '<b>90 Hz and 150 Hz depth of modulation</b> detected at the point. The receiver measures only the part of each sideband vector that lines up with the carrier, as a % of the carrier. Both are 20% on centerline.',
