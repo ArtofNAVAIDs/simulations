@@ -21,8 +21,8 @@
   // ---- Tunable constants -------------------------------------------------
   var REV_MS = 1000 / 15;             // one antenna revolution: 66.67 ms
   var PAIRS_PER_REV = 180;            // 2700 pulse pairs per second / 15 revolutions per second
-  var SPEEDS = [3, 6, 12, 24];        // seconds per revolution on screen (slow motion)
-  var SPEED_NOM = 1;                  // index into SPEEDS (6 s)
+  var SPEEDS = [6, 12, 24];           // seconds per revolution on screen (slow motion)
+  var SPEED_NOM = 1;                  // index into SPEEDS (12 s)
   var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
   var PWR_NOM = 1000, PWR_MAX = 1250;  // transponder peak power (W); 1000 W is typical
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
