@@ -24,6 +24,7 @@
   var SPEEDS = [3, 6, 12, 24];        // seconds per revolution on screen (slow motion)
   var SPEED_NOM = 1;                  // index into SPEEDS (6 s)
   var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
+  var PWR_NOM = 1000, PWR_MAX = 1250;  // transponder peak power (W); 1000 W is typical
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
   var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
@@ -42,7 +43,9 @@
     m135: '<b>135 Hz modulation.</b> Produced by the rotating antenna. Nine smaller lobes on the pattern. Each passes the aircraft once per 40° of rotation, so the aircraft sees 135 Hz. One complete cycle (360 electrical degrees) of the 135 Hz occurs in a 40-degree sector, which makes it nine times more precise than the 15 Hz: it gives the <b>fine</b> bearing.',
     nrb: '<b>NRB, North Reference Burst.</b> A coded group of pulses produced by the transponder and sent once per revolution, when the maximum of the 15 Hz pattern points east. It marks 0° on the graph. The receiver measures the 15 Hz phase from it.',
     arb: '<b>ARB, Auxiliary Reference Bursts.</b> Coded groups of pulses produced by the transponder and sent every 40° of rotation after the NRB, eight per revolution, each when a 135 Hz maximum points east. The receiver measures the 135 Hz phase from them.',
-    txadj: 'Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
+    xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
+    c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 1000 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
+    txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     rotate: '<b>Antenna rotation.</b> Starts and stops the rotating pattern. A real TACAN turns 15 times a second; here it is slowed down so you can follow it.',
     speed: '<b>Rotation speed.</b> How long one revolution takes on screen. A real revolution takes 66.67 ms (15 revolutions a second).',
     step: '<b>Step rotation.</b> Steps the pattern 5° at a time (stops the rotation first); shift-click steps 1°. The readout is how far the pattern has turned since the North Reference Burst (NRB), in degrees and real time. ↺ returns to the NRB.',
@@ -70,11 +73,13 @@
     pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); reference bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. Only the azimuth part is shown here.',
     parts: 'Draws the 15 Hz (green) and 135 Hz (blue) parts of the signal separately, each around the average level.',
     crossover: '<b>Positive crossover.</b> Where the sine wave crosses the average level going up. The phase from the reference burst to this point is the bearing.',
-    resetall: '<b>Reset all adjustments.</b> Returns every transmitter setting to nominal, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever any transmitter setting is off nominal and greyed out when everything is nominal.'
+    resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever any transponder or antenna setting is off nominal and greyed out when everything is nominal.'
   };
 
   // ---- State -------------------------------------------------------------
   var CONTROLS = [
+    { key: 'pwr', name: 'Peak Power', tip: 'c_pwr', min: 0, max: PWR_MAX, step: 50, nominal: PWR_NOM, xpdr: true,
+      fmt: function (v) { return v.toFixed(0) + ' W' + (v > 0 ? ' (' + (v >= PWR_NOM ? '+' : '') + (10 * Math.log10(v / PWR_NOM)).toFixed(1) + ' dB)' : ''); } },
     { key: 'm15', name: '15 Hz Mod %', tip: 'c_m15', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
     { key: 'm135', name: '135 Hz Mod %', tip: 'c_m135', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
     { key: 'e15', name: '15 Hz Phase', tip: 'c_e15', min: -60, max: 60, step: 1, nominal: 0, fmt: function (v) { return sgn(v, 0) + '°'; } },
@@ -95,16 +100,19 @@
   // Field toward compass direction psi when the pattern has turned rot degrees since the NRB
   function field(psi, rot, d) {
     var rho = rot + 90;
-    return 1 + d.a15 * Math.cos(d2r(psi - rho + tx.e15)) + d.a135 * Math.cos(d2r(9 * (psi - rho + tx.e135)));
+    return amp() * (1 + d.a15 * Math.cos(d2r(psi - rho + tx.e15)) + d.a135 * Math.cos(d2r(9 * (psi - rho + tx.e135))));
   }
+  // Peak power scales every pulse: field strength goes with the square root of power
+  function amp() { return Math.sqrt(tx.pwr / PWR_NOM); }
   function compute() {
     var d = depths(), B = mod(state.radial + 180, 360);
     var has15 = d.a15 > 0, has135 = d.a135 > 0;
     var r = { d: d, trueBrg: B, coarse: null, fine: null, ind: null, why: '' };
+    if (tx.pwr <= 0) { has15 = has135 = false; }
     if (has15 && tx.nrb) r.coarse = mod(B + tx.e15, 360);
     if (has135 && tx.arb && tx.nrb) r.fine = mod(B + tx.e135, 40);
     if (r.coarse === null) {
-      r.why = !tx.nrb ? 'no NRB' : 'no 15 Hz';
+      r.why = tx.pwr <= 0 ? 'no signal' : !tx.nrb ? 'no NRB' : 'no 15 Hz';
     } else if (r.fine !== null) {
       var k = Math.round((r.coarse - r.fine) / 40);
       r.ind = mod(r.fine + 40 * k, 360);
@@ -136,7 +144,7 @@
   var burstFlash = { kind: '', until: 0 };
   function drawPattern(r, now) {
     var ctx = pat.ctx, i, p; clear(pat);
-    var d = r.d, dd = { a15: d.a15 * EXAG15, a135: d.a135 }, scale = PC.R * 0.86 / 2.05;   // fixed scale: the pattern grows with modulation depth
+    var d = r.d, dd = { a15: d.a15 * EXAG15, a135: d.a135 }, scale = PC.R * 0.86 / (1.85 * Math.sqrt(PWR_MAX / PWR_NOM));   // fixed scale: the pattern grows with modulation depth
     // compass ring
     ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
     [1].forEach(function (f) { ctx.beginPath(); ctx.arc(PC.x, PC.y, PC.R * f * 0.86, 0, 2 * Math.PI); ctx.stroke(); });
@@ -157,7 +165,7 @@
     if (state.parts && d.a15 > 0) {
       ctx.setLineDash([6, 5]); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.beginPath();
       for (i = 0; i <= 360; i += 2) {
-        var f15 = 1 + dd.a15 * Math.cos(d2r(i - state.rot - 90 + tx.e15));
+        var f15 = amp() * (1 + dd.a15 * Math.cos(d2r(i - state.rot - 90 + tx.e15)));
         p = polar(i, f15 * scale); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
       }
       ctx.stroke(); ctx.setLineDash([]);
@@ -210,7 +218,7 @@
   function drawGraph(r) {
     var ctx = gr.ctx, W = gr.w, H = gr.h, i, x, y; clear(gr);
     var d = r.d, x0 = GM.l, x1 = W - GM.r, yb = H - GM.b, yt = GM.t;
-    var top = 1 + 0.40 + 0.40, bot = 1 - 0.40 - 0.40;            // fixed amplitude scale
+    var top = 1.85 * Math.sqrt(PWR_MAX / PWR_NOM), bot = 0, k = amp();   // fixed amplitude scale
     function X(ph) { return x0 + (x1 - x0) * ph / 360; }
     function Y(a) { return yb - (yb - yt) * (a - bot) / (top - bot); }
     function A(ph) { return field(state.radial, ph, d); }
@@ -231,7 +239,7 @@
     text(ctx, REV_MS.toFixed(2) + ' ms', x1, yb + 28, { align: 'right', size: 10, color: COLORS.muted });
     text(ctx, 'degrees of rotation from the NRB', X(100), yb + 28, { align: 'center', size: 10, color: COLORS.muted });
     // average level (the "0 degree horizontal line")
-    ctx.strokeStyle = '#8a94a3'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x0, Y(1)); ctx.lineTo(x1, Y(1)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#8a94a3'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x0, Y(k)); ctx.lineTo(x1, Y(k)); ctx.stroke(); ctx.setLineDash([]);
     ctx.save(); ctx.translate(14, (yt + yb) / 2); ctx.rotate(-Math.PI / 2);
     text(ctx, 'Amplitude', 0, 0, { align: 'center', base: 'middle', size: 11, color: COLORS.muted }); ctx.restore();
     // everything after the cursor is the previous revolution: drawn faded
@@ -259,7 +267,7 @@
           if (!pp[0]) return;
           ctx.strokeStyle = pp[3]; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
           for (var j = 0; j <= 720; j++) {
-            var ph = j / 2, a = 1 + pp[0] * Math.cos(d2r(pp[1] * (state.radial - ph - 90 + pp[2])));
+            var ph = j / 2, a = k * (1 + pp[0] * Math.cos(d2r(pp[1] * (state.radial - ph - 90 + pp[2]))));
             if (j) ctx.lineTo(X(ph), Y(a)); else ctx.moveTo(X(ph), Y(a));
           }
           ctx.stroke(); ctx.setLineDash([]);
@@ -274,10 +282,10 @@
     if (r.coarse !== null && cur >= r.coarse) {
       x = X(r.coarse); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = COLORS.s15; ctx.beginPath(); ctx.arc(x, Y(1), 4.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = COLORS.s15; ctx.beginPath(); ctx.arc(x, Y(k), 4.5, 0, 2 * Math.PI); ctx.fill();
     }
     if (r.ind !== null && r.fine !== null && cur >= r.ind) {
-      x = X(r.ind); ctx.fillStyle = COLORS.s135; ctx.beginPath(); ctx.arc(x, Y(1), 4.5, 0, 2 * Math.PI); ctx.fill();
+      x = X(r.ind); ctx.fillStyle = COLORS.s135; ctx.beginPath(); ctx.arc(x, Y(k), 4.5, 0, 2 * Math.PI); ctx.fill();
       var sx = X(Math.floor(r.ind / 40) * 40);
       ctx.strokeStyle = COLORS.s135; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, yb - 8); ctx.lineTo(x, yb - 8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(sx, yb - 13); ctx.lineTo(sx, yb - 3); ctx.stroke();
@@ -413,7 +421,7 @@
     ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'].forEach(function (ev) { btn.addEventListener(ev, stop); });
     btn.addEventListener('click', function (e) { if (e.detail === 0) action(e.shiftKey ? 10 : 1, e.shiftKey); });
   }
-  var host = el('controls');
+  var host = el('antControls');
   function toggleRow(id, label, tip, get, set) {
     var row = document.createElement('div'); row.className = 'txon';
     row.innerHTML = '<span class="txlbl"><span data-tip="' + tip + '" id="' + id + 'Lbl">' + label + '</span></span>' +
@@ -455,10 +463,12 @@
     '<select id="modSel"><option value="normal">Normal 15/135 Hz</option><option value="m15">15 Hz only</option><option value="m135">135 Hz only</option></select>';
   host.appendChild(modRow);
   el('modSel').addEventListener('change', function (e) { tx.mode = e.target.value; render(); });
-  CONTROLS.slice(0, 2).forEach(addCtl);
+  CONTROLS.filter(function (c) { return !c.xpdr; }).forEach(addCtl);
+  host.lastElementChild.classList.add('nobot');
+  host = el('xpdrControls');
+  CONTROLS.filter(function (c) { return c.xpdr; }).forEach(addCtl);
   var updNrb = toggleRow('nrb', 'North Reference Burst', 'c_nrb', function () { return tx.nrb; }, function (v) { tx.nrb = v; });
   var updArb = toggleRow('arb', 'Auxiliary Reference Bursts', 'c_arb', function () { return tx.arb; }, function (v) { tx.arb = v; });
-  CONTROLS.slice(2).forEach(addCtl);
   host.lastElementChild.classList.add('nobot');
   function addCtl(c) {
     function bump(dir, m) { tx[c.key] = round(Math.max(c.min, Math.min(c.max, tx[c.key] + dir * c.step * (m || 1))), c.step); render(); }
