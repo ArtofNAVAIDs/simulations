@@ -26,7 +26,7 @@
   var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
   var PWR_NOM = 1000, PWR_MAX = 1250;  // transponder peak power (W); 1000 W is typical
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
-  var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430',
+  var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', nrb: '#B8860B',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
 
   var el = function (id) { return document.getElementById(id); };
@@ -71,7 +71,7 @@
     indBrg: '<b>Indicated bearing.</b> The coarse bearing picks the 40° sector; the fine bearing gives the position within it.',
     err: '<b>Bearing error.</b> Indicated bearing minus the actual bearing to the TACAN.',
     graph: 'The demodulated TACAN signal as the aircraft receives it over one antenna revolution (360°, 66.67 ms). The graph is broken into nine 40-degree sectors. The far left is the North Reference Burst (NRB), and an Auxiliary Reference Burst (ARB) occurs every 40 degrees. The bursts come from the transponder; the amplitude changes come from the rotating antenna. The trace builds up as the pattern turns; the vertical cursor is the present moment.',
-    pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); reference bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. Only the azimuth part is shown here.',
+    pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); the North Reference Burst in gold and the Auxiliary Reference Bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. Only the azimuth part is shown here.',
     parts: 'Draws the 15 Hz (green) and 135 Hz (blue) parts of the signal separately, each around the average level.',
     crossover: '<b>Positive crossover.</b> Where the sine wave crosses the average level going up. The phase from the reference burst to this point is the bearing.',
     resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever any transponder or antenna setting is off nominal and greyed out when everything is nominal.'
@@ -197,9 +197,10 @@
     // reference burst flash
     if (now < burstFlash.until) {
       var k = (burstFlash.until - now) / 350;
-      ctx.strokeStyle = 'rgba(31,50,100,' + (0.8 * k).toFixed(2) + ')'; ctx.lineWidth = 3;
+      var bc = burstFlash.kind === 'NRB' ? '184,134,11' : '31,50,100';
+      ctx.strokeStyle = 'rgba(' + bc + ',' + (0.85 * k).toFixed(2) + ')'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(PC.x, PC.y, 16 + (1 - k) * 30, 0, 2 * Math.PI); ctx.stroke();
-      text(ctx, burstFlash.kind, PC.x + 60, PC.y - 14, { bold: true, size: 15, color: COLORS.navy, align: 'center' });
+      text(ctx, burstFlash.kind, PC.x + 60, PC.y - 14, { bold: true, size: 15, color: burstFlash.kind === 'NRB' ? COLORS.nrb : COLORS.navy, align: 'center' });
     }
     // aircraft
     drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 22), state.radial + 180);
@@ -236,7 +237,7 @@
       text(ctx, String(i), x, yb + 14, { align: 'center', size: 11, color: COLORS.muted });
       if (i < 360) {
         var isN = i === 0, on = isN ? tx.nrb : tx.arb;
-        text(ctx, isN ? 'NRB' : 'ARB', x, yt - 22, { align: 'center', size: 11, bold: true, color: on ? COLORS.navy : '#b9c3d0' });
+        text(ctx, isN ? 'NRB' : 'ARB', x, yt - 22, { align: 'center', size: 11, bold: true, color: on ? (isN ? COLORS.nrb : COLORS.navy) : '#b9c3d0' });
       }
     }
     text(ctx, '0 ms', x0, yb + 28, { align: 'center', size: 10, color: COLORS.muted });
@@ -264,7 +265,7 @@
       for (i = 0; i < 360; i += 40) {
         if (!(i === 0 ? tx.nrb : tx.arb)) continue;
         x = X(i); var w = i === 0 ? 7 : 4;
-        ctx.fillStyle = COLORS.navy; ctx.fillRect(x - w / 2 + (i === 0 ? w / 2 : 0), Y(A(i)), w, Y(bot) - Y(A(i)));
+        ctx.fillStyle = i === 0 ? COLORS.nrb : COLORS.navy; ctx.fillRect(x - w / 2 + (i === 0 ? w / 2 : 0), Y(A(i)), w, Y(bot) - Y(A(i)));
       }
       // parts
       if (state.parts) {
@@ -391,7 +392,8 @@
     '<span class="muted">Drag the aircraft, or use ◀ ▶ or the ← → keys. Click the radial box to return to 090°.</span>';
   el('grLegend').innerHTML =
     '<span tabindex="0" data-tip="graph">' + sw('res') + 'Demodulated signal</span>' +
-    '<span tabindex="0" data-tip="nrb">' + sw('ref') + 'Reference bursts</span>' +
+    '<span tabindex="0" data-tip="nrb">' + sw('ref nrb') + 'North Reference Burst (NRB)</span>' +
+    '<span tabindex="0" data-tip="arb">' + sw('ref') + 'Auxiliary Reference Bursts (ARBs)</span>' +
     '<span tabindex="0" data-tip="crossover"><i class="sw s15" style="width:9px;height:9px;border-radius:50%"></i>15 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="fine"><i class="sw s135" style="width:9px;height:9px;border-radius:50%"></i>135 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="indBrg">' + sw('hi') + 'Bearing (from the NRB)</span>' +
