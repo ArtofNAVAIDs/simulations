@@ -22,9 +22,11 @@
   </div>
 </header>
 <div class="top">
-  <p class="lede">Watch the rotating <abbr data-tip="pattern">TACAN pattern</abbr> sweep past the aircraft and see how the receiver turns the
+  <p class="lede">Watch the rotating <abbr data-tip="pattern">TACAN (Tactical Air Navigation) pattern</abbr> sweep past the aircraft and see how the receiver turns the
     <abbr data-tip="m15">15 Hz</abbr> and <abbr data-tip="m135">135 Hz</abbr> modulation, timed from the
-    <abbr data-tip="nrb">North Reference Burst</abbr> and <abbr data-tip="arb">Auxiliary Reference Bursts</abbr>, into bearing. Every readout updates live.
+    <abbr data-tip="nrb">North Reference Bursts (NRBs)</abbr> and <abbr data-tip="arb">Auxiliary Reference Bursts (ARBs)</abbr>, into bearing.
+    The <abbr data-tip="transponder">transponder</abbr> produces the NRBs and ARBs; the rotating <abbr data-tip="antenna">TACAN antenna</abbr> produces the 15 Hz and 135 Hz modulation.
+    This simulation covers azimuth only and does not discuss DME (Distance Measuring Equipment). Every readout updates live.
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
@@ -73,7 +75,7 @@
   <section class="panel graph" aria-labelledby="gr-h">
     <div class="grhead">
       <h2 id="gr-h"><span data-tip="graph">Demodulated signal at the aircraft (simplified)</span></h2>
-      <label class="chk"><input type="checkbox" id="pulseChk" checked> <span data-tip="pulses">Show RF pulses</span></label>
+      <label class="chk"><input type="checkbox" id="pulseChk" checked> <span data-tip="pulses">Show radio frequency (RF) pulses</span></label>
       <label class="chk"><input type="checkbox" id="partsChk"> <span data-tip="parts">Show 15 Hz and 135 Hz parts</span></label>
     </div>
     <canvas id="graphCanvas" width="980" height="250" role="img" aria-label="Demodulated TACAN signal over one antenna revolution, with the reference bursts"></canvas>
