@@ -1,271 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>TACAN Simulation</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background-color: #f4f4f4;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    main {
-      flex: 1;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .ruffle-player {
-      max-width: 960px;
-      margin: 0 auto;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    /* Modal styles */
-    .footer-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .footer-separator {
-      width: 1px;
-      height: 1rem;
-      background-color: #999;
-      display: inline-block;
-    }
-
-    .footer-link a {
-      text-decoration: none;
-    }
-
-    .footer-link a:hover {
-      text-decoration: underline;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.6);
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    #fullscreenModal {
-      display: block; /* Show on page load */
-      background-color: rgba(0,0,0,0.6);
-      overflow: auto;
-    }
-
-    .modal-content {
-      background-color: white;
-      margin: 15% auto;
-      padding: 20px;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 400px;
-      text-align: center;
-      position: relative;
-    }
-
-    .close {
-      color: #aaa;
-      float: right;
-      font-size: 28px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .close:hover {
-      color: black;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
-      background: transparent;
-      border: none;
-      font-size: 1.25rem;
-      cursor: pointer;
-      color: #333;
-    }
-
-    footer {
-      background-color: #f4f4f4;
-      color: #333;
-      text-align: center;
-      padding: 1rem;
-      font-size: 0.9rem;
-      border-top: 1px solid #ccc;
-    }
-
-    .social-icons {
-      margin-top: 0.5rem;
-    }
-
-    .social-icons a {
-      color: white;
-      margin: 0 0.5rem;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .social-icons svg {
-      width: 24px;
-      height: 24px;
-      vertical-align: middle;
-      fill: #cc0000;
-      transition: fill 0.3s;
-    }
-
-    .social-icons a:hover svg {
-      fill: red;
-    }
-
-    .footer-note {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      color: #666;
-    }
-
-.sim-title {
-  font-size: 2.5rem;
-  color: #111;
-  margin-bottom: 0.5rem;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-}
-
-.sim-subtext {
-  font-size: 1.1rem;
-  color: #444;
-  max-width: 800px;
-  margin: 0 auto 2rem auto;
-  line-height: 1.6;
-}
-
-.back-button {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  background-color: #6c757d;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.back-button:hover {
-  background-color: #5a6268;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TACAN Azimuth Simulation | Art of Navaids</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Interactive TACAN simulation: how azimuth is derived from the 15 Hz and 135 Hz modulated pulse train with North Reference Bursts and Auxiliary Reference Bursts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<!-- Modal -->
-<div id="fullscreenModal" class="modal">
-  <div class="modal-content">
-    <span class="close" onclick="document.getElementById('fullscreenModal').style.display='none'">&times;</span>
-    <h3>For best viewing right-click on the simulation and select "Enter Fullscreen".</h3>
-      </div>
+<div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>TACAN Azimuth Simulation</h1>
+  </div>
+</header>
+<div class="top">
+  <p class="lede">Watch the rotating <abbr data-tip="pattern">TACAN pattern</abbr> sweep past the aircraft and see how the receiver turns the
+    <abbr data-tip="m15">15 Hz</abbr> and <abbr data-tip="m135">135 Hz</abbr> modulation, timed from the
+    <abbr data-tip="nrb">North Reference Burst</abbr> and <abbr data-tip="arb">Auxiliary Reference Bursts</abbr>, into bearing. Every readout updates live.
+    <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
+  <div class="config">
+    <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button>
+    <button type="button" class="lessonbtn" id="lessonBtn" aria-expanded="false" aria-controls="lessonPanel">Guided lessons</button></span>
+  </div>
 </div>
 
-<main>
-  <h2 class="sim-title">TACAN Simulation</h2>
-  <p class="sim-subtext">
-    This simulation illustrates how TACAN azimuth is derived from the 15 Hz and 135 Hz modulated RF pulse train, in conjuntion with the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). For a more detailed explanation, view the tutorial.
-  </p>
-  <div class="ruffle-player">
-    <embed src="TACAN.swf" width="100%" height="600" type="application/x-shockwave-flash" />
+<main class="sim">
+  <section class="panel controls" aria-labelledby="ctl-h">
+    <h2 id="ctl-h"><span data-tip="txadj">Transmitter adjustments</span></h2>
+    <div id="controls"></div>
+  </section>
+
+  <section class="panel pattern" aria-labelledby="pat-h">
+    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (simplified)</span></h2>
+    <div class="anglebar">
+      <button type="button" class="step" id="angDown" aria-label="Move the aircraft counterclockwise">◀</button>
+      <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">Radial 090°</span></button>
+      <button type="button" class="step" id="angUp" aria-label="Move the aircraft clockwise">▶</button>
+    </div>
+    <div class="patwrap">
+      <canvas id="patternCanvas" width="560" height="450" role="img" aria-label="Rotating TACAN radiation pattern seen from above, with the aircraft"></canvas>
+    </div>
+    <div class="legend" id="patLegend"></div>
+  </section>
+
+  <div class="rightcol">
+    <section class="panel ind" aria-labelledby="ind-h">
+      <h2 id="ind-h"><span data-tip="indicator">Aircraft indicator</span></h2>
+      <canvas id="indCanvas" width="220" height="220" role="img" aria-label="Aircraft bearing indicator" data-tip="indicator"></canvas>
+    </section>
+    <section class="panel readouts" aria-labelledby="rd-h">
+      <h2 id="rd-h"><span data-tip="readouts">Bearing measurement</span></h2>
+      <table class="nums" aria-live="polite">
+        <tr><th><span data-tip="radial">Aircraft position</span></th><td id="rdRadial"></td></tr>
+        <tr><th><span data-tip="trueBrg">Bearing to TACAN</span></th><td id="rdTrue"></td></tr>
+        <tr><th><span data-tip="coarse">15 Hz phase (coarse)</span></th><td id="rdCoarse"></td></tr>
+        <tr><th><span data-tip="fine">135 Hz phase (fine)</span></th><td id="rdFine"></td></tr>
+        <tr class="big"><th><span data-tip="indBrg">Indicated bearing</span></th><td id="rdInd"></td></tr>
+        <tr><th><span data-tip="err">Bearing error</span></th><td id="rdErr"></td></tr>
+      </table>
+    </section>
   </div>
 
-  <!-- Back link below the simulation -->
-  <div style="margin-top: 2rem;">
-  <a href="../" class="back-button">← Back to Dashboard</a>
-</div>
+  <section class="panel graph" aria-labelledby="gr-h">
+    <div class="grhead">
+      <h2 id="gr-h"><span data-tip="graph">Demodulated signal at the aircraft (simplified)</span></h2>
+      <label class="chk"><input type="checkbox" id="pulseChk" checked> <span data-tip="pulses">Show RF pulses</span></label>
+      <label class="chk"><input type="checkbox" id="partsChk"> <span data-tip="parts">Show 15 Hz and 135 Hz parts</span></label>
+    </div>
+    <canvas id="graphCanvas" width="980" height="250" role="img" aria-label="Demodulated TACAN signal over one antenna revolution, with the reference bursts"></canvas>
+    <div class="legend" id="grLegend"></div>
+  </section>
 </main>
 
-
-<footer style="background-color: #f4f4f4; color: #333; text-align: center; padding: 1rem; font-size: 0.9rem; border-top: 1px solid #ccc;">
-  <div class="footer-row">
-    <span>© 2026 Art of NAVAIDs</span>
-    <span class="footer-separator" aria-hidden="true"></span>
-    <span class="footer-link"><a href="#" id="aboutLink" style="font-weight: normal; color: inherit; text-decoration: none;">About</a></span>
-  </div>
-  <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">
-    This site is provided for public educational use. All simulations and materials are for informational purposes only and do not represent official FAA or DoD guidance.
-  </p>
+<footer class="foot">
+  <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal. The antenna rotation is slowed down so you can follow it.</p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
-<div id="aboutModal" class="modal" aria-hidden="true">
-  <div class="modal-content" role="dialog" aria-modal="true">
-    <button class="modal-close" aria-label="Close About">×</button>
-    <div style="text-align: center; margin-bottom: 1.5rem;">
-      <img src="../images/logo.png" alt="Art of NAVAIDs Logo" style="max-width: 100px; height: auto;">
-    </div>
-    <p style="text-align: center;">Art of NAVAID's delivers technical training for electronics technicians maintaining ground-based navigation systems.</p>
-    <p style="text-align: center;">The simulations seen here were created by Carl Rocco in Adobe Flash software which is now discontinued. This site serves to preserve these programs using an open source Flash Player emulator.</p>
-    <p style="text-align: center;">artofnavaids@duck.com</p>
+<aside class="lesson" id="lessonPanel" aria-label="Guided lesson" hidden>
+  <div class="lesson-head">
+    <select id="lessonSel" aria-label="Choose a lesson"></select>
+    <button type="button" class="lesson-x" id="lessonClose" aria-label="Close lessons">✕</button>
   </div>
-</div>
-
-<script>
-  // Auto-close modal after 7 seconds
-  setTimeout(() => {
-    const modal = document.getElementById('fullscreenModal');
-    if (modal) modal.style.display = 'none';
-  }, 7000);
-
-  // About modal functionality
-  const aboutLink = document.getElementById('aboutLink');
-  const aboutModal = document.getElementById('aboutModal');
-  const modalClose = aboutModal.querySelector('.modal-close');
-
-  function openModal(event) {
-    event.preventDefault();
-    aboutModal.classList.add('active');
-    aboutModal.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeModal() {
-    aboutModal.classList.remove('active');
-    aboutModal.setAttribute('aria-hidden', 'true');
-  }
-
-  aboutLink.addEventListener('click', openModal);
-  modalClose.addEventListener('click', closeModal);
-  aboutModal.addEventListener('click', (event) => {
-    if (event.target === aboutModal) {
-      closeModal();
-    }
-  });
-</script>
-
+  <div class="lesson-body" id="lessonBody" aria-live="polite"></div>
+  <div class="lesson-foot">
+    <button type="button" id="lessonBack">◀ Back</button>
+    <span id="lessonCount"></span>
+    <button type="button" id="lessonNext">Next ▶</button>
+  </div>
+</aside>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+<script src="lessons.js"></script>
 </body>
 </html>

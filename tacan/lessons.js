@@ -1,0 +1,148 @@
+/* Guided lessons for the TACAN Azimuth Simulation.
+ * A slim panel, one step at a time. Each step points at (highlights) one or more parts of the page.
+ * Lessons never change the simulation by themselves; the student makes every adjustment.
+ * The only exception is the "Reset sim to nominal" button that the student presses.
+ * Lesson 1 follows the lesson built into the original TACAN Flash simulation.
+ */
+(function () {
+  'use strict';
+  var REF = 'Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures before making any adjustment.';
+
+  // t: CSS selector or a list of them; "ctl:<key>" is a transmitter control row
+  var LESSONS = [
+    { title: 'How the receiver finds bearing', steps: [
+      { t: '.sim', h: 'Welcome', p: 'This simulation provides trainees with a visual indication of how angular bearing (azimuth) is determined by an aircraft receiver.', reset: true },
+      { t: '.controls', h: 'Controls', p: 'Controls in the <b>Transmitter adjustments</b> tile control the rotation and modulation of the radiating pattern. <b>Antenna rotation</b> starts and stops the pattern, and <b>Step rotation</b> steps it back and forward. The <b>Modulation</b> selector allows one of three patterns to be displayed: normal 15 and 135 Hz, 15 Hz only, and 135 Hz only.' },
+      { t: '.pattern', h: 'Radiation pattern', p: 'The rotating pattern depending on the signal, Normal, 15 Hz, or 135 Hz, represents the TACAN pattern. The aircraft can be moved to any of 360 degrees around the pattern by left clicking and dragging it, or with <b>◀ ▶</b>.' },
+      { t: '.graph', h: 'Graph', p: 'The graph represents the demodulated TACAN signal as the aircraft receives it. Notice how the sine wave changes depending on aircraft position. The graph is broken into nine 40-degree sectors. The far left of the graph represents the NRB and an ARB occurs every 40 degrees. The total length of the graph represents 360 degrees or one complete antenna revolution.' },
+      { t: '.ind', h: 'Aircraft indicator', p: 'The aircraft indicator represents what a pilot sees. The small cross in the middle represents the nose of the aircraft. The compass rotates, remaining aligned to magnetic north, depending on the aircraft position. Move the aircraft and watch the compass!' },
+      { t: ['#pulseChk', '.graph'], h: 'The pulses', p: 'For simplicity, this simulation only shows the composite sine wave which results from amplitude demodulating the pulsed RF signal. Check <b>Show RF pulses</b> on the graph to see the pulses that carry it: their amplitudes follow the rotating pattern.' },
+      { t: ['#modSel', '.graph'], h: '15 Hz only', p: 'Set <b>Modulation</b> to <b>15 Hz only</b>. The result on the graph is a demodulated 15 Hz sine wave. Notice the radiation pattern maximum RF as it reaches the aircraft is displayed as maximum on the graph. No matter where the aircraft is positioned around the TACAN it demodulates the signal into a sine wave.' },
+      { t: ['#modSel', '.graph'], h: 'Adding the 135 Hz', p: 'The 135 Hz modulation is added to give a more precise measurement of bearing. Set <b>Modulation</b> to <b>Normal 15/135 Hz</b>. The pattern is now modulated by 15 and 135 Hz. The 135 Hz is measured the same way as the 15 Hz explained above. One complete cycle (360 degrees) of the 135 Hz modulation occurs in a 40-degree sector. Instead of using the 0-degree horizontal line as the positive crossover, the 135 Hz modulation uses the 15 Hz modulation as the reference.' },
+      { t: ['.anglebar', '.ind'], h: 'Bearing', p: 'The following explanation of bearing should clear any confusion for the trainee. Bearing is the direction of the TACAN with respect to the aircraft, measured in degrees clockwise from magnetic North. Press <b>◀ ▶</b> (shift-click steps 10°) or drag the aircraft until the box reads <b>Aircraft on the 180° radial (S)</b>. The aircraft is now heading north. Using the definition it’s easy to determine bearing. Since the aircraft is heading north and bearing is the direction of the TACAN with respect to the aircraft measured in degrees clockwise from magnetic north, its bearing is 0 (or 360).' },
+      { t: '.graph', h: 'The graph agrees', p: 'If more evidence is needed, look at the graph showing the demodulated sine wave. The aircraft receiver sees the rotating pattern as a sine wave. Upon transmission of the NRB, the phase of the sine wave is measured from the NRB to its positive crossover point. The graph always shows the NRB at the far left. Measuring the sine wave’s phase from the NRB to the next positive crossover point yields 360 or 0 degrees. This is the aircraft bearing.' },
+      { t: ['.anglebar', '.ind', '.graph'], h: 'A second example', p: 'A second example will reinforce this concept. Move the aircraft to the <b>031° radial (NE)</b>. The aircraft is heading south west. The aircraft indicator now displays bearing as 211 degrees. The graph and sine wave also support this measurement. Measuring the sine wave’s phase from the NRB to the next positive crossover point yields 211 degrees as shown on the graph.' },
+      { t: ['.anglebar', '.ind', '.graph'], h: 'A third example', p: 'To further demonstrate the concepts of bearing, move the aircraft to the <b>198° radial (S)</b>. The aircraft is heading north east. The aircraft indicator displays bearing of 18 degrees. The graph again measures phase of the sine wave from the NRB to its positive crossover point. The phase and therefore the bearing is 18 degrees as displayed on the graph.' }
+    ] },
+    { title: 'Reference bursts and phase errors', steps: [
+      { t: '.readouts', h: 'Coarse and fine', p: 'The <b>Bearing measurement</b> tile shows both measurements. The 15 Hz phase, measured from the NRB, gives the coarse bearing. The 135 Hz phase, measured from the reference burst at the start of each 40° sector, gives the fine bearing within that sector. The coarse bearing picks the sector.', reset: true },
+      { t: ['#nrbBtn', '.ind'], h: 'No North Reference Burst', p: 'Switch the <b>North Reference Burst</b> to <b>OFF</b>. With no starting point for the phase measurement, the receiver cannot find bearing and the striped flag shows on the indicator. Switch it back <b>ON</b>.' },
+      { t: ['#arbBtn', '.readouts'], h: 'No Auxiliary Reference Bursts', p: 'Switch the <b>Auxiliary Reference Bursts</b> to <b>OFF</b>. In this sim the receiver then uses the coarse 15 Hz bearing only. Switch them back <b>ON</b>.' },
+      { t: ['ctl:e135', '.readouts'], h: 'A fine error', p: 'Raise <b>135 Hz Phase</b> to <b>+2.0°</b>. The indicated bearing and the needle move 2° and the bearing error reads +2.0°: a fine error shows directly. Press <b>↺</b>.' },
+      { t: ['ctl:e15', '.readouts'], h: 'A coarse error', p: 'Raise <b>15 Hz Phase</b> a few degrees at a time. Up to about +20° the coarse phase changes but the indicated bearing does not: the fine measurement still lands in the right 40° sector. Keep going past +20°: the receiver picks the next sector and the bearing jumps by 40°. Press <b>↺</b> when done.' }
+    ] }
+  ];
+  var el = function (id) { return document.getElementById(id); };
+  var panel = el('lessonPanel'), sel = el('lessonSel'), body = el('lessonBody'), btn = el('lessonBtn');
+  var cur = 0, step = 0, hls = [];
+
+  LESSONS.forEach(function (l, i) { var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + l.title; sel.appendChild(o); });
+
+  function target(t) {
+    if (t.indexOf('ctl:') === 0) { var v = el('val-' + t.slice(4)); return v && v.closest('.ctl'); }
+    var n = document.querySelector(t);
+    if (n && n.tagName === 'SELECT') n = n.closest('.sel') || n;
+    if (n && n.tagName === 'INPUT') n = n.closest('label') || n;
+    if (n && n.classList && n.classList.contains('txtoggle')) n = n.closest('.txon') || n;
+    return n;
+  }
+  function clearHl() { hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); hls = []; }
+  function place() {   // keep the panel off the highlighted elements: use the side that covers the least of them
+    panel.classList.remove('left', 'mid');
+    if (!hls.length || window.innerWidth <= 720) return;
+    function covered() {
+      var b = panel.getBoundingClientRect();
+      return hls.reduce(function (sum, n) {
+        var a = n.getBoundingClientRect();
+        return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      }, 0);
+    }
+    if (!covered()) return;
+    var best = '', least = covered();
+    ['left', 'mid'].forEach(function (c) {
+      panel.classList.add(c); var v = covered(); panel.classList.remove(c);
+      if (v < least) { least = v; best = c; }
+    });
+    if (best) panel.classList.add(best);
+  }
+  function show() {
+    var L = LESSONS[cur], s = L.steps[step];
+    clearHl();
+    var html = '';
+    if (step === 0) html += '<p class="ref">' + REF + '</p>';
+    if (s.reset) html += '<p><button type="button" id="lessonReset">Reset sim to nominal</button></p>';
+    html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
+    body.innerHTML = html;
+    if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.TacanSim) window.TacanSim.resetAll(); });
+    el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
+    el('lessonBack').disabled = step === 0;
+    el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
+    hls = [].concat(s.t).map(target).filter(Boolean);
+    hls.forEach(function (n) { n.classList.add('lesson-hl'); });
+    if (hls[0]) {
+      var r = hls[0].getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) hls[0].scrollIntoView({ block: window.innerWidth <= 720 ? 'start' : 'center', behavior: 'smooth' });
+    }
+    setTimeout(place, 350);
+  }
+  function open(o) {
+    panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
+    if (o) show(); else clearHl();
+  }
+  btn.addEventListener('click', function () { open(panel.hidden); });
+  el('lessonClose').addEventListener('click', function () { open(false); btn.focus(); });
+  sel.addEventListener('change', function () { cur = +sel.value; step = 0; show(); });
+  el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); } });
+
+  // Lesson complete: square navy card with a gold trophy and about 3 s of confetti.
+  // With reduced motion, a short toast only.
+  function celebrate(title) {
+    var old = document.querySelector('.lesson-done, .lesson-toast'); if (old) old.remove();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var t = document.createElement('div'); t.className = 'lesson-toast'; t.setAttribute('role', 'status');
+      t.textContent = 'Lesson complete: ' + title; document.body.appendChild(t);
+      setTimeout(function () { t.remove(); }, 4000);
+      return;
+    }
+    var card = document.createElement('div'); card.className = 'lesson-done'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Lesson complete');
+    card.innerHTML = '<button type="button" class="lesson-done-x" aria-label="Close">×</button>' +
+      '<svg class="trophy" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true">' +
+      '<path d="M18 10h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#F5B301" stroke="#B8860B" stroke-width="2"/>' +
+      '<path d="M18 14H9c0 9 4 14 10 15M46 14h9c0 9-4 14-10 15" fill="none" stroke="#B8860B" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="29" y="39" width="6" height="9" fill="#D99A00"/><rect x="21" y="48" width="22" height="6" rx="1.5" fill="#B8860B"/>' +
+      '<rect x="17" y="54" width="30" height="5" rx="1.5" fill="#8a6508"/><path d="M27 18l2 6M25 16h2" stroke="#fff6cf" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<div class="lesson-done-h">Lesson complete</div><div class="lesson-done-t"></div>';
+    card.querySelector('.lesson-done-t').textContent = title;
+    function closeCard() { card.remove(); document.removeEventListener('keydown', onKey, true); }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeCard(); } }
+    card.querySelector('.lesson-done-x').addEventListener('click', closeCard);
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(card); card.querySelector('.lesson-done-x').focus();
+    var c = document.createElement('canvas'), W = window.innerWidth, H = window.innerHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    c.className = 'confetti'; c.width = W * d; c.height = H * d; document.body.appendChild(c);
+    var ctx = c.getContext('2d'); ctx.scale(d, d);
+    var cols = ['#1A9940', '#1A52AD', '#007A81', '#C2410C', '#F5B301', '#1F3264', '#B8860B'], P = [];
+    for (var i = 0; i < 160; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 2,
+      vy: 2 + Math.random() * 3, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4,
+      c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function frame(t) {
+      var age = t - t0; ctx.clearRect(0, 0, W, H); ctx.globalAlpha = Math.max(0, Math.min(1, (3200 - age) / 800));
+      P.forEach(function (p) {
+        p.x += p.vx + Math.sin((age + p.w * 100) / 400) * 0.6; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (age < 3200) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+  el('lessonNext').addEventListener('click', function () {
+    var L = LESSONS[cur];
+    if (step === L.steps.length - 1) celebrate(L.title);
+    if (step < L.steps.length - 1) step++;
+    else if (cur < LESSONS.length - 1) { cur++; step = 0; sel.value = cur; }
+    else { open(false); return; }
+    show();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden && !document.querySelector('.lesson-done')) open(false); });
+  window.addEventListener('resize', place);
+})();
