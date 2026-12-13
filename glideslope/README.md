@@ -1,0 +1,18 @@
+# Glide Slope Simulation (HTML version)
+
+Four files, no build step, no libraries. Same structure as the localizer sim.
+
+- Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
+- Test locally: double-click `index.html` (any modern browser).
+- Publish: commit and push in GitHub Desktop. The old Flash page (Ruffle) is in the git history; `Glide_Slope.swf` and `ruffle/` can be deleted once this is final.
+
+Model: image arrays above a flat, perfectly reflecting ground plane. Each antenna radiates sin(k h sin(theta)).
+- Null reference: CSB lower (h), SBO upper (2h).
+- Sideband reference: CSB lower (h/2), SBO lower and upper (3h/2), 180 deg apart.
+- Capture effect: h, 2h, 3h. CSB lower 1 : middle 0.5 at 180 deg; SBO lower 0.5 (180) : middle 1 : upper 0.5 (180);
+  clearance (150 Hz only, own carrier) lower 1 : upper 1. Same feeds as the original Flash sim.
+
+Tuning (top of `app.js`): `PATH` (3.00 deg), `WIDTH` (0.70 deg between the 75 uA points), `FREQ_MHZ`, `CP_NOM` (capture point),
+`CLR_MOD_NOM`, `FLAG_SDM`, `OBS_MIN/OBS_MAX/OBS_STEP`, `EXAG` (pattern drawing). SBO gain is calibrated at load so the nominal width is `WIDTH`.
+Monitor limits: `MON` table at the top of `app.js` (alarm points from the GS standards; prealarms are teaching values).
+Tooltip definitions: `TIPS`. Guided lessons: `LESSONS` in `lessons.js`.
