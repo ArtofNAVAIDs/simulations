@@ -38,6 +38,8 @@
 
   // ---- Definitions used for tooltips -------------------------------------
   var TIPS = {
+    hdgctl: '<b>Heading.</b> Turns the aircraft. The compass card turns with it, but the bearing pointer keeps pointing at the TACAN: bearing does not depend on heading. ↺ points the nose back at the TACAN (the default).',
+    crsctl: '<b>Course.</b> Selects a course, as with the CRS knob. The deviation bar shows how far the aircraft is from it, and TO/FROM shows whether that course leads toward or away from the TACAN. ↺ returns to 270°.',
     pattern: '<b>TACAN (Tactical Air Navigation) radiation pattern</b>, seen from above with north at the top. The antenna is in the middle. The pattern rotates clockwise 15 times a second (slowed down here). The large single lobe is the <b>15 Hz</b> pattern (drawn deeper than it really is, so its directivity is easier to see); the nine small lobes on it are the <b>135 Hz</b> pattern. Drag the aircraft to any of 360 degrees around the TACAN.',
     m15: '<b>15 Hz modulation.</b> Produced by the rotating antenna. One large lobe that rotates once per revolution, 15 times a second, so the aircraft sees the pulse amplitudes rise and fall at 15 Hz. Measured from the North Reference Burst, its phase gives the <b>coarse</b> bearing.',
     m135: '<b>135 Hz modulation.</b> Produced by the rotating antenna. Nine smaller lobes on the pattern. Each passes the aircraft once per 40° of rotation, so the aircraft sees 135 Hz. One complete cycle (360 electrical degrees) of the 135 Hz occurs in a 40-degree sector, which makes it nine times more precise than the 15 Hz: it gives the <b>fine</b> bearing.',
@@ -58,11 +60,11 @@
     c_e15: '<b>15 Hz Phase.</b> Not available on real equipment. Shifts the 15 Hz pattern relative to the North Reference Burst (NRB). On its own, a coarse error up to about ±20° is corrected by the fine 135 Hz measurement. Beyond that the receiver picks the wrong 40° sector and the bearing jumps by 40°.',
     c_e135: '<b>135 Hz Phase.</b> Not available on real equipment. Shifts the 135 Hz pattern relative to the reference bursts, shown in bearing degrees (1° of bearing = 9 electrical degrees of 135 Hz). Any fine error shows directly in the indicated bearing.',
     azbox: 'The aircraft position, as the radial: its azimuth from the TACAN. Click it to return the aircraft to east (090°).',
-    aircraft: '<b>Aircraft.</b> Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose always points at the TACAN.',
+    aircraft: '<b>Aircraft.</b> Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose points at the TACAN unless you set a heading under the aircraft indicator.',
     antenna: '<b>TACAN antenna</b> at the center of the pattern. It rotates and produces the 15 Hz and 135 Hz modulation of the pulses from the transponder. The NRBs and ARBs come from the transponder.',
     transponder: '<b>Transponder.</b> The TACAN transmitter-receiver. It produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). The rotating antenna then produces the 15 Hz and 135 Hz amplitude modulation on them. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter.',
     east: '<b>Reference direction (east), the navy triangle.</b> The reference bursts are sent each time a maximum of the pattern points east: the North Reference Burst (NRB) for the 15 Hz maximum, the Auxiliary Reference Bursts (ARBs) for the 135 Hz maxima. This is why the bursts mark the start of each measurement.',
-    indicator: '<b>Aircraft indicator.</b> The aircraft indicator represents what a pilot sees. The small cross in the middle represents the nose of the aircraft. The compass rotates, remaining aligned to magnetic north, depending on the aircraft position. The needle and the window at top left show the indicated bearing to the TACAN. With no usable bearing the striped flag shows.',
+    indicator: '<b>Aircraft indicator</b> (horizontal situation style). The aircraft indicator represents what a pilot sees. The small aircraft symbol in the middle represents the nose of the aircraft, and the compass card turns with the aircraft heading. The <b>yellow bearing pointer</b> head points to the TACAN (bearing); its split tail shows the radial the aircraft is on. The <b>blue course arrow</b> is the selected course (CRS window); the bar in its middle shows deviation from that course, full scale at the second dot (10° in this sim), and the small triangle shows TO or FROM the station. The DME (Distance Measuring Equipment) window is blank because this simulation covers azimuth only. The striped flag shows when there is no usable bearing.',
     readouts: 'What the receiver measures at the aircraft. Phases are measured from the reference bursts to the positive crossover of each sine wave.',
     radial: '<b>Aircraft position.</b> The radial: the azimuth of the aircraft, its direction from the TACAN measured in degrees clockwise from magnetic north. Azimuth is what the TACAN signal carries.',
     trueBrg: '<b>Bearing to the TACAN.</b> The direction of the TACAN with respect to the aircraft, measured in degrees clockwise from magnetic north. <b>Azimuth and bearing differ in direction:</b> azimuth (the radial) is measured from the TACAN out to the aircraft, and is what the station signal carries; bearing is measured from the aircraft to the TACAN, and is what the aircraft indicator shows. Bearing = azimuth ± 180°.',
@@ -93,7 +95,7 @@
     return t;
   }
   var tx = makeTx();
-  var state = { radial: DEFAULT_RADIAL, rot: 0, running: true, speed: SPEED_NOM, pulses: true, parts: false };
+  var state = { hdg: null, crs: 270, radial: DEFAULT_RADIAL, rot: 0, running: true, speed: SPEED_NOM, pulses: true, parts: false };
 
   // ---- Model -------------------------------------------------------------
   function depths() {
@@ -203,7 +205,7 @@
       text(ctx, burstFlash.kind, PC.x + 60, PC.y - 14, { bold: true, size: 15, color: burstFlash.kind === 'NRB' ? COLORS.nrb : COLORS.navy, align: 'center' });
     }
     // aircraft
-    drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 22), state.radial + 180);
+    drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 22), hdgEff(r));
     // rotation readout
     text(ctx, 'Rotation: NRB + ' + Math.floor(state.rot) + '°', 8, 18, { size: 12, color: COLORS.muted });
     text(ctx, (state.rot / 360 * REV_MS).toFixed(1) + ' ms', 8, 34, { size: 12, color: COLORS.muted });
@@ -312,66 +314,22 @@
   }
 
   // ---- Aircraft indicator ------------------------------------------------
-  // A generic bearing indicator: square bezel and screws, compass card turned to the aircraft
-  // heading (nose always on the TACAN), a bearing needle, a striped flag window and a knob.
+  // A generic horizontal situation style indicator: square bezel, compass card turned to the aircraft
+  // heading, a bearing pointer (head = bearing to the TACAN, tail = radial), a course arrow with a
+  // deviation bar and TO/FROM arrow, a DME window left blank (azimuth only), a course window,
+  // a striped flag window, and heading and course knobs.
+  var DEV_FULL = 10;   // course deviation for full scale (second dot), degrees
+  function hdgEff(r) { return state.hdg === null ? r.trueBrg : state.hdg; }
+  function courseInfo(r) {
+    if (r.ind === null) return null;
+    var to = Math.abs(mod(state.crs - r.ind + 180, 360) - 180) < 90;
+    var dev = to ? mod(r.ind - state.crs + 180, 360) - 180 : -(mod(r.ind + 180 - state.crs + 180, 360) - 180);
+    return { to: to, dev: dev };
+  }
   function drawIndicator(r) {
-    var ctx = ind.ctx, W = ind.w, H = ind.h, i; clear(ind);
-    var s = Math.min(W, H) / 220, c = 110, hdg = r.trueBrg;
-    ctx.save(); ctx.translate(W / 2 - 110 * s, H / 2 - 110 * s); ctx.scale(s, s);
-    function rr(x, y, w, h, rad) { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); }
-    var g = ctx.createLinearGradient(0, 0, 0, 220); g.addColorStop(0, '#3a3f46'); g.addColorStop(1, '#1d2025');
-    ctx.fillStyle = g; rr(2, 2, 216, 216, 18); ctx.fill();
-    [[202, 18], [202, 202]].forEach(function (p) {
-      ctx.fillStyle = '#0c0e11'; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 2 * Math.PI); ctx.fill();
-      ctx.strokeStyle = '#4a5058'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p[0] - 3, p[1]); ctx.lineTo(p[0] + 3, p[1]); ctx.stroke();
-    });
-    ctx.fillStyle = '#5b6069'; ctx.beginPath(); ctx.arc(c, c, 99, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = '#0b0d10'; ctx.beginPath(); ctx.arc(c, c, 96, 0, 2 * Math.PI); ctx.fill();
-    // compass card: heading under the top index
-    ctx.save(); ctx.translate(c, c); ctx.rotate(-d2r(hdg));
-    ctx.strokeStyle = '#f2f4f7';
-    for (i = 0; i < 360; i += 5) {
-      var a = d2r(i), lg = i % 10 === 0, r0 = lg ? 82 : 87;
-      ctx.lineWidth = lg ? 2 : 1.3;
-      ctx.beginPath(); ctx.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0); ctx.lineTo(Math.sin(a) * 94, -Math.cos(a) * 94); ctx.stroke();
-    }
-    var LBL = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
-    ctx.fillStyle = '#f2f4f7'; ctx.font = '700 14px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (i = 0; i < 360; i += 30) { ctx.save(); ctx.rotate(d2r(i)); ctx.fillText(LBL[i] || String(i / 10), 0, -71); ctx.restore(); }
-    ctx.restore();
-    // lubber line (heading index)
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(c, 18); ctx.lineTo(c - 6, 8); ctx.lineTo(c + 6, 8); ctx.closePath(); ctx.fill();
-    // flag window: black when stowed, red and white stripes in view
-    var flag = r.ind === null;
-    ctx.save(); rr(c + 30, c + 30, 30, 13, 2); ctx.clip();
-    ctx.fillStyle = flag ? '#d62728' : '#16191d'; ctx.fillRect(c + 30, c + 30, 30, 13);
-    if (flag) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; for (i = -14; i < 40; i += 8) { ctx.beginPath(); ctx.moveTo(c + 30 + i, c + 43); ctx.lineTo(c + 30 + i + 13, c + 30); ctx.stroke(); } }
-    ctx.restore();
-    ctx.strokeStyle = '#3a3f46'; ctx.lineWidth = 1; rr(c + 30, c + 30, 30, 13, 2); ctx.stroke();
-    // bearing needle (head at the indicated bearing, tail opposite); parked at 90 deg right when flagged
-    var nb = flag ? hdg + 90 : r.ind, na = d2r(nb - hdg);
-    ctx.save(); ctx.translate(c, c); ctx.rotate(na);
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.translate(1.5, 1.5);
-    needle(); ctx.translate(-1.5, -1.5);
-    ctx.fillStyle = '#ffd23f'; needle();
-    ctx.restore();
-    function needle() {
-      ctx.beginPath(); ctx.moveTo(0, -78); ctx.lineTo(7, -60); ctx.lineTo(2.2, -60); ctx.lineTo(2.2, 60); ctx.lineTo(8, 74); ctx.lineTo(-8, 74);
-      ctx.lineTo(-2.2, 60); ctx.lineTo(-2.2, -60); ctx.lineTo(-7, -60); ctx.closePath(); ctx.fill();
-    }
-    // small cross: the nose of the aircraft
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(c, c - 14); ctx.lineTo(c, c + 16); ctx.moveTo(c - 9, c - 4); ctx.lineTo(c + 9, c - 4); ctx.stroke();
-    // digital bearing window
-    ctx.fillStyle = '#050607'; rr(5, 5, 42, 20, 3); ctx.fill(); ctx.strokeStyle = '#3a3f46'; ctx.stroke();
-    ctx.fillStyle = flag ? '#5a1414' : '#ff3b30'; ctx.font = '700 17px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(flag ? '---' : pad3(r.ind), 26, 15.5);
-    // knob
-    var kg = ctx.createRadialGradient(20, 196, 2, 24, 196, 20); kg.addColorStop(0, '#4b5058'); kg.addColorStop(1, '#16191d');
-    ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(24, 196, 19, 0, 2 * Math.PI); ctx.fill();
-    ctx.strokeStyle = '#5d636c'; ctx.lineWidth = 1;
-    for (i = 0; i < 36; i++) { var ka = i * Math.PI / 18; ctx.beginPath(); ctx.moveTo(24 + Math.cos(ka) * 16, 196 + Math.sin(ka) * 16); ctx.lineTo(24 + Math.cos(ka) * 19, 196 + Math.sin(ka) * 19); ctx.stroke(); }
-    ctx.restore();
+    var ci = courseInfo(r);
+    window.drawHSI(ind.ctx, ind.w, ind.h, { hdg: hdgEff(r), brg: r.ind, crs: state.crs, dev: ci ? ci.dev : 0, to: ci ? ci.to : null,
+      flag: r.ind === null, dme: '---', devFull: DEV_FULL });
   }
 
   // Hover target over the east reference marker on the pattern (canvas drawings have no tooltips of their own)
@@ -490,6 +448,23 @@
     stepRow(c.key, c.name, c.tip, function (m) { bump(-1, m); }, function (m) { bump(1, m); }, function () { tx[c.key] = c.nominal; });
   }
 
+  // Heading and course controls under the indicator
+  (function () {
+    var box = el('hsiCtl');
+    function row(id, lbl, tip, dec, inc, rst) {
+      var d = document.createElement('div'); d.className = 'irow';
+      d.innerHTML = '<span class="ilbl"><span data-tip="' + tip + '">' + lbl + '</span></span>' +
+        '<button type="button" aria-label="' + lbl + ' left">◀</button><output id="' + id + '" aria-live="polite"></output>' +
+        '<button type="button" aria-label="' + lbl + ' right">▶</button><button type="button" class="rst" id="' + id + 'Rst" aria-label="Reset ' + lbl + '" title="Reset ' + lbl + '">↺</button>';
+      box.appendChild(d);
+      var b = d.querySelectorAll('button');
+      holdButton(b[0], dec); holdButton(b[1], inc); b[2].addEventListener('click', function () { rst(); render(); });
+    }
+    function turn(d, m) { var h = state.hdg === null ? compute().trueBrg : state.hdg; state.hdg = mod(Math.round(h) + d * m, 360); render(); }
+    row('hdgVal', 'HDG', 'hdgctl', function (m) { turn(-1, m); }, function (m) { turn(1, m); }, function () { state.hdg = null; });
+    row('crsVal', 'CRS', 'crsctl', function (m) { state.crs = mod(state.crs - m, 360); render(); }, function (m) { state.crs = mod(state.crs + m, 360); render(); }, function () { state.crs = 270; });
+  })();
+
   // ---- Render ------------------------------------------------------------
   function render(now) {
     now = now || performance.now();
@@ -512,6 +487,9 @@
     drawPattern(r, now);
     drawGraph(r);
     drawIndicator(r);
+    el('hdgVal').textContent = deg3(hdgEff(r)) + (state.hdg === null ? ' to TACAN' : '');
+    el('hdgValRst').disabled = state.hdg === null; el('hdgVal').classList.toggle('off', state.hdg !== null);
+    el('crsVal').textContent = deg3(state.crs); el('crsValRst').disabled = state.crs === 270;
   }
 
   // ---- Animation ---------------------------------------------------------
@@ -609,7 +587,7 @@
 
   // ---- Reset -------------------------------------------------------------
   function resetAll() {
-    tx = makeTx(); state.radial = DEFAULT_RADIAL; state.rot = 0; state.speed = SPEED_NOM; state.running = !reduced;
+    tx = makeTx(); state.radial = DEFAULT_RADIAL; state.hdg = null; state.crs = 270; state.rot = 0; state.speed = SPEED_NOM; state.running = !reduced;
     window.TacanSim.tx = tx; render();
   }
   el('resetAllBtn').addEventListener('click', resetAll);

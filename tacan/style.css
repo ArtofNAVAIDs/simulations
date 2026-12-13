@@ -149,3 +149,10 @@ body.notips .tiphint{display:none}
 .lesson-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:61;background:var(--title);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;box-shadow:0 8px 24px rgba(20,30,50,.3)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .patwrap .refmark{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border-radius:50%;text-decoration:none}
+.hsictl{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.8rem}
+.irow{display:flex;align-items:stretch;gap:4px}
+.irow .ilbl{width:3.2em;display:flex;align-items:center;font-weight:700}
+.irow button{padding:2px 8px;font-size:.8rem;font-weight:700}
+.irow button.rst{font-weight:400;color:var(--muted)}.irow button.rst:disabled{opacity:.35}
+.irow output{flex:1;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Consolas,monospace;background:#f4f6f9;border-radius:5px;white-space:nowrap}
+.irow output.off{color:#b35c00;background:#fff3e3}
