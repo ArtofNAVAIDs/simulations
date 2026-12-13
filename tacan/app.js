@@ -23,6 +23,7 @@
   var PAIRS_PER_REV = 180;            // 2700 pulse pairs per second / 15 revolutions per second
   var SPEEDS = [3, 6, 12, 24];        // seconds per revolution on screen (slow motion)
   var SPEED_NOM = 1;                  // index into SPEEDS (6 s)
+  var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
   var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
@@ -36,7 +37,7 @@
 
   // ---- Definitions used for tooltips -------------------------------------
   var TIPS = {
-    pattern: '<b>TACAN radiation pattern</b>, seen from above with north at the top. The antenna is in the middle. The pattern rotates clockwise 15 times a second (slowed down here). The large single lobe is the <b>15 Hz</b> pattern; the nine small lobes on it are the <b>135 Hz</b> pattern. Drag the aircraft to any of 360 degrees around the TACAN.',
+    pattern: '<b>TACAN radiation pattern</b>, seen from above with north at the top. The antenna is in the middle. The pattern rotates clockwise 15 times a second (slowed down here). The large single lobe is the <b>15 Hz</b> pattern (drawn deeper than it really is, so its directivity is easier to see); the nine small lobes on it are the <b>135 Hz</b> pattern. Drag the aircraft to any of 360 degrees around the TACAN.',
     m15: '<b>15 Hz modulation.</b> One large lobe that rotates once per revolution, 15 times a second, so the aircraft sees the pulse amplitudes rise and fall at 15 Hz. Measured from the North Reference Burst, its phase gives the <b>coarse</b> bearing.',
     m135: '<b>135 Hz modulation.</b> Nine smaller lobes on the pattern. Each passes the aircraft once per 40° of rotation, so the aircraft sees 135 Hz. One complete cycle (360 electrical degrees) of the 135 Hz occurs in a 40-degree sector, which makes it nine times more precise than the 15 Hz: it gives the <b>fine</b> bearing.',
     nrb: '<b>NRB, North Reference Burst.</b> A coded group of pulses sent once per revolution, when the maximum of the 15 Hz pattern points east. It marks 0° on the graph. The receiver measures the 15 Hz phase from it.',
@@ -134,7 +135,7 @@
   var burstFlash = { kind: '', until: 0 };
   function drawPattern(r, now) {
     var ctx = pat.ctx, i, p; clear(pat);
-    var d = r.d, scale = PC.R * 0.86 / 1.85;   // fixed scale: the pattern grows with modulation depth
+    var d = r.d, dd = { a15: d.a15 * EXAG15, a135: d.a135 }, scale = PC.R * 0.86 / 2.05;   // fixed scale: the pattern grows with modulation depth
     // compass ring
     ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
     [1].forEach(function (f) { ctx.beginPath(); ctx.arc(PC.x, PC.y, PC.R * f * 0.86, 0, 2 * Math.PI); ctx.stroke(); });
@@ -155,7 +156,7 @@
     if (state.parts && d.a15 > 0) {
       ctx.setLineDash([6, 5]); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.beginPath();
       for (i = 0; i <= 360; i += 2) {
-        var f15 = 1 + d.a15 * Math.cos(d2r(i - state.rot - 90 + tx.e15));
+        var f15 = 1 + dd.a15 * Math.cos(d2r(i - state.rot - 90 + tx.e15));
         p = polar(i, f15 * scale); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
       }
       ctx.stroke(); ctx.setLineDash([]);
@@ -163,13 +164,13 @@
     // composite pattern
     ctx.beginPath();
     for (i = 0; i <= 720; i++) {
-      var psi = i / 2; p = polar(psi, field(psi, state.rot, d) * scale);
+      var psi = i / 2; p = polar(psi, field(psi, state.rot, dd) * scale);
       if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
     }
     ctx.closePath(); ctx.fillStyle = 'rgba(0,122,129,.22)'; ctx.fill();
     ctx.strokeStyle = COLORS.res; ctx.lineWidth = 2.5; ctx.stroke();
     // line from antenna to aircraft, and the field reaching the aircraft
-    var fa = field(state.radial, state.rot, d) * scale;
+    var fa = field(state.radial, state.rot, dd) * scale;
     p = polar(state.radial, fa);
     ctx.strokeStyle = 'rgba(120,53,15,.5)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5;
     var q = polar(state.radial, PC.R * 0.86 - 2);
