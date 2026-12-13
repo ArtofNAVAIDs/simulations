@@ -19,6 +19,8 @@
   var EDGE_DDM = 0.155;        // DDM for full scale CDI (150 uA)
   var FULL_SCALE_UA = 150;
   var FLAG_SDM = 0.35;         // NAV flag below this SDM
+  var GC_FT = 1984;            // centerline ground check distance (20 x the 99.2 ft aperture, JO 6750.49 Table 5-3a)
+  var NULL_MAX_IN = 240;       // Shift RF Null range, inches at GC_FT
   var ANGLE_MAX = 35;          // observation range +/- deg (covers sector 2)
   // CSB RF level vs azimuth: 0 dB on centerline, -6 dB at 6 deg, -21 dB at 35 deg.
   // CSB and SBO field strength vs azimuth (dB), traced from FAA JO 6750.49 Fig 2-6
@@ -119,13 +121,14 @@
     obs: '<b>Observation point.</b> Where the PIR is located. Drag it, or step it 1° at a time from 35° on the 150 Hz side to 35° on the 90 Hz side. The EoC (2.5°) is also a stop. In sector 2 (10° to 35°) the point turns burnt orange at the <b>low clearance point</b>: the azimuth with the lowest DDM (microamps) in that sector on each side, as flight inspection reports it.',
     pir: '<b>PIR, Portable ILS Receiver.</b> The field test receiver used to measure the localizer signal. In DDM mode the large number is the DDM, a <b>unitless index</b> (a ratio from 0 to 1), not a percentage: 0.155 means the 150 Hz and 90 Hz depths differ by 15.5 percentage points (for example 27.75% vs 12.25%). The sign and the predominance window tell you which tone is stronger: <b>+ and 150</b> = 150 Hz predominates (right of course as seen from an approaching aircraft), <b>− and 90</b> = 90 Hz predominates (left of course). Field notation writes this as 0.155/90. On course the PIR still shows a sign and a tone at 0.000, because at its higher 0.0001 resolution one tone always predominates slightly; techs record that reading simply as 0.000.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
-    ident: '<b>Ident Keying.</b> Identification uses a 1020 Hz tone modulated onto the CSB at 8%, transmitted every 30 seconds. The identifier is the letter I followed by the facility’s three-letter code. Identification uses Morse code to tell pilots the ILS is usable. The identification signal is removed from the Localizer whenever: (1) The facility is involved in maintenance activity that could affect the radiated signal. (2) The facility is being operated in a noncommissioned status. (3) The facility is being operated outside it’s reference parameters. Note: The Glide Slope does not transmit identification. Press ▶ to hear an example ident (sound is off until you press it).',
+    ident: '<b>Ident Keying.</b> Identification uses a 1020 Hz tone modulated onto the CSB at 8%, transmitted every 30 seconds. In this sim the ident keys automatically every 30 seconds (silently); the oscilloscope (Course CSB) shows the 1020 Hz tone riding on the CSB while each Morse element is keyed. The identifier is the letter I followed by the facility’s three-letter code. Identification uses Morse code to tell pilots the ILS is usable. The identification signal is removed from the Localizer whenever: (1) The facility is involved in maintenance activity that could affect the radiated signal. (2) The facility is being operated in a noncommissioned status. (3) The facility is being operated outside it’s reference parameters. Note: The Glide Slope does not transmit identification. Press ▶ to hear an example ident (sound is off until you press it).',
     modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every azimuth reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier; 90 Hz, 150 Hz and ident are all off, so SDM reads 0 and the CDI shows a NAV flag. The ident is also removed in the 90 Hz and 150 Hz modes. <b>CSB Only</b>: the SBO is removed; the CSB keeps both tones and the ident at its SDM, so DDM reads the CSB modulation balance (0.000) at every azimuth with no NAV flag. This is HMI. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
     track: '<b>SBO tracks CSB power.</b> In most modern transmitters, adjusting CSB power makes the SBO power follow by the same percentage, so the SBO/CSB power ratio stays fixed and DDM and course width are maintained. Adjusting SBO power by itself still changes the width. Uncheck this to see what happens to DDM and width when CSB power changes alone.',
     moncat: '<b>Equipment category.</b> Selects the Category I, II or III standards and tolerances. Only Course Alignment changes: ±0.010/±0.013 DDM (prealarm/alarm) for CAT I, ±0.006/±0.009 for CAT II and ±0.004/±0.007 for CAT III.',
     monitor: '<b>Monitor.</b> The executive monitor watches the radiated signal against the standards and tolerances for the selected category (CAT I, II or III). A <b>prealarm</b> (amber) is a maintenance alert that a parameter is about to reach a hard <b>alarm</b> (red), which removes the facility from service. Hover a row for its limits. Course Alignment and the widths are in DDM (+ = 150 Hz); RF level is a detected voltage in % of nominal. <b>Width follows alignment:</b> the width monitor looks at the 150 Hz side, so it sees modulation balance too (more 150 Hz reads higher, more 90 Hz lower), so a large alignment error can also cause a width prealarm or alarm. Check Course Alignment first to find the root cause. Clearance rows appear with the dual frequency array.<br><br>* Final tolerance will be established by flight inspection. These values apply to the executive and standby monitors of transmitter one and two.',
     txon: '<b>Transmitter On / Off.</b> Turns the selected transmitter off so it radiates nothing. In dual frequency each transmitter has its own switch: turning the clearance (CLR) off lets you check the course (CRS) signal on its own, for example during quadrature phasing. The monitor alarms when a transmitter is off.',
     resetall: '<b>Reset all adjustments.</b> Returns every transmitter setting (both transmitters in dual frequency) to nominal, turns transmitters back on and moves the observation point to centerline. It is highlighted whenever any setting is off nominal and greyed out when everything is nominal. The array type and monitor category stay as selected.',
+    nullshift: '<b>Shift RF Null.</b> Moves the RF null off course centerline. CSB and SBO share the same cables and antennas, so both patterns shift together. It is shown as the null displacement measured at the centerline ground check point, 1,984 ft from the array (20 × the 99.2 ft aperture). Near centerline about 6.7 inches of displacement there equals 0.001 DDM (about 3.4 inches per 1,000 ft). Tolerance: initial ≤ 10.0 in, operating ≤ 20.0 in from centerline per 1,000 ft from the array, so ≤ 19.8 in and ≤ 39.7 in at 1,984 ft. Shift-click steps ×10.',
     hmi: '<b>Hazardous Misleading Information (HMI).</b> Certain facility maintenance practices (for example, quadrature phasing or checking modulation balance) may require intentionally radiating HMI, but do not produce abnormal cockpit indications. Because pilots have accidentally used these signals despite NOTAMs and disabled Morse code identifiers, technicians should minimize radiating HMI to the maximum extent possible.',
     scope: '<b>Oscilloscope (at Transmitter).</b> The detected audio of the selected transmitter output, as you would see it on a scope at the transmitter test point. It does not depend on the observation point.',
     scopein: '<b>Test Input.</b> <b>Course CSB</b> shows the 90 Hz and 150 Hz tones together, the \u201ckissing pattern\u201d. With modulation balance correct, the inner lobes just touch (kiss) on the center line. Too much 150 Hz makes them cross over (over-kissed); too much 90 Hz leaves a gap (under-kissed). <b>Course SBO</b> shows the sideband-only output; the transmitter adjustments do not change it here. In dual frequency the scope follows the CRS | CLR switch (Clearance CSB / Clearance SBO).',
@@ -141,8 +144,8 @@
     ua: '<b>CDI current.</b> Needle deflection in microamps. 0.155 DDM = 150 µA = full scale (the fifth dot). R/L is the direction the needle moves.',
     width: '<b>Course width.</b> The full angle between the two points where DDM reaches 0.155 (left EoC to right EoC) with the current settings. Localizers use a <b>tailored course width</b>: it is set for each runway so the course is 700 ft wide at the landing threshold (350 ft each side of centerline). The farther the localizer is from the threshold, the narrower the angle. Width = 2 × atan(350 / distance); for 8,000 ft that is 2 × 2.5° = 5.0°.',
     cdi: '<b>CDI, Course Deviation Indicator.</b> The needle points toward the course: it moves right when 90 Hz predominates (aircraft left of course). Full scale (fifth dot) = 0.155 DDM. The red NAV flag appears when SDM is too low.',
-    vectors: 'The signals at the observation point, which shrink gently as you move off centerline (drawn compressed so the shapes stay readable; the RF level readout gives the true dB). The left group shows the CSB (green) with the SBO (blue) added to each sideband. Only the part of the SBO in phase with the CSB is drawn, so SBO misphase or quadrature shortens the blue vectors. The right group is the resultant the receiver detects. In dual frequency the course (CRS) vectors are shown inside the ±8° capture point and the clearance (CLR) vectors beyond it, in red and violet with a purple resultant.',
-    resultant: '<b>Resultant.</b> The vector sum of CSB and SBO arriving at the observation point, scaled by field strength there. The difference in height between the resultant 150 and 90 Hz sidebands is the DDM. In dual frequency the resultant is what the receiver detects after capture effect, so it matches the PIR.'
+    vectors: 'The signals at the observation point, drawn as phasors, which shrink gently as you move off centerline (drawn compressed so the shapes stay readable; the RF level readout gives the true dB). The left group shows the CSB (green) with the SBO (blue) added to each sideband. Only the part of the SBO in phase with the CSB is drawn, so SBO misphase or quadrature shortens the blue phasors. The right group is the resultant the receiver detects. In dual frequency the course (CRS) phasors are shown inside the ±8° capture point and the clearance (CLR) phasors beyond it, in red and violet with a purple resultant.',
+    resultant: '<b>Resultant.</b> The phasor sum of CSB and SBO arriving at the observation point, scaled by field strength there. The difference in height between the resultant 150 and 90 Hz sidebands is the DDM. In dual frequency the resultant is what the receiver detects after capture effect, so it matches the PIR.'
   };
 
   // ---- Controls ----------------------------------------------------------
@@ -179,7 +182,9 @@
     return t;
   }
   var tx = { crs: makeTx(), clr: makeTx() };
-  var state = { angle: 0, ident: 'keyed', array: 'sf', edit: 'crs', cat: 1 };
+  var state = { angle: 0, ident: 'keyed', array: 'sf', edit: 'crs', cat: 1, nullIn: 0 };
+  // RF null displacement as an angle: + = toward the 90 Hz (right) side
+  function nullDeg() { return Math.atan(state.nullIn / 12 / GC_FT) * 180 / Math.PI; }
   function isDF() { return state.array === 'df'; }
   function P() { return tx[isDF() ? state.edit : 'crs']; }      // transmitter shown in the controls
   function active() { return isDF() ? [tx.crs, tx.clr] : [tx.crs]; }
@@ -229,6 +234,7 @@
 
   // One transmitter's signal at azimuth theta
   function txCompute(theta, s, cv) {
+    theta -= nullDeg();   // Shift RF Null moves the whole radiated pattern (CSB and SBO share the cables and antennas)
     if (!s.on) {   // transmitter off: nothing radiated
       var z = { x: 0, y: 0 }, fd = cv.db(theta);
       return { off: true, Ac: 0, f: Math.pow(10, fd / 20), fieldDb: fd, csb90: 0, csb150: 0, sbo90: z, sbo150: z, comp90: z, comp150: z,
@@ -376,14 +382,16 @@
     // Lobes. Clearance (dual frequency) is drawn first so the course stays on top.
     function lobe(dbFn, offDb, color, fill) {   // CSB style: one closed lobe across centerline
       ctx.beginPath();
-      for (var t = -PAT_MAX; t <= PAT_MAX + 1e-9; t += 0.25) { var c = pt(t, R * dbToR(dbFn(t) + offDb)); if (t === -PAT_MAX) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]); }
+      var nd = nullDeg();
+      for (var t = -PAT_MAX; t <= PAT_MAX + 1e-9; t += 0.25) { var c = pt(t + nd, R * dbToR(dbFn(t) + offDb)); if (t === -PAT_MAX) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]); }
       ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
       ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
     }
     function sboLobes(dbFn, offDb, color, fill) {  // SBO style: null on centerline, one lobe per side
       [-1, 1].forEach(function (side) {
         ctx.beginPath(); ctx.moveTo(ox, oy);
-        for (var t = 0; t <= PAT_MAX + 1e-9; t += 0.25) { var p = pt(t * side, R * dbToR(dbFn(t * side) + offDb)); ctx.lineTo(p[0], p[1]); }
+        var nd = nullDeg();
+        for (var t = 0; t <= PAT_MAX + 1e-9; t += 0.25) { var p = pt(t * side + nd, R * dbToR(dbFn(t * side) + offDb)); ctx.lineTo(p[0], p[1]); }
         ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
         ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
       });
@@ -449,7 +457,7 @@
     ctx.fillStyle = '#F28C28';
     for (var i = 0; i < 14; i++) ctx.fillRect(ox - 54 + i * 8, oy + 3, 4, 9);
     text(ctx, isDF() ? '14/10 element array' : '14 element array', ox, oy + 26, { align: 'center', size: 11, color: COLORS.muted });
-    if (sboOn(tx.crs) && state.angle === 0) text(ctx, 'SBO RF null', ox + 66, oy + 8, { size: 12, bold: true, color: COLORS.sbo, base: 'middle' });
+    if (sboOn(tx.crs) && state.angle === 0 && !state.nullIn) text(ctx, 'SBO RF null', ox + 66, oy + 8, { size: 12, bold: true, color: COLORS.sbo, base: 'middle' });
   }
 
   // Drag the observation point; it snaps to the predefined azimuths
@@ -479,9 +487,9 @@
   // ---- Vectors -----------------------------------------------------------
   function drawVectors(r) {
     var ctx = vec.ctx, W = vec.w, H = vec.h; clear(vec);
-    var G = 330;               // px per unit sideband amplitude (relative to nominal carrier)
+    var G = 215;               // px per unit sideband amplitude (relative to nominal carrier)
     var CG = 0.45 * G;         // carrier drawn at reduced scale
-    var baseY = 228, gap = 78;
+    var baseY = 150, gap = 78;
 
     function baseline(x0, x1) { ctx.strokeStyle = COLORS.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x1, baseY); ctx.stroke(); }
     function label(x, s1, s2) {
@@ -520,7 +528,7 @@
     function pct(x) { return v.Ac > 0 ? (x / v.Ac * 100).toFixed(1) + '%' : '—'; }
     label(x150, 'CSB 150', pct(v.csb150));
     label(xc, 'C', 'carrier');
-    if (v.off) text(ctx, (pre || 'Course ') + 'transmitter off', g1, 120, { align: 'center', bold: true, size: 14, color: COLORS.muted });
+    if (v.off) text(ctx, (pre || 'Course ') + 'transmitter off', g1, 85, { align: 'center', bold: true, size: 14, color: COLORS.muted });
     label(x90, 'CSB 90', pct(v.csb90));
 
     // separator
@@ -605,10 +613,13 @@
       var Ac = Math.sqrt(s.csbPwr / 100);
       var a90 = Ac * k90 * (s.sdm / 100 + s.ddm) / 2 / 0.2, a150 = Ac * k150 * (s.sdm / 100 - s.ddm) / 2 / 0.2;
       var amp = (H / 2) * 0.82 / 1.81;
+      // 1020 Hz ident (8% on the CSB) while a Morse element is keyed: 34 cycles per 30 Hz cycle
+      var aId = identKeyDown(s) ? Ac * 0.08 / 0.2 : 0;
+      if (aId) N = 2040;
       for (var sgn = 1; sgn >= -1; sgn -= 2) {
         ctx.beginPath();
         for (k = 0; k <= N; k++) {
-          var t = k / N * CYC * D, v2 = a90 * Math.sin(3 * t) + a150 * Math.sin(5 * t);
+          var t = k / N * CYC * D, v2 = a90 * Math.sin(3 * t) + a150 * Math.sin(5 * t) + aId * Math.sin(34 * t);
           var y2 = Math.max(1, Math.min(H - 1, H / 2 - sgn * v2 * amp)), x2 = k / N * W;
           if (k) ctx.lineTo(x2, y2); else ctx.moveTo(x2, y2);
         }
@@ -624,28 +635,82 @@
       note.innerHTML = txt;
     }
     ctx.shadowBlur = 0;
+    if (scopeIn !== 'sbo' && identSending(P())) {
+      text(ctx, 'IDENT 1020 Hz', W - 8, 16, { align: 'right', bold: true, size: 11, color: identKeyDown(P()) ? '#c8ffc9' : 'rgba(200,255,201,.45)' });
+    }
   }
 
   // ---- CDI ---------------------------------------------------------------
+  // A generic VOR/LOC course deviation indicator: square bezel, compass card set by the OBS,
+  // course index, five-dot deviation scale, vertical needle and a NAV flag window.
+  var CDI_COURSE = 0;   // OBS setting shown under the course index (degrees)
   function drawCDI(r) {
     var ctx = cdi.ctx, W = cdi.w, H = cdi.h; clear(cdi);
-    var cx = W / 2, cy = H / 2, R = 100, span = 75;
-    ctx.fillStyle = '#20252c'; ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = '#0e1116'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    for (var i = -5; i <= 5; i++) { if (i) { ctx.beginPath(); ctx.arc(cx + i * span / 5, cy, 3.2, 0, 2 * Math.PI); ctx.fill(); } }
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.stroke();
-    text(ctx, 'LOC', cx - 42, cy - 58, { align: 'center', size: 11, color: '#9fb0c4', bold: true });
-    if (r.sdm < FLAG_SDM) {
-      ctx.fillStyle = '#d62728'; ctx.fillRect(cx - 64, cy + 30, 46, 20);
-      text(ctx, 'NAV', cx - 41, cy + 40, { align: 'center', base: 'middle', size: 12, bold: true, color: '#fff' });
+    var cx = W / 2, cy = H / 2, s = Math.min(W, H) / 220, i;
+    ctx.save(); ctx.translate(cx - 110 * s, cy - 110 * s); ctx.scale(s, s);
+    var c = 110;
+    function rr(x, y, w, h, rad) { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); }
+    // bezel and mounting screws
+    var g = ctx.createLinearGradient(0, 0, 0, 220); g.addColorStop(0, '#3a3f46'); g.addColorStop(1, '#1d2025');
+    ctx.fillStyle = g; rr(2, 2, 216, 216, 18); ctx.fill();
+    [[18, 18], [202, 18], [202, 202]].forEach(function (p) {
+      ctx.fillStyle = '#0c0e11'; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = '#4a5058'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p[0] - 3, p[1]); ctx.lineTo(p[0] + 3, p[1]); ctx.stroke();
+    });
+    // face
+    ctx.fillStyle = '#5b6069'; ctx.beginPath(); ctx.arc(c, c, 99, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = '#0b0d10'; ctx.beginPath(); ctx.arc(c, c, 96, 0, 2 * Math.PI); ctx.fill();
+    // compass card, rotated so the OBS course sits under the top index
+    ctx.save(); ctx.translate(c, c); ctx.rotate(-CDI_COURSE * Math.PI / 180);
+    ctx.strokeStyle = '#f2f4f7'; ctx.lineCap = 'butt';
+    for (i = 0; i < 360; i += 5) {
+      var a = i * Math.PI / 180, long = i % 10 === 0, r0 = long ? 82 : 87;
+      ctx.lineWidth = long ? 2 : 1.3;
+      ctx.beginPath(); ctx.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0); ctx.lineTo(Math.sin(a) * 94, -Math.cos(a) * 94); ctx.stroke();
     }
-    // white vertical needle: translates sideways and stops exactly on the 5th dot
-    var defl = Math.max(-1, Math.min(1, r.ddm / EDGE_DDM));
-    var nx = cx + defl * span;
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(nx, cy - 78); ctx.lineTo(nx, cy + 78); ctx.stroke();
+    var LBL = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+    ctx.fillStyle = '#f2f4f7'; ctx.font = '700 14px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (i = 0; i < 360; i += 30) {
+      ctx.save(); ctx.rotate(i * Math.PI / 180); ctx.fillText(LBL[i] || String(i / 10), 0, -71); ctx.restore();
+    }
+    ctx.restore();
+    // course index (top) and reciprocal mark (bottom)
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(c, 49); ctx.lineTo(c - 6, 59); ctx.lineTo(c + 6, 59); ctx.closePath(); ctx.fill();
+    ctx.fillRect(c - 1.5, 163, 3, 8);
+    // deviation scale: five dots each side and a small centre ring
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    for (i = -5; i <= 5; i++) {
+      if (!i) continue;
+      ctx.beginPath(); ctx.arc(c + i * 10.5, c, 2.4, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(c, c, 4.5, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#9fb0c4'; ctx.font = '700 9px Arial, Helvetica, sans-serif'; ctx.fillText('LOC', c + 34, c - 26);
+    // NAV flag window: black when stowed, red and white stripes in view
+    var flag = r.sdm < FLAG_SDM;
+    ctx.fillStyle = '#f2f4f7'; ctx.font = '700 9px Arial, Helvetica, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('NAV', c - 32, c + 34); ctx.textAlign = 'center';
+    ctx.save(); rr(c - 28, c + 28, 24, 12, 2); ctx.clip();
+    ctx.fillStyle = flag ? '#d62728' : '#16191d'; ctx.fillRect(c - 28, c + 28, 24, 12);
+    if (flag) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; for (i = -12; i < 30; i += 8) { ctx.beginPath(); ctx.moveTo(c - 28 + i, c + 40); ctx.lineTo(c - 28 + i + 12, c + 28); ctx.stroke(); } }
+    ctx.restore();
+    ctx.strokeStyle = '#3a3f46'; ctx.lineWidth = 1; rr(c - 28, c + 28, 24, 12, 2); ctx.stroke();
+    // vertical needle: translates sideways and stops exactly on the 5th dot
+    var defl = Math.max(-1, Math.min(1, r.ddm / EDGE_DDM)), nx = c + defl * 52.5;
+    ctx.save(); ctx.beginPath(); ctx.arc(c, c, 64, 0, 2 * Math.PI); ctx.clip();
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(nx + 1, c - 60); ctx.lineTo(nx + 1, c + 60); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(nx, c - 60); ctx.lineTo(nx, c + 60); ctx.stroke();
+    ctx.restore();
+    // OBS knob
+    var kg = ctx.createRadialGradient(20, 196, 2, 24, 196, 20); kg.addColorStop(0, '#4b5058'); kg.addColorStop(1, '#16191d');
+    ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(24, 196, 19, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = '#5d636c'; ctx.lineWidth = 1;
+    for (i = 0; i < 36; i++) { var ka = i * Math.PI / 18; ctx.beginPath(); ctx.moveTo(24 + Math.cos(ka) * 16, 196 + Math.sin(ka) * 16); ctx.lineTo(24 + Math.cos(ka) * 19, 196 + Math.sin(ka) * 19); ctx.stroke(); }
+    ctx.save(); ctx.translate(24, 196); ctx.rotate(-0.6);
+    ctx.fillStyle = '#e8ebef'; ctx.font = '700 9px Arial, Helvetica, sans-serif'; ctx.fillText('OBS', 0, 0);
+    ctx.restore();
+    ctx.restore();
   }
 
   // ---- Seven segment digits for the PIR LCD ------------------------------
@@ -783,7 +848,7 @@
       '<span tabindex="0" data-tip="' + (clr ? 'clrsbo' : 'sbo') + '">' + sw(clr ? 'clrsbo' : 'sbo') + pre + 'SBO</span>' +
       '<span tabindex="0" data-tip="resultant">' + sw(clr ? 'clrres' : 'res') + 'Resultant</span>' +
       '<span class="muted">Up = in phase with the carrier. Only the in-phase (vertical) part of a sideband becomes detected modulation.' +
-      (isDF() ? ' Course vectors are shown inside the ±' + CP + '° capture point, clearance vectors beyond it.' : '') + '</span>';
+      (isDF() ? ' Course phasors are shown inside the ±' + CP + '° capture point, clearance phasors beyond it.' : '') + '</span>';
   }
 
   function render() {
@@ -798,7 +863,8 @@
     el('hmiBadge').hidden = !anyHMI();
     quadBox.checked = p.quad; quadRow.classList.toggle('on', p.quad);
     el('modSel').value = p.modType; modRow.classList.toggle('on', p.modType !== 'normal');
-    el('txOnSel').value = p.on ? 'on' : 'off'; txOnRow.classList.toggle('on', !p.on);
+    el('txOnBtn').classList.toggle('on', p.on); el('txOnBtn').setAttribute('aria-checked', p.on ? 'true' : 'false');
+    el('txOnTxt').textContent = p.on ? 'ON' : 'OFF'; txOnRow.classList.toggle('on', !p.on);
     var rfTip = document.querySelector('#val-csbPwr').closest('.ctl').querySelector('[data-tip]');
     rfTip.setAttribute('data-tip', isDF() && state.edit === 'clr' ? 'c_clrCsbPwr' : 'c_csbPwr');
     el('txOnLbl').textContent = isDF() ? (state.edit === 'clr' ? 'CLR Transmitter' : 'CRS Transmitter') : 'Course Transmitter';
@@ -820,13 +886,15 @@
     var eL = edgeAngle(-1), eR = edgeAngle(1);
     drawMonitor();
     // Reset all: active only when some transmitter setting or the ident differs from nominal
-    var nom = makeTx(), moved = state.ident !== 'keyed' || ['crs', 'clr'].some(function (k) {
+    var nom = makeTx(), moved = state.ident !== 'keyed' || state.nullIn !== 0 || ['crs', 'clr'].some(function (k) {
       return Object.keys(nom).some(function (f) { return typeof nom[f] === 'number' ? Math.abs(tx[k][f] - nom[f]) > 1e-9 : tx[k][f] !== nom[f]; });
     });
+    el('nullVal').textContent = state.nullIn ? Math.abs(state.nullIn) + ' in ' + (state.nullIn > 0 ? '90' : '150') + ' side' : '0 in (CL)';
+    el('nullVal').classList.toggle('off', state.nullIn !== 0); el('nullRst').disabled = !state.nullIn;
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', moved);
     el('cwVal').textContent = !allNormal() ? 'n/a' : (eL !== null && eR !== null) ? (eR - eL).toFixed(2) + '°' : 'beyond ±35°';
     el('cdiNote').textContent = r.sdm < FLAG_SDM
-      ? 'NAV flag: SDM below ' + (FLAG_SDM * 100) + ' %.'
+      ? 'NAV flag: SDM too low for a usable signal (about ' + (FLAG_SDM * 100) + '% in this sim).'
       : 'Needle points toward the course. Full scale (5th dot) = 0.155 DDM = 150 µA.';
     CONTROLS.forEach(function (c) {
       var v = el('val-' + c.key), moved = Math.abs(p[c.key] - c.nominal) > 1e-9;
@@ -865,7 +933,7 @@
       });
     });
     osc.start(); osc.stop(t + 0.05);
-    identNodes = [osc, gain]; identPlaying = true; render();
+    identNodes = [osc, gain]; identPlaying = true; idStart = performance.now() + 50; render();
     identTimer = setTimeout(stopIdent, (t - audioCtx.currentTime + 0.1) * 1000);
   }
   function stopIdent() {
@@ -873,6 +941,33 @@
     identNodes.forEach(function (n) { try { n.stop ? n.stop() : n.disconnect(); } catch (_) {} });
     identNodes = []; if (identPlaying) { identPlaying = false; render(); }
   }
+  // Ident keying on the CSB: I-TST is sent automatically every 30 s (silent); "Hear ident" sends it now with sound.
+  var ID_DOT = 120, ID_EVERY = 30000, idEls = [], idLen = 0;
+  (function () {
+    var t = 0;
+    IDENT_CODE.split('').forEach(function (ch, ci) {
+      if (ci) t += ID_DOT * 2;
+      (MORSE[ch] || '').split('').forEach(function (sym) {
+        var len = sym === '.' ? ID_DOT : ID_DOT * 3;
+        idEls.push([t, t + len]); t += len + ID_DOT;
+      });
+    });
+    idLen = t;
+  })();
+  var idStart = performance.now() + 3000 - ID_EVERY;   // first ident about 3 s after the page opens
+  function identCan(t) { return state.ident === 'keyed' && t.on && (t.modType === 'normal' || t.modType === 'csb'); }
+  function identPhase() { var e = performance.now() - idStart; return e >= 0 ? e % ID_EVERY : -1; }
+  function identSending(t) { var e = identPhase(); return identCan(t) && e >= 0 && e < idLen; }
+  function identKeyDown(t) {
+    if (!identSending(t)) return false;
+    var e = identPhase();
+    return idEls.some(function (x) { return e >= x[0] && e < x[1]; });
+  }
+  var idLast = '';
+  setInterval(function () {
+    var k = identSending(P()) + ':' + identKeyDown(P());
+    if (k !== idLast || k !== 'false:false') { idLast = k; if (scopeIn !== 'sbo' || k !== 'false:false') drawScope(); }
+  }, 40);
 
   // ---- Controls with hold-to-repeat --------------------------------------
   function round(v, step) { var p = Math.max(0, -Math.floor(Math.log10(step))) + 1; return +v.toFixed(p); }
@@ -909,10 +1004,11 @@
 
   var host = el('controls');
   var txOnRow = document.createElement('div'); txOnRow.className = 'sel txon';
-  txOnRow.innerHTML = '<label for="txOnSel"><span data-tip="txon" id="txOnLbl">Course Transmitter</span></label>' +
-    '<div class="selrow"><select id="txOnSel"><option value="on">On (radiating)</option><option value="off">Off</option></select></div>';
+  txOnRow.innerHTML = '<span class="txlbl"><span data-tip="txon" id="txOnLbl">Course Transmitter</span></span>' +
+    '<button type="button" role="switch" aria-checked="true" aria-labelledby="txOnLbl" id="txOnBtn" class="txtoggle on">' +
+    '<span class="knob" aria-hidden="true"></span><span class="txt" id="txOnTxt">ON</span></button>';
   host.appendChild(txOnRow);
-  el('txOnSel').addEventListener('change', function (e) { P().on = e.target.value === 'on'; if (!P().on && P() === tx.crs) stopIdent(); render(); });
+  el('txOnBtn').addEventListener('click', function () { P().on = !P().on; if (!P().on && P() === tx.crs) stopIdent(); render(); });
   CONTROLS.forEach(function (c) {
     var row = document.createElement('div'); row.className = 'ctl';
     var d = c.dir || 1;   // DDM: ▲ moves toward 150 (PIR positive), matching the readout sign
@@ -949,13 +1045,37 @@
   el('identPlay').addEventListener('click', function () { if (identPlaying) stopIdent(); else playIdent(); });
 
   // Modulation type
-  var modRow = document.createElement('div'); modRow.className = 'sel';
+  var modRow = document.createElement('div'); modRow.className = 'sel inline';
   modRow.innerHTML = '<label for="modSel"><span data-tip="modtype">Modulation Type</span></label>' +
     '<div class="selrow"><select id="modSel"><option value="normal">Normal</option><option value="m90">90 Hz</option>' +
     '<option value="m150">150 Hz</option><option value="csb">CSB Only</option><option value="rf">RF Only</option></select></div>';
   host.appendChild(modRow);
   el('modSel').addEventListener('change', function (e) { P().modType = e.target.value; render(); });
+  // Shift RF Null: bottom-left corner of the Radiation Pattern
+  var nullBox = document.createElement('div'); nullBox.className = 'nullctl';
+  nullBox.innerHTML = '<span class="nlbl"><span data-tip="nullshift">Shift RF Null</span></span>' +
+    '<div class="nrow"><button type="button" id="nullL" aria-label="Shift the RF null toward the 150 Hz side">◀</button>' +
+    '<output id="nullVal" aria-live="polite"></output>' +
+    '<button type="button" id="nullR" aria-label="Shift the RF null toward the 90 Hz side">▶</button>' +
+    '<button type="button" class="rst" id="nullRst" aria-label="Return the RF null to centerline" title="Return the RF null to centerline">↺</button></div>';
+  el('patternCanvas').parentNode.appendChild(nullBox);
+  function nullStep(d, m) { state.nullIn = Math.max(-NULL_MAX_IN, Math.min(NULL_MAX_IN, state.nullIn + d * m)); render(); }
+  holdButton(el('nullL'), function (m) { nullStep(-1, m); });
+  holdButton(el('nullR'), function (m) { nullStep(1, m); });
+  el('nullRst').addEventListener('click', function () { state.nullIn = 0; render(); });
   el('resetAllBtn').addEventListener('click', function () { stopIdent(); resetAll(); });
+  // Desktop layout: the Transmitter adjustments tile ends level with the Radiation Pattern tile.
+  (function () {
+    var cp = document.querySelector('.panel.controls'), pp = document.querySelector('.panel.pattern');
+    if (!cp || !pp) return;
+    function sync() {
+      cp.style.minHeight = '';
+      if (Math.abs(cp.getBoundingClientRect().top - pp.getBoundingClientRect().top) < 2) cp.style.minHeight = pp.offsetHeight + 'px';
+    }
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(pp);
+    window.addEventListener('resize', sync);
+    sync();
+  })();
   document.querySelectorAll('.catsw button').forEach(function (b) { b.addEventListener('click', function () { state.cat = +b.getAttribute('data-cat'); render(); }); });
   ['crs', 'clr'].forEach(function (k) { el('tx-' + k).addEventListener('click', function () { state.edit = k; render(); }); });
 
@@ -1026,7 +1146,7 @@
 
   render();
   function resetAll() {
-    tx.crs = makeTx(); tx.clr = makeTx(); state.angle = 0; state.ident = 'keyed'; state.edit = 'crs';
+    tx.crs = makeTx(); tx.clr = makeTx(); state.angle = 0; state.ident = 'keyed'; state.edit = 'crs'; state.nullIn = 0;
     window.LocalizerSim.tx = tx; render();
   }
   window.LocalizerSim = { monValues: monValues, resetAll: resetAll, state: state, tx: tx, compute: compute, edgeAngle: edgeAngle, lowClearance: lowClearance, render: render };

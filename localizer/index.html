@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Interactive ILS localizer simulation: CSB and SBO radiation patterns, sideband vectors, DDM and CDI at any observation angle.">
+<meta name="description" content="Interactive ILS localizer simulation: CSB and SBO radiation patterns, sideband phasors, DDM and CDI at any observation angle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@
   </section>
 
   <section class="panel cdi" aria-labelledby="cdi-h">
-    <h2 id="cdi-h"><span data-tip="cdi">Aircraft Course Deviation Indicator</span></h2>
+    <h2 id="cdi-h"><span data-tip="cdi">Aircraft CDI</span></h2>
     <canvas id="cdiCanvas" width="220" height="220" role="img" aria-label="Aircraft course deviation indicator" data-tip="cdi"></canvas>
     <table class="nums cdinums">
       <tr><th>CDI current</th><td id="uaVal"></td></tr>
@@ -104,8 +104,8 @@
   </div>
 
   <section class="panel vectors" aria-labelledby="vec-h">
-    <h2 id="vec-h"><span data-tip="vectors">CSB and SBO vectors in space (simplified)</span></h2>
-    <canvas id="vectorCanvas" width="760" height="330" role="img" aria-label="Vector diagram of CSB, SBO and resultant signals at the observation point"></canvas>
+    <h2 id="vec-h"><span data-tip="vectors">CSB and SBO phasors in space (simplified)</span></h2>
+    <canvas id="vectorCanvas" width="760" height="215" role="img" aria-label="Phasor diagram of CSB, SBO and resultant signals at the observation point"></canvas>
     <div class="legend" id="vecLegend"></div>
   </section>
 </main>
