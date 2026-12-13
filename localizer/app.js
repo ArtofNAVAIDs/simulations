@@ -124,11 +124,13 @@
     ident: '<b>Ident Keying.</b> Identification uses a 1020 Hz tone modulated onto the CSB at 8%, transmitted every 30 seconds. In this sim the ident keys automatically every 30 seconds (silently); the oscilloscope (Course CSB) shows the 1020 Hz tone riding on the CSB while each Morse element is keyed. The identifier is the letter I followed by the facility’s three-letter code. Identification uses Morse code to tell pilots the ILS is usable. The identification signal is removed from the Localizer whenever: (1) The facility is involved in maintenance activity that could affect the radiated signal. (2) The facility is being operated in a noncommissioned status. (3) The facility is being operated outside it’s reference parameters. Note: The Glide Slope does not transmit identification. Press ▶ to hear an example ident (sound is off until you press it).',
     modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every azimuth reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier; 90 Hz, 150 Hz and ident are all off, so SDM reads 0 and the CDI shows a NAV flag. The ident is also removed in the 90 Hz and 150 Hz modes. <b>CSB Only</b>: the SBO is removed; the CSB keeps both tones and the ident at its SDM, so DDM reads the CSB modulation balance (0.000) at every azimuth with no NAV flag. This is HMI. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
     track: '<b>SBO tracks CSB power.</b> In most modern transmitters, adjusting CSB power makes the SBO power follow by the same percentage, so the SBO/CSB power ratio stays fixed and DDM and course width are maintained. Adjusting SBO power by itself still changes the width. Uncheck this to see what happens to DDM and width when CSB power changes alone.',
+    fctn: '<b>FCTN key.</b> Steps the PIR through the functions available in LOC mode: <b>DDM</b>, <b>SDM</b>, <b>MOD</b> at 90 Hz, <b>MOD</b> at 150 Hz, and <b>LVL</b> (RF level, dB relative to nominal). The FREQ window shows the tone being read; in DDM and SDM it shows the predominating tone. You can also click the display.',
     moncat: '<b>Equipment category.</b> Selects the Category I, II or III standards and tolerances. Only Course Alignment changes: ±0.010/±0.013 DDM (prealarm/alarm) for CAT I, ±0.006/±0.009 for CAT II and ±0.004/±0.007 for CAT III.',
     monitor: '<b>Monitor.</b> The executive monitor watches the radiated signal against the standards and tolerances for the selected category (CAT I, II or III). A <b>prealarm</b> (amber) is a maintenance alert that a parameter is about to reach a hard <b>alarm</b> (red), which removes the facility from service. Hover a row for its limits. Course Alignment and the widths are in DDM (+ = 150 Hz); RF level is a detected voltage in % of nominal. <b>Width follows alignment:</b> the width monitor looks at the 150 Hz side, so it sees modulation balance too (more 150 Hz reads higher, more 90 Hz lower), so a large alignment error can also cause a width prealarm or alarm. Check Course Alignment first to find the root cause. Clearance rows appear with the dual frequency array.<br><br>* Final tolerance will be established by flight inspection. These values apply to the executive and standby monitors of transmitter one and two.',
     txon: '<b>Transmitter On / Off.</b> Turns the selected transmitter off so it radiates nothing. In dual frequency each transmitter has its own switch: turning the clearance (CLR) off lets you check the course (CRS) signal on its own, for example during quadrature phasing. The monitor alarms when a transmitter is off.',
     resetall: '<b>Reset all adjustments.</b> Returns every transmitter setting (both transmitters in dual frequency) to nominal, turns transmitters back on and moves the observation point to centerline. It is highlighted whenever any setting is off nominal and greyed out when everything is nominal. The array type and monitor category stay as selected.',
     nullshift: '<b>Shift RF Null.</b> Moves the RF null off course centerline. CSB and SBO share the same cables and antennas, so both patterns shift together. It is shown as the null displacement measured at the centerline ground check point, 1,984 ft from the array (20 × the 99.2 ft aperture). Near centerline about 6.7 inches of displacement there equals 0.001 DDM (about 3.4 inches per 1,000 ft). Tolerance: initial ≤ 10.0 in, operating ≤ 20.0 in from centerline per 1,000 ft from the array, so ≤ 19.8 in and ≤ 39.7 in at 1,984 ft. Shift-click steps ×10.',
+    trouble: '<b>Troubleshoot.</b> Switches to the single frequency array and puts a random hidden fault into the transmitter or antenna system. Find it with the PIR, Monitor, CDI, oscilloscope and phasors, correct it with the controls, then press Check my fix. Closing the panel removes the fault and resets the sim.',
     hmi: '<b>Hazardous Misleading Information (HMI).</b> Certain facility maintenance practices (for example, quadrature phasing or checking modulation balance) may require intentionally radiating HMI, but do not produce abnormal cockpit indications. Because pilots have accidentally used these signals despite NOTAMs and disabled Morse code identifiers, technicians should minimize radiating HMI to the maximum extent possible.',
     scope: '<b>Oscilloscope (at Transmitter).</b> The detected audio of the selected transmitter output, as you would see it on a scope at the transmitter test point. It does not depend on the observation point.',
     scopein: '<b>Test Input.</b> <b>Course CSB</b> shows the 90 Hz and 150 Hz tones together, the \u201ckissing pattern\u201d. With modulation balance correct, the inner lobes just touch (kiss) on the center line. Too much 150 Hz makes them cross over (over-kissed); too much 90 Hz leaves a gap (under-kissed). <b>Course SBO</b> shows the sideband-only output; the transmitter adjustments do not change it here. In dual frequency the scope follows the CRS | CLR switch (Clearance CSB / Clearance SBO).',
@@ -143,7 +145,7 @@
     rf: '<b>RF level</b> of the CSB carrier at the observation point relative to centerline at nominal power. It drops off away from centerline, following the 14 element single frequency pattern: about -6 dB at 6°, -13 dB around 12° to 17°, and -22 dB at 35°. In dual frequency it is the course and clearance carriers together.',
     ua: '<b>CDI current.</b> Needle deflection in microamps. 0.155 DDM = 150 µA = full scale (the fifth dot). R/L is the direction the needle moves.',
     width: '<b>Course width.</b> The full angle between the two points where DDM reaches 0.155 (left EoC to right EoC) with the current settings. Localizers use a <b>tailored course width</b>: it is set for each runway so the course is 700 ft wide at the landing threshold (350 ft each side of centerline). The farther the localizer is from the threshold, the narrower the angle. Width = 2 × atan(350 / distance); for 8,000 ft that is 2 × 2.5° = 5.0°.',
-    cdi: '<b>CDI, Course Deviation Indicator.</b> The needle points toward the course: it moves right when 90 Hz predominates (aircraft left of course). Full scale (fifth dot) = 0.155 DDM. The red NAV flag appears when SDM is too low.',
+    cdi: '<b>CDI, Course Deviation Indicator.</b> The needle points toward the course: it moves right when 90 Hz predominates (aircraft left of course). Full scale (fifth dot) = 0.155 DDM. The red and white NAV flag appears when SDM is too low for a usable signal (about 35% in this sim).',
     vectors: 'The signals at the observation point, drawn as phasors, which shrink gently as you move off centerline (drawn compressed so the shapes stay readable; the RF level readout gives the true dB). The left group shows the CSB (green) with the SBO (blue) added to each sideband. Only the part of the SBO in phase with the CSB is drawn, so SBO misphase or quadrature shortens the blue phasors. The right group is the resultant the receiver detects. In dual frequency the course (CRS) phasors are shown inside the ±8° capture point and the clearance (CLR) phasors beyond it, in red and violet with a purple resultant.',
     resultant: '<b>Resultant.</b> The phasor sum of CSB and SBO arriving at the observation point, scaled by field strength there. The difference in height between the resultant 150 and 90 Hz sidebands is the DDM. In dual frequency the resultant is what the receiver detects after capture effect, so it matches the PIR.'
   };
@@ -182,9 +184,23 @@
     return t;
   }
   var tx = { crs: makeTx(), clr: makeTx() };
-  var state = { angle: 0, ident: 'keyed', array: 'sf', edit: 'crs', cat: 1, nullIn: 0 };
+  var state = { angle: 0, ident: 'keyed', array: 'sf', edit: 'crs', cat: 1, nullIn: 0, fctn: 0 };
   // RF null displacement as an angle: + = toward the 90 Hz (right) side
-  function nullDeg() { return Math.atan(state.nullIn / 12 / GC_FT) * 180 / Math.PI; }
+  function nullDeg() { return Math.atan((state.nullIn + faultNull()) / 12 / GC_FT) * 180 / Math.PI; }
+  // Troubleshoot mode: a hidden fault in the course transmitter or antenna system. The controls keep
+  // showing their settings; E(t) gives the settings the course transmitter actually radiates.
+  var fault = null;
+  function faultNull() { return fault && fault.type === 'null' ? fault.d : 0; }
+  function E(t) {
+    if (!fault || t !== tx.crs) return t;
+    var e = {}; for (var k in t) e[k] = t[k];
+    if (fault.type === 'ddm') e.ddm += fault.d;
+    else if (fault.type === 'phase') e.sboPhase += fault.d;
+    else if (fault.type === 'sdm') e.sdm += fault.d;
+    else if (fault.type === 'sbo') e.sboPwr *= fault.d;
+    else if (fault.type === 'csb') e.csbPwr *= fault.d;
+    return e;
+  }
   function isDF() { return state.array === 'df'; }
   function P() { return tx[isDF() ? state.edit : 'crs']; }      // transmitter shown in the controls
   function active() { return isDF() ? [tx.crs, tx.clr] : [tx.crs]; }
@@ -234,6 +250,7 @@
 
   // One transmitter's signal at azimuth theta
   function txCompute(theta, s, cv) {
+    s = E(s);
     theta -= nullDeg();   // Shift RF Null moves the whole radiated pattern (CSB and SBO share the cables and antennas)
     if (!s.on) {   // transmitter off: nothing radiated
       var z = { x: 0, y: 0 }, fd = cv.db(theta);
@@ -396,8 +413,8 @@
         ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
       });
     }
-    function csbOff(t) { return 10 * Math.log10(t.csbPwr / 100); }
-    function sboOff(t) { return 20 * Math.log10(t.sboMod / 100) + 10 * Math.log10(sboEff(t) / 100); }
+    function csbOff(t) { t = E(t); return 10 * Math.log10(t.csbPwr / 100); }
+    function sboOff(t) { t = E(t); return 20 * Math.log10(t.sboMod / 100) + 10 * Math.log10(sboEff(t) / 100); }
     if (isDF()) {
       if (tx.clr.on) lobe(CURVES.clr.db, csbOff(tx.clr), COLORS.clrCsb, 'rgba(227,23,31,0.05)');
       if (sboOn(tx.clr)) sboLobes(CURVES.clr.sbo, sboOff(tx.clr), COLORS.clrSbo, 'rgba(128,0,255,0.05)');
@@ -608,7 +625,7 @@
       ctx.stroke();
       note.innerHTML = sboOn() ? '<b>' + txName() + ' SBO:</b> sidebands only, 150 Hz at 180°.' : '<b>' + txName() + ' SBO:</b> no SBO radiated, flat trace.';
     } else {
-      var s = P(), mt = s.on ? s.modType : 'rf';
+      var s = E(P()), mt = s.on ? s.modType : 'rf';
       var k90 = (mt === 'normal' || mt === 'csb' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'csb' || mt === 'm150') ? 1 : 0;
       var Ac = Math.sqrt(s.csbPwr / 100);
       var a90 = Ac * k90 * (s.sdm / 100 + s.ddm) / 2 / 0.2, a150 = Ac * k150 * (s.sdm / 100 - s.ddm) / 2 / 0.2;
@@ -730,8 +747,42 @@
     });
     return out.join('');
   }
-  function pirSvg(v) {
-    var p = -v, is90 = pirIs90(v), digits = Math.abs(p).toFixed(3), o = [], i;
+  // PIR functions, cycled with the FCTN key (Thales 7010 style). LOC mode only shows the
+  // functions that apply: DDM, SDM, MOD at 90 Hz, MOD at 150 Hz, and RF level.
+  var PIR_FCTN = [
+    { id: 'ddm', lbl: 'DDM', name: 'DDM' },
+    { id: 'sdm', lbl: 'SDM', name: 'SDM', unit: '%' },
+    { id: 'm90', lbl: 'MOD', name: '90 Hz modulation depth', unit: '%' },
+    { id: 'm150', lbl: 'MOD', name: '150 Hz modulation depth', unit: '%' },
+    { id: 'lvl', lbl: 'LVL', name: 'RF level', unit: 'dB' }
+  ];
+  // Right-align a number string such as "40.00" or "6.2" into the first four digit cells.
+  // Returns the cell characters and which decimal point is lit.
+  function pirField(str) {
+    var dot = str.indexOf('.'), ds = str.replace('.', ''), pad = 4 - ds.length;
+    if (pad < 0) { ds = ds.slice(0, 4); pad = 0; }
+    var cells = [], i;
+    for (i = 0; i < pad; i++) cells.push(' ');
+    for (i = 0; i < ds.length; i++) cells.push(ds[i]);
+    return { cells: cells, dp: dot < 0 ? -1 : pad + dot - 1 };
+  }
+  function pirReading(r, f) {
+    var is90 = pirIs90(r.ddm);
+    if (f.id === 'ddm') { var d = Math.abs(r.ddm).toFixed(3); return { sign: is90 ? '-' : '+', tone: is90 ? 90 : 150, cells: [d[0], d[2], d[3], d[4]], dp: 0, sr: (is90 ? '−' : '+') + d + ' DDM, ' + (is90 ? '90' : '150') + ' Hz predominates' }; }
+    if (f.id === 'lvl') {
+      if (!isFinite(r.rfDb)) return { sign: '', tone: 0, cells: ['-', '-', '-', '-'], dp: -1, sr: 'RF level, no signal' };
+      var q = pirField(Math.abs(r.rfDb).toFixed(1));
+      q.sign = r.rfDb < -0.05 ? '-' : (r.rfDb > 0.05 ? '+' : ''); q.tone = 0; q.sr = 'RF level ' + fmtDb(r.rfDb);
+      return q;
+    }
+    var v = f.id === 'sdm' ? r.sdm : (f.id === 'm90' ? r.mod90 : r.mod150), pct = Math.max(0, v * 100);
+    var z = pirField(pct >= 99.995 ? pct.toFixed(1) : pct.toFixed(2));
+    z.sign = ''; z.tone = f.id === 'sdm' ? (is90 ? 90 : 150) : (f.id === 'm90' ? 90 : 150);
+    z.sr = f.name + ' ' + pct.toFixed(2) + ' %' + (f.id === 'sdm' ? ', ' + z.tone + ' Hz predominates' : '');
+    return z;
+  }
+  function pirSvg(rd, f) {
+    var o = [], i;
     var L = ' stroke="' + PIR_INK + '" stroke-width="1.3"';
     function txt(x, y, s, size, anchor) {
       o.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || 'middle') + '" fill="' + PIR_INK + '">' + s + '</text>');
@@ -739,26 +790,27 @@
     o.push('<rect x="1" y="1" width="478" height="106" rx="6" fill="#c7cdb9" stroke="#15171a" stroke-width="1.5"/>');
     o.push('<g font-family="Arial, Helvetica, sans-serif">');
     // mode and function annunciators
-    txt(43, 38, 'LOC', 25); txt(43, 88, 'DDM', 25);
+    txt(43, 38, 'LOC', 25); txt(43, 88, f.lbl, 25);
     o.push('<line x1="1" y1="52" x2="86" y2="52"' + L + '/>');
-    // MODE / FREQ (predominating tone) / FCTN window
+    // MODE / FREQ (tone) / FCTN window
     txt(117, 17, 'MODE', 11);
     o.push('<rect x="86" y="24" width="62" height="62" fill="none"' + L + '/>');
     txt(117, 39, 'FREQ', 11);
-    var tone = is90 ? '  90' : ' 150';
+    var tone = rd.tone === 90 ? '  90' : (rd.tone === 150 ? ' 150' : '    ');
     for (i = 0; i < 4; i++) o.push(segDigit(tone[i], 93 + i * 13, 51, 8, 22, 2.3, 0.1));
     txt(117, 101, 'FCTN', 11);
     o.push('<line x1="152" y1="1" x2="152" y2="107"' + L + '/>');
+    if (f.unit) txt(472, 15, f.unit, 13, 'end');
     o.push('</g>');
-    // sign: − = 90 Hz, + = 150 Hz predominates
-    o.push('<line x1="162" y1="54" x2="182" y2="54" stroke="' + PIR_INK + '" stroke-width="6" stroke-linecap="round"/>');
-    o.push('<line x1="172" y1="44" x2="172" y2="64" stroke="' + (is90 ? PIR_GHOST : PIR_INK) + '" stroke-width="6" stroke-linecap="round"/>');
-    // five large digits with a decimal point after each; DDM uses 0.000, so the fifth stays blank
-    var chars = [digits[0], digits[2], digits[3], digits[4], ' '];
+    // sign: − = 90 Hz, + = 150 Hz predominates (DDM); − / + for RF level
+    o.push('<line x1="162" y1="54" x2="182" y2="54" stroke="' + (rd.sign ? PIR_INK : PIR_GHOST) + '" stroke-width="6" stroke-linecap="round"/>');
+    o.push('<line x1="172" y1="44" x2="172" y2="64" stroke="' + (rd.sign === '+' ? PIR_INK : PIR_GHOST) + '" stroke-width="6" stroke-linecap="round"/>');
+    // five large digits with a decimal point after each of the first four; the fifth stays blank
+    var chars = rd.cells.concat([' ']);
     for (i = 0; i < 5; i++) {
       var dx = 194 + i * 57;
       o.push(segDigit(chars[i], dx, 18, 34, 72, 6.5, 0.13));
-      if (i < 4) o.push('<rect x="' + (dx + 41) + '" y="85" width="6" height="6" fill="' + (i === 0 ? PIR_INK : PIR_GHOST) + '"/>');
+      if (i < 4) o.push('<rect x="' + (dx + 41) + '" y="85" width="6" height="6" fill="' + (i === rd.dp ? PIR_INK : PIR_GHOST) + '"/>');
     }
     o.push('<rect x="' + (194 + 2 * 57 + 47) + '" y="42" width="5" height="5" fill="' + PIR_GHOST + '"/>');   // time colon (unused)
     return o.join('');
@@ -781,7 +833,7 @@
     var v = {
       aln: -c0.ddm,                                                   // PIR sign: + = 150 Hz
       sdm: c0.sdm * 100,
-      rf: c.on ? 100 * Math.sqrt(c.csbPwr / 100) : 0,
+      rf: c.on ? 100 * Math.sqrt(E(c).csbPwr / 100) : 0,
       wid: widthDdm(c, cv, EOC),
       idt: c.on && state.ident === 'keyed' && (c.modType === 'normal' || c.modType === 'csb') ? 8.0 : 0.0
     };
@@ -856,9 +908,10 @@
     el('angText').textContent = angleLabel(state.angle);
     el('angDown').disabled = state.angle <= -ANGLE_MAX;
     el('angUp').disabled = state.angle >= ANGLE_MAX;
-    var pv = Math.abs(r.ddm).toFixed(3);
-    el('ddmVal').textContent = (pirIs90(r.ddm) ? '−' : '+') + pv + ' DDM, ' + (pirIs90(r.ddm) ? '90' : '150') + ' Hz predominates';
-    el('pirSvg').innerHTML = pirSvg(r.ddm);
+    var pf = PIR_FCTN[state.fctn], prd = pirReading(r, pf);
+    el('ddmVal').textContent = prd.sr;
+    el('pirSvg').innerHTML = pirSvg(prd, pf);
+    el('pirLcd').setAttribute('aria-label', 'PIR display, LOC mode, ' + pf.name + ' function');
     var p = P();
     el('hmiBadge').hidden = !anyHMI();
     quadBox.checked = p.quad; quadRow.classList.toggle('on', p.quad);
@@ -877,10 +930,6 @@
     el('identPlay').disabled = state.ident !== 'keyed' || (p.modType !== 'normal' && p.modType !== 'csb') || !p.on;
     el('identPlay').textContent = identPlaying ? '■ Stop' : '▶ Hear ident';
     el('identSub').textContent = state.ident === 'keyed' ? IDENT_CODE.split('').join(' ') + ' (1020 Hz, every 30 s)' : 'Ident removed from the CSB';
-    el('m90').textContent = (r.mod90 * 100).toFixed(1) + ' %';
-    el('m150').textContent = (r.mod150 * 100).toFixed(1) + ' %';
-    el('sdmVal').textContent = (r.sdm * 100).toFixed(1) + ' %';
-    el('rfVal').textContent = fmtDb(r.rfDb);
     var ua = r.ddm * FULL_SCALE_UA / EDGE_DDM;
     el('uaVal').textContent = (Math.abs(ua) > FULL_SCALE_UA + 0.5 ? '>' : '') + Math.min(FULL_SCALE_UA, Math.abs(ua)).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' R' : ' L') : '');
     var eL = edgeAngle(-1), eR = edgeAngle(1);
@@ -1088,6 +1137,9 @@
     if (i < 0) i = AZ.indexOf(nearestAz(state.angle));
     setAngle(AZ[Math.max(0, Math.min(AZ.length - 1, i + dir))]);
   }
+  function nextFctn() { state.fctn = (state.fctn + 1) % PIR_FCTN.length; render(); }
+  el('pirFctn').addEventListener('click', nextFctn);
+  el('pirLcd').addEventListener('click', nextFctn);
   holdButton(el('angDown'), function () { stepAngle(-1); });
   holdButton(el('angUp'), function () { stepAngle(1); });
   document.addEventListener('keydown', function (e) {
@@ -1146,8 +1198,105 @@
 
   render();
   function resetAll() {
-    tx.crs = makeTx(); tx.clr = makeTx(); state.angle = 0; state.ident = 'keyed'; state.edit = 'crs'; state.nullIn = 0;
+    tx.crs = makeTx(); tx.clr = makeTx(); state.angle = 0; state.ident = 'keyed'; state.edit = 'crs'; state.nullIn = 0; state.fctn = 0;
     window.LocalizerSim.tx = tx; render();
   }
+  // ---- Troubleshoot: random hidden faults ---------------------------------
+  (function () {
+    var hb = el('lessonBtn'); if (!hb) return;
+    var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'lessonbtn'; tb.id = 'troubleBtn';
+    tb.setAttribute('aria-expanded', 'false'); tb.setAttribute('data-tip', 'trouble'); tb.textContent = 'Troubleshoot';
+    hb.parentNode.insertBefore(tb, hb.nextSibling);
+    var pnl = document.createElement('aside'); pnl.className = 'lesson trouble'; pnl.id = 'troublePanel'; pnl.hidden = true;
+    pnl.setAttribute('aria-label', 'Troubleshoot');
+    pnl.innerHTML = '<div class="lesson-head"><strong class="tr-title">Troubleshoot</strong>' +
+      '<button type="button" class="lesson-x" id="trClose" aria-label="End troubleshooting">✕</button></div>' +
+      '<div class="lesson-body" id="trBody" aria-live="polite"></div>' +
+      '<div class="lesson-foot"><button type="button" id="trCheck">Check my fix</button>' +
+      '<button type="button" id="trReveal">Reveal</button><button type="button" id="trNew">New fault</button></div>';
+    document.body.appendChild(pnl);
+    var body = el('trBody'), count = 0, done = false;
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function sgn() { return Math.random() < 0.5 ? -1 : 1; }
+    function tone(v) { return v > 0 ? '90' : '150'; }   // internal + = 90 Hz
+    function make() {
+      var types = ['ddm', 'null', 'phase', 'sdm', 'sbo', 'csb'], t = types[Math.floor(Math.random() * types.length)], d;
+      if (t === 'ddm') d = sgn() * Math.round(rnd(8, 16)) / 1000;
+      else if (t === 'null') d = sgn() * Math.round(rnd(25, 60));
+      else if (t === 'phase') d = sgn() * Math.round(rnd(30, 60));
+      else if (t === 'sdm') d = sgn() * Math.round(rnd(3, 6));
+      else if (t === 'sbo') d = Math.random() < 0.5 ? +rnd(0.55, 0.75).toFixed(2) : +rnd(1.4, 1.8).toFixed(2);
+      else d = Math.random() < 0.6 ? +rnd(0.75, 0.88).toFixed(2) : +rnd(1.12, 1.2).toFixed(2);
+      return { type: t, d: d };
+    }
+    function describe(f) {
+      var a = Math.abs(f.d);
+      switch (f.type) {
+        case 'ddm': return { what: 'Course misalignment: the CSB modulation balance drifted ' + a.toFixed(3) + ' toward ' + tone(f.d) + ' Hz.',
+          clues: 'Centerline reads off 0.000 and Course Alignment alarms. Both Edge of Course readings move the same way, and the scope (Course CSB) shows the lobes over- or under-kissed.',
+          fix: 'Modulation Balance to ' + a.toFixed(3) + '/' + tone(-f.d) + '.' };
+        case 'null': return { what: 'RF null displaced ' + a + ' in toward the ' + (f.d > 0 ? '90' : '150') + ' Hz side.',
+          clues: 'Centerline reads off 0.000 and Course Alignment moves, but the scope shows the CSB balanced (the lobes just kiss), so the transmitter modulation balance is not the cause.',
+          fix: 'Shift RF Null ' + a + ' in toward the ' + (f.d > 0 ? '150' : '90') + ' Hz side.' };
+        case 'phase': return { what: 'SBO phase error of ' + (f.d > 0 ? '+' : '−') + a + '°.',
+          clues: 'Actual Width is wider than 5.00°, DDM at the Edge of Course is low and clearance drops, while RF level and SDM are normal. A quadrature check points to phasing.',
+          fix: 'SBO Phase to ' + (f.d > 0 ? '−' : '+') + a + '°.' };
+        case 'sdm': return { what: 'SDM drifted to ' + (40 + f.d) + '%.',
+          clues: 'The PIR SDM reads ' + (40 + f.d).toFixed(1) + '% and Course SDM is off in the Monitor, while DDM and width are unchanged.',
+          fix: 'SDM to ' + (40 - f.d) + '% (so it radiates 40%).' };
+        case 'sbo': return { what: 'Sideband (SBO) power ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal.',
+          clues: 'Actual Width is ' + (f.d < 1 ? 'wide' : 'narrow') + ' and DDM at the Edge of Course is ' + (f.d < 1 ? 'low' : 'high') + ', while RF level, SDM and centerline are normal.',
+          fix: 'Sideband Amplitude to about ' + Math.round(100 / f.d) + '%.' };
+        default: return { what: 'Transmitter RF output ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal power.',
+          clues: 'The PIR RF level and the Course RF Level monitor are off, but DDM and width hold because the SBO tracks the CSB.',
+          fix: 'RF Level to about ' + Math.round(100 / f.d) + '%.' };
+      }
+    }
+    function wrap(v) { while (v > 180) v -= 360; while (v <= -180) v += 360; return v; }
+    function fixed() {
+      var e = E(tx.crs);
+      return e.on && e.modType === 'normal' && !e.quad && Math.abs(e.ddm) <= 0.0015 && Math.abs(wrap(e.sboPhase)) <= 5 &&
+        Math.abs(e.sdm - 40) <= 0.75 && Math.abs(sboEff(e) - 100) <= 4 && Math.abs(e.csbPwr - 100) <= 4 &&
+        Math.abs(state.nullIn + faultNull()) <= 4;
+    }
+    function intro() {
+      body.innerHTML = '<p class="ref">Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>' +
+        '<h3>Fault ' + count + '</h3><p class="do">Faults apply to the Single frequency system.</p><p>Something in the transmitter or antenna system is off nominal. The controls still show their settings, not the fault.</p>' +
+        '<p>Use the PIR, Monitor, CDI, oscilloscope and phasors to find it, then correct it with the controls. A ground check at centerline and both Edge of Course points is a good start. Press <b>Check my fix</b> when you think it is corrected.</p>';
+    }
+    function start() {
+      var sf = document.querySelector('input[name="array"][value="sf"]'); if (!sf.checked) sf.click();   // faults apply to the single frequency system
+      resetAll(); fault = make(); count++; done = false; intro(); render();
+      el('trCheck').disabled = false; el('trReveal').disabled = false;
+    }
+    function end() {
+      fault = null; done = false; pnl.hidden = true; tb.setAttribute('aria-expanded', 'false'); resetAll();
+    }
+    function finish(win) {
+      var d = describe(fault); done = true;
+      body.innerHTML = (win ? '<h3 class="tr-ok">Fixed!</h3>' : '<h3>The answer</h3>') +
+        '<p><b>Fault:</b> ' + d.what + '</p><p><b>Clues:</b> ' + d.clues + '</p><p><b>Fix:</b> ' + d.fix + '</p>' +
+        '<p class="ref"><b>In the real world:</b> determine the root cause of the fault and correct it, rather than just adjusting around it. If you are unsure, consult 2nd level support.</p>' +
+        '<p>Press <b>New fault</b> for another, or ✕ to end and reset the sim.</p>';
+      el('trCheck').disabled = true; el('trReveal').disabled = true;
+    }
+    tb.addEventListener('click', function () {
+      if (!pnl.hidden) { end(); return; }
+      var lp = el('lessonPanel'); if (lp && !lp.hidden) el('lessonClose').click();
+      pnl.hidden = false; tb.setAttribute('aria-expanded', 'true'); start();
+    });
+    hb.addEventListener('click', function () { if (!pnl.hidden) end(); });
+    el('trClose').addEventListener('click', end);
+    el('trNew').addEventListener('click', start);
+    el('trReveal').addEventListener('click', function () { if (fault && !done) finish(false); });
+    el('trCheck').addEventListener('click', function () {
+      if (!fault || done) return;
+      if (fixed()) finish(true);
+      else {
+        var n = body.querySelector('.tr-no'); if (!n) { n = document.createElement('p'); n.className = 'tr-no'; body.appendChild(n); }
+        n.textContent = 'Not fixed yet. Compare centerline and both Edge of Course readings with nominal (0.000 and 0.155), and check the Monitor.';
+      }
+    });
+  })();
   window.LocalizerSim = { monValues: monValues, resetAll: resetAll, state: state, tx: tx, compute: compute, edgeAngle: edgeAngle, lowClearance: lowClearance, render: render };
 })();
