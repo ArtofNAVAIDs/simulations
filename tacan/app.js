@@ -45,17 +45,18 @@
     arb: '<b>ARB, Auxiliary Reference Bursts.</b> Coded groups of pulses produced by the transponder and sent every 40° of rotation after the NRB, eight per revolution, each when a 135 Hz maximum points east. The receiver measures the 135 Hz phase from them.',
     xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
     c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 1000 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
-    txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
+    txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. <b>Except for Azimuth Alignment, these adjustments are not available on real equipment.</b> They are here so you can see how each part of the signal affects bearing. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     rotate: '<b>Antenna rotation.</b> Starts and stops the rotating pattern. A real TACAN turns 15 times a second; here it is slowed down so you can follow it.',
     speed: '<b>Rotation speed.</b> How long one revolution takes on screen. A real revolution takes 66.67 ms (15 revolutions a second).',
     step: '<b>Step rotation.</b> Steps the pattern 5° at a time (stops the rotation first); shift-click steps 1°. The readout is how far the pattern has turned since the North Reference Burst (NRB), in degrees and real time. ↺ returns to the NRB.',
-    modsel: '<b>Modulation.</b> Selects which pattern is radiated: <b>Normal 15/135 Hz</b>, <b>15 Hz only</b>, or <b>135 Hz only</b>.',
-    c_m15: '<b>15 Hz Mod %.</b> Depth of the 15 Hz amplitude modulation on the pulses. At 0% there is no 15 Hz to measure, so there is no coarse bearing.',
-    c_m135: '<b>135 Hz Mod %.</b> Depth of the 135 Hz amplitude modulation on the pulses. At 0% there is no 135 Hz to measure, so only the coarse (15 Hz) bearing is available.',
+    modsel: '<b>Modulation.</b> Not available on real equipment. Selects which pattern is radiated: <b>Normal 15/135 Hz</b>, <b>15 Hz only</b>, or <b>135 Hz only</b>.',
+    c_m15: '<b>15 Hz Mod %.</b> Not available on real equipment. Depth of the 15 Hz amplitude modulation on the pulses. At 0% there is no 15 Hz to measure, so there is no coarse bearing.',
+    c_m135: '<b>135 Hz Mod %.</b> Not available on real equipment. Depth of the 135 Hz amplitude modulation on the pulses. At 0% there is no 135 Hz to measure, so only the coarse (15 Hz) bearing is available.',
     c_nrb: '<b>North Reference Burst (NRB) On / Off.</b> Produced by the transponder. Without the NRB the receiver has no starting point for the 15 Hz phase, so it cannot measure bearing. The indicator flag shows.',
     c_arb: '<b>Auxiliary Reference Bursts (ARBs) On / Off.</b> Produced by the transponder. In this sim the fine (135 Hz) measurement is timed from the reference bursts every 40°. With the ARBs off the receiver uses the coarse 15 Hz bearing only.',
-    c_e15: '<b>15 Hz Phase.</b> Shifts the 15 Hz pattern relative to the North Reference Burst (NRB). On its own, a coarse error up to about ±20° is corrected by the fine 135 Hz measurement. Beyond that the receiver picks the wrong 40° sector and the bearing jumps by 40°.',
-    c_e135: '<b>135 Hz Phase.</b> Shifts the 135 Hz pattern relative to the reference bursts, shown in bearing degrees (1° of bearing = 9 electrical degrees of 135 Hz). Any fine error shows directly in the indicated bearing.',
+    c_align: '<b>Azimuth Alignment.</b> Rotates (aligns) the whole azimuth, 15 Hz and 135 Hz together, relative to the reference bursts, so every bearing changes by the same amount. This is the one antenna adjustment available on real equipment. It is needed for initial commissioning and for magnetic variation changes.',
+    c_e15: '<b>15 Hz Phase.</b> Not available on real equipment. Shifts the 15 Hz pattern relative to the North Reference Burst (NRB). On its own, a coarse error up to about ±20° is corrected by the fine 135 Hz measurement. Beyond that the receiver picks the wrong 40° sector and the bearing jumps by 40°.',
+    c_e135: '<b>135 Hz Phase.</b> Not available on real equipment. Shifts the 135 Hz pattern relative to the reference bursts, shown in bearing degrees (1° of bearing = 9 electrical degrees of 135 Hz). Any fine error shows directly in the indicated bearing.',
     azbox: 'The aircraft position, as the radial: its azimuth from the TACAN. Click it to return the aircraft to east (090°).',
     aircraft: '<b>Aircraft.</b> Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose always points at the TACAN.',
     antenna: '<b>TACAN antenna</b> at the center of the pattern. It rotates and produces the 15 Hz and 135 Hz modulation of the pulses from the transponder. The NRBs and ARBs come from the transponder.',
@@ -82,6 +83,7 @@
       fmt: function (v) { return v.toFixed(0) + ' W' + (v > 0 ? ' (' + (v >= PWR_NOM ? '+' : '') + (10 * Math.log10(v / PWR_NOM)).toFixed(1) + ' dB)' : ''); } },
     { key: 'm15', name: '15 Hz Mod %', tip: 'c_m15', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
     { key: 'm135', name: '135 Hz Mod %', tip: 'c_m135', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
+    { key: 'align', name: 'Azimuth Alignment', tip: 'c_align', min: -30, max: 30, step: 0.5, nominal: 0, fmt: function (v) { return sgn(v, 1) + '°'; } },
     { key: 'e15', name: '15 Hz Phase', tip: 'c_e15', min: -60, max: 60, step: 1, nominal: 0, fmt: function (v) { return sgn(v, 0) + '°'; } },
     { key: 'e135', name: '135 Hz Phase', tip: 'c_e135', min: -20, max: 20, step: 0.5, nominal: 0, fmt: function (v) { return sgn(v, 1) + '°'; } }
   ];
@@ -100,8 +102,11 @@
   // Field toward compass direction psi when the pattern has turned rot degrees since the NRB
   function field(psi, rot, d) {
     var rho = rot + 90;
-    return amp() * (1 + d.a15 * Math.cos(d2r(psi - rho + tx.e15)) + d.a135 * Math.cos(d2r(9 * (psi - rho + tx.e135))));
+    return amp() * (1 + d.a15 * Math.cos(d2r(psi - rho + E15())) + d.a135 * Math.cos(d2r(9 * (psi - rho + E135()))));
   }
+  // Azimuth Alignment rotates 15 Hz and 135 Hz together; the phase controls shift each one on its own
+  function E15() { return tx.align + tx.e15; }
+  function E135() { return tx.align + tx.e135; }
   // Peak power scales every pulse: field strength goes with the square root of power
   function amp() { return Math.sqrt(tx.pwr / PWR_NOM); }
   function compute() {
@@ -109,8 +114,8 @@
     var has15 = d.a15 > 0, has135 = d.a135 > 0;
     var r = { d: d, trueBrg: B, coarse: null, fine: null, ind: null, why: '' };
     if (tx.pwr <= 0) { has15 = has135 = false; }
-    if (has15 && tx.nrb) r.coarse = mod(B + tx.e15, 360);
-    if (has135 && tx.arb && tx.nrb) r.fine = mod(B + tx.e135, 40);
+    if (has15 && tx.nrb) r.coarse = mod(B + E15(), 360);
+    if (has135 && tx.arb && tx.nrb) r.fine = mod(B + E135(), 40);
     if (r.coarse === null) {
       r.why = tx.pwr <= 0 ? 'no signal' : !tx.nrb ? 'no NRB' : 'no 15 Hz';
     } else if (r.fine !== null) {
@@ -165,7 +170,7 @@
     if (state.parts && d.a15 > 0) {
       ctx.setLineDash([6, 5]); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.beginPath();
       for (i = 0; i <= 360; i += 2) {
-        var f15 = amp() * (1 + dd.a15 * Math.cos(d2r(i - state.rot - 90 + tx.e15)));
+        var f15 = amp() * (1 + dd.a15 * Math.cos(d2r(i - state.rot - 90 + E15())));
         p = polar(i, f15 * scale); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
       }
       ctx.stroke(); ctx.setLineDash([]);
@@ -263,7 +268,7 @@
       }
       // parts
       if (state.parts) {
-        [[d.a15, 1, tx.e15, COLORS.s15], [d.a135, 9, tx.e135, COLORS.s135]].forEach(function (pp) {
+        [[d.a15, 1, E15(), COLORS.s15], [d.a135, 9, E135(), COLORS.s135]].forEach(function (pp) {
           if (!pp[0]) return;
           ctx.strokeStyle = pp[3]; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
           for (var j = 0; j <= 720; j++) {
@@ -458,12 +463,13 @@
   stepRow('rot', 'Step rotation', 'step',
     function (m, sh) { stepRot(-1, sh); }, function (m, sh) { stepRot(1, sh); },
     function () { state.rot = 0; }, 'Step back', 'Step forward');
+  addCtl(CONTROLS.filter(function (c) { return c.key === 'align'; })[0]);
   var modRow = document.createElement('div'); modRow.className = 'sel';
   modRow.innerHTML = '<label for="modSel"><span data-tip="modsel">Modulation</span></label>' +
     '<select id="modSel"><option value="normal">Normal 15/135 Hz</option><option value="m15">15 Hz only</option><option value="m135">135 Hz only</option></select>';
   host.appendChild(modRow);
   el('modSel').addEventListener('change', function (e) { tx.mode = e.target.value; render(); });
-  CONTROLS.filter(function (c) { return !c.xpdr; }).forEach(addCtl);
+  CONTROLS.filter(function (c) { return !c.xpdr && c.key !== 'align'; }).forEach(addCtl);
   host.lastElementChild.classList.add('nobot');
   host = el('xpdrControls');
   CONTROLS.filter(function (c) { return c.xpdr; }).forEach(addCtl);
