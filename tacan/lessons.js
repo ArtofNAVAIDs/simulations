@@ -32,6 +32,13 @@
       { t: ['#arbBtn', '.readouts'], h: 'No Auxiliary Reference Bursts', p: 'Switch the <b>Auxiliary Reference Bursts</b> to <b>OFF</b>. In this sim the receiver then uses the coarse 15 Hz bearing only. Switch them back <b>ON</b>.' },
       { t: ['ctl:e135', '.readouts'], h: 'A fine error', p: 'Raise <b>135 Hz Phase</b> to <b>+2.0°</b>. The indicated bearing and the needle move 2° and the bearing error reads +2.0°: a fine error shows directly. Press <b>↺</b>.' },
       { t: ['ctl:e15', '.readouts'], h: 'A coarse error', p: 'Raise <b>15 Hz Phase</b> a few degrees at a time. Up to about +20° the coarse phase changes but the indicated bearing does not: the fine measurement still lands in the right 40° sector. Keep going past +20°: the receiver picks the next sector and the bearing jumps by 40°. Press <b>↺</b> when done.' }
+    ] },
+    { title: 'Magnetic variation changes', steps: [
+      { t: ['.anglebar', '.readouts'], h: 'Magnetic variation', p: 'Magnetic variation is the angle between true north and magnetic north, and it changes slowly over the years. TACAN azimuth is measured in degrees clockwise from magnetic north, so when the variation changes, the facility azimuth has to be realigned to match.', reset: true },
+      { t: 'ctl:align', h: 'A facility left on the old variation', p: 'Press <b>▼</b> on <b>Azimuth Alignment</b> until it reads <b>−2.0°</b>. This stands in for a facility still aligned to the old variation, 2° away from today’s magnetic north. The <b>Bearing error</b> now reads <b>−2.0°</b> and the needle sits 2° off the nose.' },
+      { t: ['.anglebar', '.readouts'], h: 'The same error all the way around', p: 'Move the aircraft to a few radials, for example <b>180°</b> and <b>031°</b>. The bearing error stays <b>−2.0°</b> everywhere: the whole azimuth is rotated. Both the <b>15 Hz phase (coarse)</b> and the <b>135 Hz phase (fine)</b> moved by the same 2°, so the receiver never picks the wrong 40° sector.' },
+      { t: '.graph', h: 'On the graph', p: 'On the graph, the positive crossovers have moved 2° relative to the North Reference Burst (NRB) and the Auxiliary Reference Bursts (ARBs). The bursts themselves have not moved: they come from the transponder, and the alignment rotates the azimuth relative to them.' },
+      { t: ['ctl:align', '.readouts'], h: 'Realign the azimuth', p: 'Press <b>▲</b> on <b>Azimuth Alignment</b> back to <b>0.0°</b> (or press <b>↺</b>). The bearing error returns to <b>0.0°</b> on every radial. On real equipment, rotating (aligning) the azimuth is the one antenna adjustment available, and it is used for initial commissioning and for magnetic variation changes.' }
     ] }
   ];
   var el = function (id) { return document.getElementById(id); };
