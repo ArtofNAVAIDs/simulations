@@ -61,7 +61,7 @@
     aircraft: '<b>Aircraft.</b> Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose always points at the TACAN.',
     antenna: '<b>TACAN antenna</b> at the center of the pattern. It rotates and produces the 15 Hz and 135 Hz modulation of the pulses from the transponder. The NRBs and ARBs come from the transponder.',
     transponder: '<b>Transponder.</b> The TACAN transmitter-receiver. It produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). The rotating antenna then produces the 15 Hz and 135 Hz amplitude modulation on them. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter.',
-    east: '<b>Reference direction.</b> The reference bursts are sent each time a maximum of the pattern points east: the NRB for the 15 Hz maximum, the ARBs for the 135 Hz maxima.',
+    east: '<b>Reference direction (east), the navy triangle.</b> The reference bursts are sent each time a maximum of the pattern points east: the North Reference Burst (NRB) for the 15 Hz maximum, the Auxiliary Reference Bursts (ARBs) for the 135 Hz maxima. This is why the bursts mark the start of each measurement.',
     indicator: '<b>Aircraft indicator.</b> The aircraft indicator represents what a pilot sees. The small cross in the middle represents the nose of the aircraft. The compass rotates, remaining aligned to magnetic north, depending on the aircraft position. The needle and the window at top left show the indicated bearing to the TACAN. With no usable bearing the striped flag shows.',
     readouts: 'What the receiver measures at the aircraft. Phases are measured from the reference bursts to the positive crossover of each sine wave.',
     radial: '<b>Aircraft position.</b> The radial: the azimuth of the aircraft, its direction from the TACAN measured in degrees clockwise from magnetic north. Azimuth is what the TACAN signal carries.',
@@ -373,6 +373,13 @@
     ctx.restore();
   }
 
+  // Hover target over the east reference marker on the pattern (canvas drawings have no tooltips of their own)
+  (function () {
+    var m = polar(90, PC.R * 0.86 + 11), t = document.createElement('span');
+    t.className = 'refmark'; t.setAttribute('data-tip', 'east'); t.setAttribute('aria-label', 'Reference direction (east)');
+    t.style.left = (m[0] / pat.w * 100) + '%'; t.style.top = (m[1] / pat.h * 100) + '%';
+    el('patternCanvas').parentNode.appendChild(t);
+  })();
   // ---- Legends -----------------------------------------------------------
   function sw(cls) { return '<i class="sw ' + cls + '"></i>'; }
   el('patLegend').innerHTML =
