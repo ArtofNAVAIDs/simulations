@@ -38,34 +38,37 @@
 
   // ---- Definitions used for tooltips -------------------------------------
   var TIPS = {
+    crsauto: '<b>AUTO course.</b> On by default in this sim: while AUTO is active (navy), the course follows the bearing to the TACAN, so the deviation bar stays centered with TO. Normally the course is chosen manually with the CRS knob. Press AUTO to switch it off, or step the course with ◀ ▶ (which also switches AUTO off); ↺ turns AUTO back on.',
     hdgctl: '<b>Heading.</b> Turns the aircraft. The compass card turns with it, but the bearing pointer keeps pointing at the TACAN: bearing does not depend on heading. ↺ points the nose back at the TACAN (the default).',
-    crsctl: '<b>Course.</b> Selects a course, as with the CRS knob. The deviation bar shows how far the aircraft is from it, and TO/FROM shows whether that course leads toward or away from the TACAN. ↺ returns to 270°.',
-    pattern: '<b>TACAN (Tactical Air Navigation) radiation pattern</b>, seen from above with north at the top. The antenna is in the middle. The pattern rotates clockwise 15 times a second (slowed down here). The large single lobe is the <b>15 Hz</b> pattern (drawn deeper than it really is, so its directivity is easier to see); the nine small lobes on it are the <b>135 Hz</b> pattern. Drag the aircraft to any of 360 degrees around the TACAN.',
-    m15: '<b>15 Hz modulation.</b> Produced by the rotating antenna. One large lobe that rotates once per revolution, 15 times a second, so the aircraft sees the pulse amplitudes rise and fall at 15 Hz. Measured from the North Reference Burst, its phase gives the <b>coarse</b> bearing.',
+    crsctl: '<b>Course.</b> Selects a course, as with the CRS knob (normally chosen manually). The deviation bar shows how far the aircraft is from it, full scale at the second dot, and TO/FROM shows whether that course leads toward or away from the TACAN. Stepping it switches AUTO off; ↺ turns AUTO back on.',
+    pattern: '<b>TACAN (Tactical Air Navigation) radiation pattern</b>, seen from above with north at the top. The antenna is in the middle. The pattern rotates clockwise 15 times a second, which is 900 RPM (revolutions per minute); it is slowed down here. The large single lobe is the <b>15 Hz</b> pattern (drawn deeper than it really is, so its directivity is easier to see); the nine small lobes on it are the <b>135 Hz</b> pattern. Drag the aircraft to any of 360 degrees around the TACAN.',
+    m15: '<b>15 Hz modulation.</b> Produced by the rotating antenna. One large lobe that rotates once per revolution, 15 times a second (900 RPM, revolutions per minute), so the aircraft sees the pulse amplitudes rise and fall at 15 Hz. Measured from the North Reference Burst, its phase gives the <b>coarse</b> bearing.',
     m135: '<b>135 Hz modulation.</b> Produced by the rotating antenna. Nine smaller lobes on the pattern. Each passes the aircraft once per 40° of rotation, so the aircraft sees 135 Hz. One complete cycle (360 electrical degrees) of the 135 Hz occurs in a 40-degree sector, which makes it nine times more precise than the 15 Hz: it gives the <b>fine</b> bearing.',
     nrb: '<b>NRB, North Reference Burst.</b> A coded group of pulses produced by the transponder and sent once per revolution, when the maximum of the 15 Hz pattern points east. It marks 0° on the graph. The receiver measures the 15 Hz phase from it.',
     arb: '<b>ARB, Auxiliary Reference Bursts.</b> Coded groups of pulses produced by the transponder and sent every 40° of rotation after the NRB, eight per revolution, each when a 135 Hz maximum points east. The receiver measures the 135 Hz phase from them.',
     xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
     c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 1000 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
+    simadj: '<b>Simulation adjustments.</b> Controls for watching the simulation: start, stop, slow down or step the rotating pattern. They are not equipment settings.',
     txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. <b>Except for Azimuth Alignment, these adjustments are not available on real equipment.</b> They are here so you can see how each part of the signal affects bearing. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
-    rotate: '<b>Antenna rotation.</b> Starts and stops the rotating pattern. A real TACAN turns 15 times a second; here it is slowed down so you can follow it.',
+    rotate: '<b>Antenna rotation.</b> Starts and stops the rotating pattern. A real TACAN turns 15 times a second (900 RPM, revolutions per minute); here it is slowed down so you can follow it.',
     speed: '<b>Rotation speed.</b> How long one revolution takes on screen. A real revolution takes 66.67 ms (15 revolutions a second).',
     step: '<b>Step rotation.</b> Steps the pattern 5° at a time (stops the rotation first); shift-click steps 1°. The readout is how far the pattern has turned since the North Reference Burst (NRB), in degrees and real time. ↺ returns to the NRB.',
-    modsel: '<b>Modulation.</b> Not available on real equipment. Selects which pattern is radiated: <b>Normal 15/135 Hz</b>, <b>15 Hz only</b>, or <b>135 Hz only</b>.',
+    c_on15: '<b>15 Hz Modulation On / Off.</b> Not available on real equipment. Switch it off to see the 135 Hz on its own. Without the 15 Hz there is no coarse bearing, so the indicator flags.',
+    c_on135: '<b>135 Hz Modulation On / Off.</b> Not available on real equipment. Switch it off to see the 15 Hz on its own. The receiver then uses the coarse 15 Hz bearing only.',
     c_m15: '<b>15 Hz Mod %.</b> Not available on real equipment. Depth of the 15 Hz amplitude modulation on the pulses. At 0% there is no 15 Hz to measure, so there is no coarse bearing.',
     c_m135: '<b>135 Hz Mod %.</b> Not available on real equipment. Depth of the 135 Hz amplitude modulation on the pulses. At 0% there is no 135 Hz to measure, so only the coarse (15 Hz) bearing is available.',
     c_nrb: '<b>North Reference Burst (NRB) On / Off.</b> Produced by the transponder. Without the NRB the receiver has no starting point for the 15 Hz phase, so it cannot measure bearing. The indicator flag shows.',
     c_arb: '<b>Auxiliary Reference Bursts (ARBs) On / Off.</b> Produced by the transponder. In this sim the fine (135 Hz) measurement is timed from the reference bursts every 40°. With the ARBs off the receiver uses the coarse 15 Hz bearing only.',
-    c_align: '<b>Azimuth Alignment.</b> Rotates (aligns) the whole azimuth, 15 Hz and 135 Hz together, relative to the reference bursts, so every bearing changes by the same amount. This is the one antenna adjustment available on real equipment. It is needed for initial commissioning and for magnetic variation changes.',
+    c_align: '<b>Azimuth Alignment.</b> Rotates (aligns) the whole azimuth, 15 Hz and 135 Hz together, relative to the reference bursts, so every bearing changes by the same amount. This is the one antenna adjustment available on real equipment. It is needed for initial commissioning and for magnetic variation changes (aka MAGVAR changes). Magnetic variation is the angle between true north (the geographic North Pole) and magnetic north (where a compass points), and it changes slowly over the years.',
     c_e15: '<b>15 Hz Phase.</b> Not available on real equipment. Shifts the 15 Hz pattern relative to the North Reference Burst (NRB). On its own, a coarse error up to about ±20° is corrected by the fine 135 Hz measurement. Beyond that the receiver picks the wrong 40° sector and the bearing jumps by 40°.',
     c_e135: '<b>135 Hz Phase.</b> Not available on real equipment. Shifts the 135 Hz pattern relative to the reference bursts, shown in bearing degrees (1° of bearing = 9 electrical degrees of 135 Hz). Any fine error shows directly in the indicated bearing.',
     azbox: 'The aircraft position, as the radial: its azimuth from the TACAN. Click it to return the aircraft to east (090°).',
-    aircraft: '<b>Aircraft.</b> Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose points at the TACAN unless you set a heading under the aircraft indicator.',
+    aircraft: '<b>Aircraft</b> (an F-16). Drag it to any of 360 degrees around the TACAN, or use ◀ ▶ or the ← → keys (1° steps, shift ×10). Its nose points at the TACAN unless you set a heading under the aircraft indicator.',
     antenna: '<b>TACAN antenna</b> at the center of the pattern. It rotates and produces the 15 Hz and 135 Hz modulation of the pulses from the transponder. The NRBs and ARBs come from the transponder.',
     transponder: '<b>Transponder.</b> The TACAN transmitter-receiver. It produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). The rotating antenna then produces the 15 Hz and 135 Hz amplitude modulation on them. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter.',
-    east: '<b>Reference direction (east), the navy triangle.</b> The reference bursts are sent each time a maximum of the pattern points east: the North Reference Burst (NRB) for the 15 Hz maximum, the Auxiliary Reference Bursts (ARBs) for the 135 Hz maxima. This is why the bursts mark the start of each measurement.',
+    east: '<b>Reference direction (east), the gold triangle.</b> The reference bursts are sent each time a maximum of the pattern points east: the North Reference Burst (NRB) for the 15 Hz maximum, the Auxiliary Reference Bursts (ARBs) for the 135 Hz maxima. This is why the bursts mark the start of each measurement. The triangle is gold, like the NRB, because the NRB is sent when the 15 Hz maximum points this way.',
     indicator: '<b>Aircraft indicator</b> (horizontal situation style). The aircraft indicator represents what a pilot sees. The small aircraft symbol in the middle represents the nose of the aircraft, and the compass card turns with the aircraft heading. The <b>yellow bearing pointer</b> head points to the TACAN (bearing); its split tail shows the radial the aircraft is on. The <b>blue course arrow</b> is the selected course (CRS window); the bar in its middle shows deviation from that course, full scale at the second dot (10° in this sim), and the small triangle shows TO or FROM the station. The DME (Distance Measuring Equipment) window is blank because this simulation covers azimuth only. The striped flag shows when there is no usable bearing.',
-    readouts: 'What the receiver measures at the aircraft. Phases are measured from the reference bursts to the positive crossover of each sine wave.',
+    readouts: 'What the receiver measures at the aircraft. Phases are measured from the reference bursts to the positive crossover of each component: the 15 Hz and the 135 Hz.',
     radial: '<b>Aircraft position.</b> The radial: the azimuth of the aircraft, its direction from the TACAN measured in degrees clockwise from magnetic north. Azimuth is what the TACAN signal carries.',
     trueBrg: '<b>Bearing to the TACAN.</b> The direction of the TACAN with respect to the aircraft, measured in degrees clockwise from magnetic north. <b>Azimuth and bearing differ in direction:</b> azimuth (the radial) is measured from the TACAN out to the aircraft, and is what the station signal carries; bearing is measured from the aircraft to the TACAN, and is what the aircraft indicator shows. Bearing = azimuth ± 180°.',
     coarse: '<b>15 Hz phase (coarse).</b> Measured from the North Reference Burst (NRB) to the positive crossover of the 15 Hz sine wave. On its own it gives the bearing, but not precisely.',
@@ -74,9 +77,8 @@
     err: '<b>Bearing error.</b> Indicated bearing minus the actual bearing to the TACAN.',
     graph: 'The demodulated TACAN signal as the aircraft receives it over one antenna revolution (360°, 66.67 ms). The graph is broken into nine 40-degree sectors. The far left is the North Reference Burst (NRB), and an Auxiliary Reference Burst (ARB) occurs every 40 degrees. The bursts come from the transponder; the amplitude changes come from the rotating antenna. The trace builds up as the pattern turns; the vertical cursor is the present moment.',
     pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); the North Reference Burst in gold and the Auxiliary Reference Bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. Only the azimuth part is shown here.',
-    parts: 'Draws the 15 Hz (green) and 135 Hz (blue) parts of the signal separately, each around the average level.',
-    crossover: '<b>Positive crossover.</b> Where the sine wave crosses the average level going up. The phase from the reference burst to this point is the bearing.',
-    resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever any transponder or antenna setting is off nominal and greyed out when everything is nominal.'
+    crossover: '<b>15 Hz positive crossover</b> (green ring). Where the 15 Hz component of the signal crosses the average level going up. The composite wave can cross earlier because of the 135 Hz ripple, so the receiver uses the 15 Hz component. The phase from the North Reference Burst (NRB) to this point is the coarse bearing.',
+    resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, switches every ON/OFF switch back on (antenna rotation, reference bursts, 15 Hz and 135 Hz modulation, and course AUTO), returns the rotation speed and heading to their defaults, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever anything is off nominal or switched off, and greyed out when everything is nominal.'
   };
 
   // ---- State -------------------------------------------------------------
@@ -90,16 +92,16 @@
     { key: 'e135', name: '135 Hz Phase', tip: 'c_e135', min: -20, max: 20, step: 0.5, nominal: 0, fmt: function (v) { return sgn(v, 1) + '°'; } }
   ];
   function makeTx() {
-    var t = { mode: 'normal', nrb: true, arb: true };
+    var t = { on15: true, on135: true, nrb: true, arb: true };
     CONTROLS.forEach(function (c) { t[c.key] = c.nominal; });
     return t;
   }
   var tx = makeTx();
-  var state = { hdg: null, crs: 270, radial: DEFAULT_RADIAL, rot: 0, running: true, speed: SPEED_NOM, pulses: true, parts: false };
+  var state = { hdg: null, crs: 270, crsAuto: true, radial: DEFAULT_RADIAL, rot: 0, running: true, speed: SPEED_NOM, pulses: true, parts: false };
 
   // ---- Model -------------------------------------------------------------
   function depths() {
-    return { a15: tx.mode === 'm135' ? 0 : tx.m15 / 100, a135: tx.mode === 'm15' ? 0 : tx.m135 / 100 };
+    return { a15: tx.on15 ? tx.m15 / 100 : 0, a135: tx.on135 ? tx.m135 / 100 : 0 };
   }
   // Field toward compass direction psi when the pattern has turned rot degrees since the NRB
   function field(psi, rot, d) {
@@ -167,7 +169,7 @@
     }
     // east reference marker
     p = polar(90, PC.R * 0.86 + 8);
-    ctx.fillStyle = COLORS.navy; ctx.beginPath(); ctx.moveTo(p[0] - 2, p[1]); ctx.lineTo(p[0] + 8, p[1] - 6); ctx.lineTo(p[0] + 8, p[1] + 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = COLORS.nrb; ctx.beginPath(); ctx.moveTo(p[0] - 2, p[1]); ctx.lineTo(p[0] + 8, p[1] - 6); ctx.lineTo(p[0] + 8, p[1] + 6); ctx.closePath(); ctx.fill();
     // 15 Hz part alone (optional)
     if (state.parts && d.a15 > 0) {
       ctx.setLineDash([6, 5]); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.beginPath();
@@ -205,19 +207,27 @@
       text(ctx, burstFlash.kind, PC.x + 60, PC.y - 14, { bold: true, size: 15, color: burstFlash.kind === 'NRB' ? COLORS.nrb : COLORS.navy, align: 'center' });
     }
     // aircraft
-    drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 22), hdgEff(r));
+    drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 30), hdgEff(r));
     // rotation readout
-    text(ctx, 'Rotation: NRB + ' + Math.floor(state.rot) + '°', 8, 18, { size: 12, color: COLORS.muted });
-    text(ctx, (state.rot / 360 * REV_MS).toFixed(1) + ' ms', 8, 34, { size: 12, color: COLORS.muted });
+    text(ctx, 'Time since NRB: ' + (state.rot / 360 * REV_MS).toFixed(1) + ' ms', 8, 18, { size: 12, color: COLORS.muted });
   }
+  // F-16 style planform seen from above, nose up (rotated to the heading)
+  var F16 = [[0,-22],[1.2,-17.5],[2.4,-12],[2.9,-6],[3.6,-2],[5,1],[14.2,8.2],[14.2,6.5],[15.4,6.5],[15.4,12.2],[14.2,12.2],[14.2,10.8],
+    [4.6,11],[4.3,13.2],[10.2,18.2],[10.2,20.4],[3.4,19.4],[2.3,21.6],[0,22]];
   function drawAircraft(ctx, p, hdg) {
+    var i;
     ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(d2r(hdg));
-    ctx.fillStyle = COLORS.obs; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -17); ctx.lineTo(2.6, -10); ctx.lineTo(2.6, -3); ctx.lineTo(16, 4); ctx.lineTo(16, 7); ctx.lineTo(2.6, 3.5);
-    ctx.lineTo(2.2, 11); ctx.lineTo(7, 15); ctx.lineTo(7, 17); ctx.lineTo(0, 15.5); ctx.lineTo(-7, 17); ctx.lineTo(-7, 15);
-    ctx.lineTo(-2.2, 11); ctx.lineTo(-2.6, 3.5); ctx.lineTo(-16, 7); ctx.lineTo(-16, 4); ctx.lineTo(-2.6, -3); ctx.lineTo(-2.6, -10); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(F16[0][0], F16[0][1]);
+    for (i = 1; i < F16.length; i++) ctx.lineTo(F16[i][0], F16[i][1]);
+    for (i = F16.length - 2; i > 0; i--) ctx.lineTo(-F16[i][0], F16[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = COLORS.obs; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round';
     ctx.fill(); ctx.stroke();
+    // canopy, vertical tail and wing/stab panel lines
+    ctx.fillStyle = '#E7C9A9'; ctx.beginPath(); ctx.ellipse(0, -10.5, 1.5, 4.2, 0, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(0, 9); ctx.lineTo(0, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4.4, 3); ctx.lineTo(4.4, 18.5); ctx.moveTo(-4.4, 3); ctx.lineTo(-4.4, 18.5); ctx.stroke();
     ctx.restore();
   }
 
@@ -290,7 +300,6 @@
     if (r.coarse !== null && cur >= r.coarse) {
       x = X(r.coarse); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = COLORS.s15; ctx.beginPath(); ctx.arc(x, Y(k), 4.5, 0, 2 * Math.PI); ctx.fill();
     }
     if (r.ind !== null && r.fine !== null && cur >= r.ind) {
       x = X(r.ind); ctx.fillStyle = COLORS.s135; ctx.beginPath(); ctx.arc(x, Y(k), 4.5, 0, 2 * Math.PI); ctx.fill();
@@ -298,6 +307,11 @@
       ctx.strokeStyle = COLORS.s135; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, yb - 8); ctx.lineTo(x, yb - 8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(sx, yb - 13); ctx.lineTo(sx, yb - 3); ctx.stroke();
       text(ctx, r.fine.toFixed(0) + '°', (sx + x) / 2, yb - 12, { align: 'center', size: 11, bold: true, color: COLORS.s135 });
+    }
+    // 15 Hz crossover as a ring, drawn after the blue dot so it stays visible when the two coincide
+    if (r.coarse !== null && cur >= r.coarse) {
+      x = X(r.coarse); ctx.strokeStyle = COLORS.s15; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, Y(k), 7.5, 0, 2 * Math.PI); ctx.stroke();
     }
     if (r.ind !== null && cur >= r.ind) {
       x = X(r.ind); var yy = yt - 9;
@@ -332,13 +346,6 @@
       flag: r.ind === null, dme: '---', devFull: DEV_FULL });
   }
 
-  // Hover target over the east reference marker on the pattern (canvas drawings have no tooltips of their own)
-  (function () {
-    var m = polar(90, PC.R * 0.86 + 11), t = document.createElement('span');
-    t.className = 'refmark'; t.setAttribute('data-tip', 'east'); t.setAttribute('aria-label', 'Reference direction (east)');
-    t.style.left = (m[0] / pat.w * 100) + '%'; t.style.top = (m[1] / pat.h * 100) + '%';
-    el('patternCanvas').parentNode.appendChild(t);
-  })();
   // ---- Legends -----------------------------------------------------------
   function sw(cls) { return '<i class="sw ' + cls + '"></i>'; }
   el('patLegend').innerHTML =
@@ -346,13 +353,13 @@
     '<span tabindex="0" data-tip="m15" id="lg15">' + sw('s15') + '15 Hz part</span>' +
     '<span tabindex="0" data-tip="antenna">' + sw('ant') + 'TACAN antenna</span>' +
     '<span tabindex="0" data-tip="aircraft">' + sw('obs') + 'Aircraft</span>' +
-    '<span tabindex="0" data-tip="east">◀ Reference direction (east)</span>' +
+    '<span tabindex="0" data-tip="east"><b style="color:#B8860B">◀</b> Reference direction (east)</span>' +
     '<span class="muted">Drag the aircraft, or use ◀ ▶ or the ← → keys. Click the radial box to return to 090°.</span>';
   el('grLegend').innerHTML =
     '<span tabindex="0" data-tip="graph">' + sw('res') + 'Demodulated signal</span>' +
     '<span tabindex="0" data-tip="nrb">' + sw('ref nrb') + 'North Reference Burst (NRB)</span>' +
     '<span tabindex="0" data-tip="arb">' + sw('ref') + 'Auxiliary Reference Bursts (ARBs)</span>' +
-    '<span tabindex="0" data-tip="crossover"><i class="sw s15" style="width:9px;height:9px;border-radius:50%"></i>15 Hz positive crossover</span>' +
+    '<span tabindex="0" data-tip="crossover"><i class="sw" style="width:9px;height:9px;border-radius:50%;background:none;border:2.5px solid #1A9940;box-sizing:border-box"></i>15 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="fine"><i class="sw s135" style="width:9px;height:9px;border-radius:50%"></i>135 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="indBrg">' + sw('hi') + 'Bearing (from the NRB)</span>' +
     '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>';
@@ -421,6 +428,7 @@
     b[2].addEventListener('click', function () { rst(); render(); });
     return row;
   }
+  host = el('simControls');
   var updRun = toggleRow('rot', 'Antenna rotation', 'rotate', function () { return state.running; }, function (v) { state.running = v; });
   stepRow('speed', 'Rotation speed', 'speed',
     function () { state.speed = Math.min(SPEEDS.length - 1, state.speed + 1); render(); },
@@ -430,13 +438,15 @@
   stepRow('rot', 'Step rotation', 'step',
     function (m, sh) { stepRot(-1, sh); }, function (m, sh) { stepRot(1, sh); },
     function () { state.rot = 0; }, 'Step back', 'Step forward');
+  host.lastElementChild.classList.add('nobot');
+  host = el('antControls');
   addCtl(CONTROLS.filter(function (c) { return c.key === 'align'; })[0]);
-  var modRow = document.createElement('div'); modRow.className = 'sel';
-  modRow.innerHTML = '<label for="modSel"><span data-tip="modsel">Modulation</span></label>' +
-    '<select id="modSel"><option value="normal">Normal 15/135 Hz</option><option value="m15">15 Hz only</option><option value="m135">135 Hz only</option></select>';
-  host.appendChild(modRow);
-  el('modSel').addEventListener('change', function (e) { tx.mode = e.target.value; render(); });
-  CONTROLS.filter(function (c) { return !c.xpdr && c.key !== 'align'; }).forEach(addCtl);
+  function ctlOf(k) { return CONTROLS.filter(function (c) { return c.key === k; })[0]; }
+  // grouped by frequency: on/off, depth, phase
+  var updOn15 = toggleRow('on15', '15 Hz Modulation', 'c_on15', function () { return tx.on15; }, function (v) { tx.on15 = v; });
+  addCtl(ctlOf('m15')); addCtl(ctlOf('e15'));
+  var updOn135 = toggleRow('on135', '135 Hz Modulation', 'c_on135', function () { return tx.on135; }, function (v) { tx.on135 = v; });
+  addCtl(ctlOf('m135')); addCtl(ctlOf('e135'));
   host.lastElementChild.classList.add('nobot');
   host = el('xpdrControls');
   CONTROLS.filter(function (c) { return c.xpdr; }).forEach(addCtl);
@@ -448,9 +458,17 @@
     stepRow(c.key, c.name, c.tip, function (m) { bump(-1, m); }, function (m) { bump(1, m); }, function () { tx[c.key] = c.nominal; });
   }
 
-  // Heading and course controls under the indicator
+  // Course and heading controls under the indicator. AUTO (on by default) keeps the course on the
+  // bearing to the TACAN; stepping the course by hand switches AUTO off.
   (function () {
     var box = el('hsiCtl');
+    var top = document.createElement('div'); top.className = 'iauto';
+    // same columns as the CRS row (hidden spacer buttons), so AUTO sits centered over the CRS value
+    top.innerHTML = '<span class="ilbl"><span data-tip="crsauto">Course</span></span><button type="button" class="ghost" tabindex="-1" aria-hidden="true">◀</button>' +
+      '<span class="acell"><button type="button" class="autobtn" id="crsAuto" aria-pressed="true" data-tip="crsauto">AUTO</button></span>' +
+      '<button type="button" class="ghost" tabindex="-1" aria-hidden="true">▶</button><button type="button" class="ghost rst" tabindex="-1" aria-hidden="true">↺</button>';
+    box.appendChild(top);
+    el('crsAuto').addEventListener('click', function () { state.crsAuto = !state.crsAuto; render(); });
     function row(id, lbl, tip, dec, inc, rst) {
       var d = document.createElement('div'); d.className = 'irow';
       d.innerHTML = '<span class="ilbl"><span data-tip="' + tip + '">' + lbl + '</span></span>' +
@@ -461,35 +479,38 @@
       holdButton(b[0], dec); holdButton(b[1], inc); b[2].addEventListener('click', function () { rst(); render(); });
     }
     function turn(d, m) { var h = state.hdg === null ? compute().trueBrg : state.hdg; state.hdg = mod(Math.round(h) + d * m, 360); render(); }
+    function crsStep(d, m) { state.crsAuto = false; state.crs = mod(state.crs + d * m, 360); render(); }
+    row('crsVal', 'CRS', 'crsctl', function (m) { crsStep(-1, m); }, function (m) { crsStep(1, m); }, function () { state.crsAuto = true; });
     row('hdgVal', 'HDG', 'hdgctl', function (m) { turn(-1, m); }, function (m) { turn(1, m); }, function () { state.hdg = null; });
-    row('crsVal', 'CRS', 'crsctl', function (m) { state.crs = mod(state.crs - m, 360); render(); }, function (m) { state.crs = mod(state.crs + m, 360); render(); }, function () { state.crs = 270; });
   })();
 
   // ---- Render ------------------------------------------------------------
   function render(now) {
     now = now || performance.now();
     var r = compute();
+    if (state.crsAuto && r.ind !== null) state.crs = mod(Math.round(r.ind), 360);
     updateReadouts(r);
-    updRun(); updNrb(); updArb();
+    updRun(); updNrb(); updArb(); updOn15(); updOn135();
     el('val-speed').textContent = '1 rev / ' + SPEEDS[state.speed] + ' s';
     el('val-speed').classList.toggle('off', state.speed !== SPEED_NOM);
     el('rst-speed').disabled = state.speed === SPEED_NOM;
     el('val-rot').textContent = 'NRB + ' + Math.floor(state.rot) + '°';
     el('rst-rot').disabled = Math.floor(state.rot) === 0 && !state.running ? true : false;
-    el('modSel').value = tx.mode; modRow.classList.toggle('on', tx.mode !== 'normal');
     CONTROLS.forEach(function (c) {
       var v = el('val-' + c.key), moved = Math.abs(tx[c.key] - c.nominal) > 1e-9;
       v.textContent = c.fmt(tx[c.key]); v.classList.toggle('off', moved); el('rst-' + c.key).disabled = !moved;
     });
-    var nom = makeTx(), moved = Object.keys(nom).some(function (k) { return tx[k] !== nom[k]; });
+    var nom = makeTx(), moved = Object.keys(nom).some(function (k) { return tx[k] !== nom[k]; }) ||
+      state.running !== !reduced || !state.crsAuto || state.hdg !== null || state.speed !== SPEED_NOM;
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', moved);
     el('lg15').style.display = state.parts ? '' : 'none';
     drawPattern(r, now);
     drawGraph(r);
     drawIndicator(r);
-    el('hdgVal').textContent = deg3(hdgEff(r)) + (state.hdg === null ? ' to TACAN' : '');
+    el('hdgVal').textContent = deg3(hdgEff(r));
     el('hdgValRst').disabled = state.hdg === null; el('hdgVal').classList.toggle('off', state.hdg !== null);
-    el('crsVal').textContent = deg3(state.crs); el('crsValRst').disabled = state.crs === 270;
+    el('crsVal').textContent = deg3(state.crs); el('crsValRst').disabled = state.crsAuto; el('crsVal').classList.toggle('off', !state.crsAuto);
+    var ab = el('crsAuto'); ab.setAttribute('aria-pressed', String(state.crsAuto)); ab.classList.toggle('on', state.crsAuto);
   }
 
   // ---- Animation ---------------------------------------------------------
@@ -543,7 +564,6 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { drag = false; cv.classList.remove('dragging'); }); });
   })();
   el('pulseChk').addEventListener('change', function (e) { state.pulses = e.target.checked; render(); });
-  el('partsChk').addEventListener('change', function (e) { state.parts = e.target.checked; render(); });
 
   // ---- Tooltips (hover, keyboard focus, or tap) --------------------------
   var tipEl = el('tip'), tipOwner = null, tipsOn = true;
@@ -587,7 +607,7 @@
 
   // ---- Reset -------------------------------------------------------------
   function resetAll() {
-    tx = makeTx(); state.radial = DEFAULT_RADIAL; state.hdg = null; state.crs = 270; state.rot = 0; state.speed = SPEED_NOM; state.running = !reduced;
+    tx = makeTx(); state.radial = DEFAULT_RADIAL; state.hdg = null; state.crsAuto = true; state.rot = 0; state.speed = SPEED_NOM; state.running = !reduced;
     window.TacanSim.tx = tx; render();
   }
   el('resetAllBtn').addEventListener('click', resetAll);

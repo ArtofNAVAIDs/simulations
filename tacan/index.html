@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213d">
+<link rel="stylesheet" href="style.css?v=20261214s">
 </head>
 <body>
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
@@ -37,6 +37,10 @@
 
 <main class="sim">
   <div class="leftcol">
+    <section class="panel simadj" aria-labelledby="sim-h">
+      <h2 id="sim-h"><span data-tip="simadj">Simulation adjustments</span></h2>
+      <div id="simControls"></div>
+    </section>
     <section class="panel xpdr" aria-labelledby="xp-h">
       <h2 id="xp-h"><span data-tip="xpdr">Transponder adjustments</span></h2>
       <div id="xpdrControls"></div>
@@ -48,7 +52,7 @@
   </div>
 
   <section class="panel pattern" aria-labelledby="pat-h">
-    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (simplified)</span></h2>
+    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern</span></h2>
     <div class="anglebar">
       <button type="button" class="step" id="angDown" aria-label="Move the aircraft counterclockwise">◀</button>
       <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">Radial 090°</span></button>
@@ -81,9 +85,8 @@
 
   <section class="panel graph" aria-labelledby="gr-h">
     <div class="grhead">
-      <h2 id="gr-h"><span data-tip="graph">Demodulated signal at the aircraft (simplified)</span></h2>
+      <h2 id="gr-h"><span data-tip="graph">Demodulated signal at the aircraft</span></h2>
       <label class="chk"><input type="checkbox" id="pulseChk" checked> <span data-tip="pulses">Show radio frequency (RF) pulses</span></label>
-      <label class="chk"><input type="checkbox" id="partsChk"> <span data-tip="parts">Show 15 Hz and 135 Hz parts</span></label>
     </div>
     <canvas id="graphCanvas" width="980" height="250" role="img" aria-label="Demodulated TACAN signal over one antenna revolution, with the reference bursts"></canvas>
     <div class="legend" id="grLegend"></div>
@@ -108,8 +111,8 @@
   </div>
 </aside>
 <div id="tip" class="tip" role="tooltip" hidden></div>
-<script src="hsi.js?v=20261213d"></script>
-<script src="app.js?v=20261213d"></script>
-<script src="lessons.js?v=20261213d"></script>
+<script src="hsi.js?v=20261214s"></script>
+<script src="app.js?v=20261214s"></script>
+<script src="lessons.js?v=20261214s"></script>
 </body>
 </html>
