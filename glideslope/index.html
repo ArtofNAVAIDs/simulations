@@ -50,7 +50,7 @@
     <div id="antControls"></div>
   </section>
   <section class="panel scope" aria-labelledby="sc-h">
-    <h2 id="sc-h"><span data-tip="scope">Oscilloscope (at transmitter)</span></h2>
+    <h2 id="sc-h"><span data-tip="scope">Oscilloscope at XMTR</span></h2>
     <div class="scopesel">
       <label for="scopeSel"><span data-tip="scopein">Test Input</span></label>
       <select id="scopeSel"><option value="csb" id="optCsb">Course CSB</option><option value="sbo" id="optSbo">Course SBO</option></select>
@@ -61,14 +61,17 @@
 </div>
 
   <section class="panel pattern" aria-labelledby="pat-h">
-    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (elevation)</span></h2>
+    <div class="pathead">
+      <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (elevation)</span></h2>
+      <div class="scalesw" role="group" aria-label="Pattern scale"><span class="scalelbl" data-tip="patscale">Scale</span><button type="button" id="scale-6" class="on" aria-pressed="true">6°</button><button type="button" id="scale-9" aria-pressed="false">9°</button><button type="button" id="scale-12" aria-pressed="false">12°</button></div>
+    </div>
     <div class="anglebar">
       <button type="button" class="step" id="angDown" aria-label="Move observation point down">▼</button>
       <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">3.00° (On path)</span></button>
       <button type="button" class="step" id="angUp" aria-label="Move observation point up">▲</button>
     </div>
     <div class="patwrap">
-      <canvas id="patternCanvas" width="560" height="470" role="img" aria-label="Elevation plot of CSB and SBO radiation patterns with the observation point"></canvas>
+      <canvas id="patternCanvas" width="520" height="470" role="img" aria-label="Elevation plot of CSB and SBO radiation patterns with the observation point"></canvas>
       <span class="hmi" id="hmiBadge" data-tip="hmi" tabindex="0" role="status" hidden>HMI</span>
     </div>
     <div class="legend" id="patLegend"></div>
@@ -80,9 +83,10 @@
     <canvas id="cdiCanvas" width="220" height="220" role="img" aria-label="Aircraft course deviation indicator with glide slope needle" data-tip="cdi"></canvas>
     <table class="nums cdinums">
       <tr><th><span data-tip="ua">CDI current</span></th><td id="uaVal"></td></tr>
+      <tr><th><span data-tip="commangle">Commissioned Angle</span></th><td id="caComm"></td></tr>
       <tr><th><span data-tip="angle">Path Angle</span></th><td id="paVal"></td></tr>
-      <tr><th><span data-tip="width">Commissioned Width</span></th><td id="cwComm"></td></tr>
-      <tr><th><span data-tip="width">Actual Width</span></th><td id="cwVal"></td></tr>
+      <tr><th><span data-tip="width">Envelope Width (75 µA)</span></th><td id="cwVal"></td></tr>
+      <tr><th><span data-tip="sector">Sector Width (150 µA)</span></th><td id="secVal"></td></tr>
       <tr><th><span data-tip="sym">Symmetry</span></th><td id="symVal"></td></tr>
       <tr><th><span data-tip="sbp">SBP (190 µA)</span></th><td id="sbpVal"></td></tr>
     </table>
@@ -91,7 +95,7 @@
   <section class="panel montile" id="monTile" aria-labelledby="mon-h">
     <div class="monhead">
       <h2 id="mon-h"><span data-tip="monitor">Monitor</span></h2>
-      <span class="monph" data-tip="monph">Draft limits</span>
+      <span class="monph" data-tip="monph">Cat I limits</span>
     </div>
     <table class="mon" id="monTable" aria-live="polite"></table>
   </section>
@@ -108,7 +112,7 @@
 
   <section class="panel vectors" aria-labelledby="vec-h">
     <h2 id="vec-h"><span data-tip="vectors">CSB and SBO phasors in space (simplified)</span></h2>
-    <canvas id="vectorCanvas" width="760" height="215" role="img" aria-label="Phasor diagram of CSB, SBO and resultant signals at the observation point"></canvas>
+    <canvas id="vectorCanvas" width="760" height="192" role="img" aria-label="Phasor diagram of CSB, SBO and resultant signals at the observation point"></canvas>
     <div class="legend" id="vecLegend"></div>
   </section>
 </main>

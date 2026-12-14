@@ -29,13 +29,14 @@
   var FULL_SCALE_UA = 150;
   var NOM_SDM = 80;            // GS SDM is 80% (40% of each tone)
   var FLAG_SDM = 0.70;         // GS flag below this SDM (teaching value)
+  var FLAG_DB = -30;           // GS flag where the carrier is this far below its on path level (dB): a CSB null (teaching value)
   var FREQ_MHZ = 333.0;        // example GS frequency (329.3 to 335.0 MHz band)
   var LAMBDA_FT = 983.571056 / FREQ_MHZ;
   var D2R = Math.PI / 180;
   var H1 = LAMBDA_FT / (4 * Math.sin(PATH * D2R));   // quarter wave height for the path angle (ft)
   var CP_NOM = 1.7;            // capture effect: capture point (deg) where course and clearance carriers are equal
   var CLR_MOD_NOM = 80;        // capture effect: clearance SDM (%), 150 Hz only
-  var OBS_MIN = 0.10, OBS_MAX = 5.40, OBS_STEP = 0.05;   // observation point range and step (deg)
+  var OBS_MIN = 0.10, OBS_MAX = 5.40, OBS_STEP = 0.05;   // observation point range and step (deg); OBS_MAX follows the pattern scale
   var H_MAX_IN = 48;           // antenna height adjustment range (inches)
   // Far field phasing point: PIR on the ground on the extended centerline (between threshold and middle
   // marker), antenna at head height. Seen from the mast it is at a very low elevation angle.
@@ -61,12 +62,17 @@
     { id: 'cmod', name: 'CLR SDM', tol: [75.0, 77.0, 80.0, 83.0, 85.0], dp: 1, unit: '%', ce: true }
   ];
   var VEC_DB_SCALE = 1 / 3;    // phasors shrink with 1/3 of the RF level change (subtle, drawn only)
-  var EXAG = 12;               // elevation angles are drawn x12 in the pattern
-  var PAT_MAX = 6.5;           // elevation extent drawn in the pattern (real deg)
+  var EXAG = 12;               // elevation angles are drawn xEXAG in the pattern (set by the pattern scale)
+  var PAT_MAX = 6.5;           // elevation extent drawn in the pattern (real deg) (set by the pattern scale)
+  var CAL_MAX = 6.5;           // elevation range used to calibrate the drawing scale (the patterns repeat above it)
+  // Pattern scales: 6 deg shows the path detail; 9 and 12 deg show the higher lobes and false paths.
+  // All three draw over the same 78 deg of canvas. The aircraft needs about 13 drawn degrees of room at the top.
+  var SCALES = { 6: { max: 6.5, exag: 12 }, 9: { max: 9.75, exag: 8 }, 12: { max: 13, exag: 6 } };
+  var patScale = 6;
 
   var PLANE = new Image(); PLANE.src = 'images/aircraft.png';
   var COLORS = { csb: '#1A9940', sbo: '#1A52AD', res: '#007A81', obs: '#78350F', eoc: '#2b2f36',
-                 clrCsb: '#E3171F', clrRes: '#AD409F', cp: '#B8860B', ant: '#F28C28', sbp: '#C2410C',
+                 clrCsb: '#E3171F', clrRes: '#AD409F', cp: '#B8860B', sector: '#7C3AED', ant: '#F28C28', sbp: '#C2410C',
                  axis: '#8a94a3', ink: '#1b2430', muted: '#5b6675' };
 
   // ---- Antenna arrays -----------------------------------------------------
@@ -75,16 +81,20 @@
     nr: { name: 'Null reference', ants: [{ id: 'L', name: 'Lower', hr: 1 }, { id: 'U', name: 'Upper', hr: 2 }],
           csb: [[1, 0], [0, 0]], sbo: [[0, 0], [1, 0]] },
     sbr: { name: 'Sideband reference', ants: [{ id: 'L', name: 'Lower', hr: 0.5 }, { id: 'U', name: 'Upper', hr: 1.5 }],
-           csb: [[1, 0], [0, 0]], sbo: [[1, 180], [1, 0]] },
+           csb: [[1, 0], [0, 0]], sbo: [[1, 180], [1, 0]], phasers: ['U'] },
     ce: { name: 'Capture effect', ants: [{ id: 'L', name: 'Lower', hr: 1 }, { id: 'M', name: 'Middle', hr: 2 }, { id: 'U', name: 'Upper', hr: 3 }],
-          csb: [[1, 0], [0.5, 180], [0, 0]], sbo: [[0.5, 180], [1, 0], [0.5, 180]], clr: [[1, 0], [0, 0], [1, 0]] }
+          csb: [[1, 0], [0.5, 180], [0, 0]], sbo: [[0.5, 180], [1, 0], [0.5, 180]], clr: [[1, 0], [0, 0], [1, 0]], phasers: ['L', 'M', 'U'] }
   };
 
   // Selectable elevation angles
   var AZ = [];
-  for (var a = Math.round(OBS_MIN / OBS_STEP); a <= Math.round(OBS_MAX / OBS_STEP); a++) AZ.push(+(a * OBS_STEP).toFixed(2));
-  [PATH - HALF, PATH + HALF].forEach(function (v) { v = +v.toFixed(2); if (AZ.indexOf(v) < 0) AZ.push(v); });
-  AZ.sort(function (x, y) { return x - y; });
+  function buildAz() {
+    AZ = [];
+    for (var a = Math.round(OBS_MIN / OBS_STEP); a <= Math.round(OBS_MAX / OBS_STEP); a++) AZ.push(+(a * OBS_STEP).toFixed(2));
+    [PATH - HALF, PATH + HALF].forEach(function (v) { v = +v.toFixed(2); if (AZ.indexOf(v) < 0) AZ.push(v); });
+    AZ.sort(function (x, y) { return x - y; });
+  }
+  buildAz();
 
   // ---- Definitions used for tooltips -------------------------------------
   var TIPS = {
@@ -94,6 +104,11 @@
     arrayNR: '<b>Null reference.</b> Two antennas on the mast. CSB feeds the lower antenna, about 14 ft (a quarter wavelength for a 3° path); SBO feeds the upper antenna at twice that height, about 28 ft (height ratio 2:1). The upper antenna height sets the SBO null, and so the path angle. It needs a long, smooth ground plane (about 1,500 to 2,000 ft) in front of the mast.',
     arraySBR: '<b>Sideband reference.</b> Two antennas at about 7 ft and 21 ft (height ratio 3:1). CSB feeds the lower antenna; SBO feeds both antennas, 180° apart, so the two SBO patterns cancel at the path angle. The lower heights need a shorter ground plane (about 800 ft), for sites where the terrain falls away.',
     arrayCE: '<b>Capture effect.</b> Three antennas at about 14, 28 and 42 ft (height ratio 3:2:1). The course CSB and SBO patterns are shaped to put very little energy below about 1° elevation, so rough terrain and obstacles in front of the array reflect less. A separate <b>clearance</b> transmitter, on a carrier about 8 kHz away from the course carrier and modulated by 150 Hz only, fills in strong fly-up guidance at low angles. The receiver is captured by the stronger carrier: clearance below the capture point (about 1.7°), course above it.',
+    du: '<b>Distribution unit (APCU / DU).</b> Splits the CSB and SBO from the transmitter among the antennas at set power ratios. Most are fixed at the factory and cannot be adjusted in the field; some solid state systems have adjustable power dividers. Here the ratios are adjustable so you can see what each one does. Sideband reference: SBO split equally (0 dB) and 180° apart between the lower and upper antennas, CSB to the lower only. Capture effect: CSB lower to middle 4:1 (6 dB), SBO middle to upper 4:1 (6 dB), SBO lower to upper 1:1 (0 dB). Phase is set with the antenna phasers, not in the DU.',
+    du_csbLM: '<b>CSB Lower:Middle power ratio</b> (capture effect). Nominal 4:1 (6 dB). It shapes the course carrier and changes the path angle and the capture point.',
+    du_sboMU: '<b>SBO Middle:Upper power ratio</b> (capture effect). Nominal 4:1 (6 dB). It shapes the sideband pattern and changes the path angle and width.',
+    du_sboLU: '<b>SBO Lower:Upper power ratio.</b> Nominal 1:1 (0 dB). In a sideband reference system the two SBO signals must be equal for the SBO null, and the path, to sit at the path angle: an unequal split moves the path and makes it unsymmetrical.',
+    sector: '<b>Path sector width.</b> The angle between full-scale fly-up and full-scale fly-down (150 µA, 0.175 DDM). It is standardized at 1.4°, but flight inspection does not report it.',
     antadj: 'Antenna adjustments, shared by the course and clearance transmitters. Antenna heights are in inches relative to nominal. Capture effect also has an antenna phaser in each feedline. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     txadj: 'Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     c_ddm: '<b>Modulation Balance.</b> The same as DDM, Difference in Depth of Modulation, radiated in the CSB itself. It adds the same DDM at every angle, so it moves the path angle up (more 150 Hz) or down (more 90 Hz) without changing the antenna heights.',
@@ -106,7 +121,8 @@
     h_L: '<b>Lower antenna height</b>, relative to nominal. Raising an image array antenna lowers its nulls and lobes; lowering it raises them. In a null reference system the lower (CSB) antenna height mainly changes the CSB level near the path.',
     h_M: '<b>Middle antenna height</b>, relative to nominal (capture effect). The middle antenna carries course CSB and most of the SBO.',
     h_U: '<b>Upper antenna height</b>, relative to nominal. In a null reference system the upper (SBO) antenna sets the SBO null: raise it and the path angle drops, lower it and the path angle rises.',
-    pattern: 'Elevation pattern of field strength from the antenna mast and its ground reflection, seen from the side, with the mast at the bottom left. Angles are drawn ×12 so the shapes are readable. 150 Hz predominates below the path, 90 Hz above it.',
+    patscale: '<b>Pattern scale.</b> How far up the elevation plot reaches. <b>6°</b> shows the path and the lobes around it in the most detail. <b>9°</b> and <b>12°</b> show the higher lobes and the nulls above them, where false paths form. The aircraft can be flown up through the larger scales too.',
+    pattern: 'Elevation pattern of field strength from the antenna mast and its ground reflection, seen from the side, with the mast at the bottom left. Angles are exaggerated (×12 at the 6° scale) so the shapes are readable. 150 Hz predominates below the path, 90 Hz above it.',
     obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation. The path angle and the two 75 µA points are also stops.',
     pir: '<b>PIR, Portable ILS Receiver, at the far field phasing point.</b> On a glide slope the PIR is a ground tool: nobody reads DDM in the air, where flight inspection works in microamps. Its main job is <b>far field phasing</b>. The PIR sits on the ground on the extended centerline (between the threshold and the middle marker) with a directional antenna at head height, facing the mast. With the SBO in <b>quadrature</b>, the DDM it reads depends on CSB/SBO phasing, and is compared with the facility reference that was set up right after the reference flight inspection (the SBO advance and delay runs that confirmed phasing is optimum). <b>+ and 150</b> = 150 Hz predominates, <b>− and 90</b> = 90 Hz predominates. Field notation writes this as 0.004/150.',
     ffref: '<b>Far field phasing reference.</b> The DDM read at this point in quadrature when phasing was optimum, and the DDM limits found by advancing and delaying the SBO by the ' + FF_TOL_DEG + '° operating tolerance. A reading inside the limits means CSB/SBO phasing is within tolerance; no need to move the phasing to prove it. References must be set again whenever phasing is optimized with flight inspection, or the CSB:SBO power ratio changes.',
@@ -118,7 +134,7 @@
     modtype: '<b>Modulation Type.</b> <b>Normal</b>: 90 Hz and 150 Hz on both CSB and SBO. <b>90 Hz</b> or <b>150 Hz</b>: only that tone is transmitted (on CSB and SBO), so every angle reads that tone predominating and SDM drops to half. <b>RF Only</b>: an unmodulated carrier, so SDM reads 0 and the CDI shows a GS flag. <b>CSB Only</b>: the SBO is removed; the CSB keeps both tones at its SDM, so DDM reads the CSB modulation balance (0.000) at every angle with no flag. This is HMI. These modes are used for maintenance checks such as measuring each tone on its own or checking RF level.',
     fctn: '<b>FCTN key.</b> Steps the PIR through the functions available in GS mode: <b>DDM</b>, <b>SDM</b>, <b>MOD</b> at 90 Hz, <b>MOD</b> at 150 Hz, and <b>LVL</b> (RF level, dB relative to nominal on path; low here because the phasing point is near the ground). The FREQ window shows the tone being read; in DDM and SDM it shows the predominating tone. You can also click the display.',
     monitor: '<b>Monitor.</b> The executive monitor watches the radiated signal against the standards and tolerances. A <b>prealarm</b> (amber) is a maintenance alert that a parameter is about to reach a hard <b>alarm</b> (red), which removes the facility from service. Hover a row for its limits. It works from samples taken at the antennas, so it sees the transmitter signals, but not antenna heights or the ground plane in front of the mast. <b>Path Angle</b> is the DDM of the CSB alone (+ = 150 Hz): it alarms when the modulation balance shifts 0.025 DDM. <b>Path Width</b> combines SBO and CSB at a fixed ratio, set to read 0.175/150 at the commissioned width (some older systems use 0.240). It rises when the path narrows and drops when it widens: it alarms narrow at 125% sideband power and wide where the path width would reach 0.85°. It also sees SBO phase and the CSB modulation balance. RF level is a detected voltage in % of nominal (alarm at 80% power). With the capture effect array the course to clearance power ratio alarms at 90% and 110%, and the clearance SDM at 75%. The width monitor looks at the 150 Hz side, so a path angle error also moves the width reading. Check Path Angle first to find the root cause.<br><br>* Final tolerance will be established by flight inspection.',
-    monph: 'Alarm points follow typical glide slope standards. Prealarm points (and the high RF alarm) are teaching values and may differ from your facility.',
+    monph: '<b>Category I limits.</b> Alarm points are the Category I glide slope monitor standards: path angle at a 0.025 DDM shift in modulation balance, width narrow at 125% of normal sideband power, SDM 76% and 84%, and RF level at 80% of normal power. Capture effect adds the course/clearance RF ratio at 90% and 110% and the clearance SDM at 75%. The wide width alarm is set by flight inspection (here where the width reaches 0.85°). Prealarms are set locally between normal and alarm: the values shown are typical, and the high RF alarm is a teaching value.',
     txon: '<b>Transmitter On / Off.</b> Turns the selected transmitter off so it radiates nothing. With the capture effect array each transmitter has its own switch: turning the clearance (CLR) off lets you check the course (CRS) signal on its own, for example during quadrature phasing. The monitor alarms when a transmitter is off.',
     resetall: '<b>Reset all adjustments.</b> Returns every transmitter setting and antenna height to nominal, turns transmitters back on and moves the observation point to the path angle. It is highlighted whenever any setting is off nominal and greyed out when everything is nominal. The array type stays as selected.',
     trouble: '<b>Troubleshoot.</b> Switches to the null reference array and puts a random hidden fault into the transmitter or antenna system. Find it with the Monitor, flight check readings, far field phasing (PIR), CDI, oscilloscope and phasors, correct it with the controls, then press Check my fix. Closing the panel removes the fault and resets the sim.',
@@ -129,14 +145,16 @@
     cp: '<b>CP, Capture Point.</b> The elevation angle where the course and clearance carriers arrive at equal strength (about 1.7° here). Below it the receiver is captured by the clearance signal; above it by the course. The readings blend smoothly through this point.',
     crsclr: '<b>Transmitter.</b> Choose which transmitter the adjustments apply to: <b>CRS</b>, the course transmitter, or <b>CLR</b>, the clearance transmitter. Each keeps its own settings. The oscilloscope shows the selected transmitter.',
     quad: '<b>Quadrature.</b> Shifts the SBO 90° (here −90°) from the CSB, electronically or with a 90° cable, depending on the system. In quadrature the SBO adds no DDM anywhere, so DDM reads the CSB modulation balance at every angle. Technicians use this condition to verify the phasing between CSB and SBO: when phasing is optimized, any misphase widens the path, because less of the SBO contributes to DDM.',
-    ua: '<b>CDI current</b> at the observation point. Flight inspection works in microamps: 75 µA at the edges of the path width, 190 µA for structure below path. Glide slope needle deflection in microamps. 0.0875 DDM = 75 µA, 0.175 DDM = 150 µA = full scale. U/D is the direction the needle moves (up = fly up).',
+    ua: '<b>CDI current</b> at the observation point. Flight inspection works in microamps: 75 µA at the edges of the path width, 190 µA for structure below path. Glide slope needle deflection in microamps. 0.0875 DDM = 75 µA, 0.175 DDM = 150 µA = full scale. The needle stops at full scale, but the current is shown past it so you can find the 190 µA point. U/D is the direction the needle moves (up = fly up).',
+    commangle: '<b>Commissioned angle.</b> The path angle this facility was commissioned at, set for the runway and site. It is often 3.00°, but not always. Flight inspection compares the measured path angle with it. (The width needs no commissioned value: it is 0.70° for every glide slope.)',
     angle: '<b>Path angle.</b> The elevation angle where DDM is 0.000 with the current settings. Antenna heights set it; modulation balance and SBO phase can move it.',
-    width: '<b>Path width.</b> The angle between the two points where DDM reaches 0.0875 (75 µA): the lower point (150 Hz) below the path and the upper point (90 Hz) above it. Sideband Amplitude sets it. A standard glide slope has 0.70° between the 75 µA points (1.4° between full-scale fly-up and fly-down), as flight inspection reports it.',
+    width: '<b>Path envelope width</b>, what flight inspection reports as \u201cwidth\u201d. The angle between the two 75 µA points (0.0875 DDM): the lower point (150 Hz) below the path and the upper point (90 Hz) above it. Standard 0.70° for all glide slopes. Sideband Amplitude sets it. Do not confuse it with the path sector (150 µA to 150 µA, 1.4°), which is twice as wide and is not reported.',
     sym: '<b>Symmetry.</b> The lower half of the path width (path angle to the lower 75 µA point) as a percent of the full width. 50% means the two halves are equal.',
     cdi: '<b>CDI, Course Deviation Indicator.</b> The horizontal glide slope needle points toward the path: it moves <b>up</b> when 150 Hz predominates (aircraft below path, fly up) and <b>down</b> when 90 Hz predominates (above path, fly down). Full scale (fifth dot) = 0.175 DDM. The vertical localizer needle stays centered in this sim. The red and white GS flag appears when SDM is too low for a usable signal (about 70% in this sim).',
     vectors: 'The signals at the observation point, drawn as phasors, which shrink gently as the field gets weaker (drawn compressed so the shapes stay readable; the RF level readout gives the true dB). The left group shows the CSB (green) with the SBO (blue) added to each sideband. Only the part of the SBO in phase with the CSB is drawn, so SBO misphase or quadrature shortens the blue phasors. The right group is the resultant the receiver detects. With the capture effect array the clearance phasors (red) are shown wherever the clearance carrier is the stronger.',
     resultant: '<b>Resultant.</b> The phasor sum of CSB and SBO arriving at the observation point, scaled by field strength there. The difference in height between the resultant 150 and 90 Hz sidebands is the DDM. With the capture effect array the resultant is what the receiver detects after capture effect, so it matches the PIR.',
-    pathline: '<b>Path.</b> The path angle (dashed, DDM 0.000) and the two 75 µA points that define the path width (dotted), as radiated with the current settings. They move as you adjust the transmitter or the antenna heights. They are not drawn in maintenance modulation types (90 Hz, 150 Hz, CSB Only, RF Only).',
+    pathangle: '<b>Path angle.</b> The dashed line where the DDM is 0.000 (90 Hz and 150 Hz equal), as radiated with the current settings. It moves as you adjust the transmitter or the antenna heights. It is not drawn in maintenance modulation types (90 Hz, 150 Hz, CSB Only, RF Only).',
+    envelope: '<b>Path envelope.</b> The dotted lines at the two 75 µA points (0.0875 DDM), with the shaded wedge between them: 150 Hz below the path, 90 Hz above it. The angle between them is the path width that flight inspection reports, standard 0.70°. It moves as you adjust the transmitter or the antenna heights, and is not drawn in maintenance modulation types (90 Hz, 150 Hz, CSB Only, RF Only).',
     sbp: '<b>SBP, Structure Below Path.</b> The highest angle below the path where the fly-up signal reaches 190 µA (0.222 DDM), as flight inspection measures it. It shows that aircraft below the path get a strong fly-up signal to clear obstacles. A typical value is about 70% of the path angle (about 2.1° for a 3.00° path); it must stay well above 30% of the path angle. A misphased or wide glide slope lowers it.'
   };
 
@@ -186,7 +204,8 @@
     return t;
   }
   var tx = { crs: makeTx(), clr: makeTx() };
-  var state = { angle: PATH, array: 'nr', edit: 'crs', fctn: 0, dh: { L: 0, M: 0, U: 0 }, ph: { L: 0, M: 0, U: 0 }, ffcfg: false, antView: 'h' };
+  var MONV = false;   // true while computing what the integral monitor sees
+  var state = { du: { adj: true, csbLM: 0, sboMU: 0, sboLU: 0 }, angle: PATH, array: 'nr', edit: 'crs', fctn: 0, dh: { L: 0, M: 0, U: 0 }, ph: { L: 0, M: 0, U: 0 }, ffcfg: false, antView: 'h' };
   // Troubleshoot mode: a hidden fault in the course transmitter or antenna system. The controls keep
   // showing their settings; E(t) gives the settings the course transmitter actually radiates.
   var fault = null;
@@ -221,9 +240,9 @@
     var u = Math.sin(theta * D2R) / Math.sin(PATH * D2R), re = 0, im = 0;
     arr.ants.forEach(function (an, i) {
       var f = feeds[i]; if (!f || !f[0]) return;
-      var hr = an.hr + (nominal ? 0 : dhEff(an.id) / 12 / H1);
+      var hr = an.hr + (nominal || MONV ? 0 : dhEff(an.id) / 12 / H1);   // the integral monitor does not see antenna heights
       var e = Math.sin(Math.PI / 2 * hr * u);          // antenna + its image above a perfect ground plane
-      var ph = f[1] + (nominal || arr.ants.length < 3 ? 0 : (state.ph[an.id] || 0));   // CE antenna phasers (feedline)
+      var ph = f[1] + (nominal || !arr.phasers || arr.phasers.indexOf(an.id) < 0 ? 0 : (state.ph[an.id] || 0));   // antenna feedline phasers
       re += f[0] * e * Math.cos(ph * D2R); im += f[0] * e * Math.sin(ph * D2R);
     });
     return { re: re, im: im };
@@ -238,10 +257,37 @@
   // Capture effect far field phasing configurations (null reference pairs): clearance off, CSB in the
   // lower antenna only, SBO in the middle (LM) or upper (LU) antenna; the third antenna dummy loaded.
   var CE_FF = {
-    LM: { ants: ARRAYS.ce.ants, dummy: 'U', adj: 'L', site: 0, csb: [[1, 0], [0, 0], [0, 0]], sbo: [[0, 0], [1, 0], [0, 0]], clr: [[0, 0], [0, 0], [0, 0]] },
-    LU: { ants: ARRAYS.ce.ants, dummy: 'M', adj: 'U', site: -0.010, csb: [[1, 0], [0, 0], [0, 0]], sbo: [[0, 0], [0, 0], [0.5, 180]], clr: [[0, 0], [0, 0], [0, 0]] }
+    LM: { ants: ARRAYS.ce.ants, phasers: ['L', 'M', 'U'], dummy: 'U', adj: 'L', site: 0, csb: [[1, 0], [0, 0], [0, 0]], sbo: [[0, 0], [1, 0], [0, 0]], clr: [[0, 0], [0, 0], [0, 0]] },
+    LU: { ants: ARRAYS.ce.ants, phasers: ['L', 'M', 'U'], dummy: 'M', adj: 'U', site: -0.010, csb: [[1, 0], [0, 0], [0, 0]], sbo: [[0, 0], [0, 0], [0.5, 180]], clr: [[0, 0], [0, 0], [0, 0]] }
   };
-  function effArr(k) { k = k || state.array; return k === 'ce' && state.ffcfg ? CE_FF[state.ffcfg] : ARRAYS[k]; }
+  // Distribution unit (APCU / DU) power ratios, as dB away from nominal. Total power to each signal is kept.
+  var DUCTL = {
+    sbr: [{ k: 'sboLU', name: 'SBO Lower:Upper', nom: 0 }],
+    ce: [{ k: 'csbLM', name: 'CSB Lower:Middle', nom: 6 }, { k: 'sboMU', name: 'SBO Middle:Upper', nom: 6 }, { k: 'sboLU', name: 'SBO Lower:Upper', nom: 0 }]
+  };
+  var DU_MAX = 3;
+  var duCache = { key: '', arr: null };
+  function duMoved() { return !!(state.du.csbLM || state.du.sboMU || state.du.sboLU); }
+  function duArr(k) {
+    var base = ARRAYS[k], d = state.du;
+    if (k === 'nr' || !duMoved()) return base;
+    var key = k + d.csbLM + '/' + d.sboMU + '/' + d.sboLU;
+    if (duCache.key === key) return duCache.arr;
+    function db(x) { return Math.pow(10, x / 10); }
+    var a = { ants: base.ants, phasers: base.phasers, clr: base.clr };
+    if (k === 'sbr') {
+      var b = db(d.sboLU), U = 2 / (1 + b);
+      a.csb = base.csb; a.sbo = [[Math.sqrt(b * U), 180], [Math.sqrt(U), 0]];
+    } else {
+      var R = 4 * db(d.csbLM), Lc = 1.25 * R / (1 + R), Mc = 1.25 / (1 + R);
+      a.csb = [[Math.sqrt(Lc), 0], [Math.sqrt(Mc), 180], [0, 0]];
+      var am = 4 * db(d.sboMU), bl = db(d.sboLU), Us = 1.5 / (1 + am + bl);
+      a.sbo = [[Math.sqrt(bl * Us), 180], [Math.sqrt(am * Us), 0], [Math.sqrt(Us), 180]];
+    }
+    duCache = { key: key, arr: a };
+    return a;
+  }
+  function effArr(k) { k = k || state.array; return k === 'ce' && state.ffcfg ? CE_FF[state.ffcfg] : duArr(k); }
   function ffKey() { return isCE() ? (state.ffcfg ? 'ce' + state.ffcfg : null) : state.array; }
   function txCompute(theta, s, which, arrKey) {
     var arr = effArr(arrKey), nc = NC[arrKey || state.array], ks = KS[arrKey || state.array];
@@ -309,13 +355,13 @@
   // Capture effect: one reference per antenna pair, limits from advancing / delaying that pair's antenna phaser.
   var FF_REF = {};
   function ffRefFor(k, pair) {
-    var keepA = state.array, keepC = state.ffcfg, keepT = tx.crs, keepL = tx.clr, keepF = fault, keepH = state.dh, keepP = state.ph;
-    state.array = k; state.ffcfg = pair || false; fault = null; state.dh = { L: 0, M: 0, U: 0 }; state.ph = { L: 0, M: 0, U: 0 };
+    var keepA = state.array, keepC = state.ffcfg, keepT = tx.crs, keepL = tx.clr, keepF = fault, keepH = state.dh, keepP = state.ph, keepD = state.du;
+    state.array = k; state.ffcfg = pair || false; fault = null; state.dh = { L: 0, M: 0, U: 0 }; state.ph = { L: 0, M: 0, U: 0 }; state.du = { adj: true, csbLM: 0, sboMU: 0, sboLU: 0 };
     tx.crs = makeTx(); tx.crs.quad = true; tx.clr = makeTx(); tx.clr.on = false;
     var ref = ffCompute().ddm, a, b;
     if (pair) { var id = CE_FF[pair].adj; state.ph[id] = FF_TOL_DEG; a = ffCompute().ddm; state.ph[id] = -FF_TOL_DEG; b = ffCompute().ddm; }
     else { tx.crs.sboPhase = FF_TOL_DEG; a = ffCompute().ddm; tx.crs.sboPhase = -FF_TOL_DEG; b = ffCompute().ddm; }
-    state.array = keepA; state.ffcfg = keepC; tx.crs = keepT; tx.clr = keepL; fault = keepF; state.dh = keepH; state.ph = keepP;
+    state.array = keepA; state.ffcfg = keepC; tx.crs = keepT; tx.clr = keepL; fault = keepF; state.dh = keepH; state.ph = keepP; state.du = keepD;
     return { ref: ref, lo: Math.min(a, b), hi: Math.max(a, b) };
   }
 
@@ -329,12 +375,12 @@
     }
     return null;
   }
-  function edgeAngle(pa, sign) {   // sign +1 = upper (90) point, -1 = lower (150) point
-    var prev = 0, step = 0.005;
+  function edgeAngle(pa, sign, lvl) {   // sign +1 = upper (90) point, -1 = lower (150) point; lvl = DDM (default 75 uA)
+    var prev = 0, step = 0.005, EDGE = lvl || EDGE_DDM;
     for (var k = 1; k < 600; k++) {
       var t = pa + sign * k * step; if (t <= 0.02 || t > 7) return null;
       var d = compute(t).ddm * sign;
-      if (d >= EDGE_DDM) return pa + sign * ((k - 1) * step + step * (EDGE_DDM - prev) / ((d - prev) || 1));
+      if (d >= EDGE) return pa + sign * ((k - 1) * step + step * (EDGE - prev) / ((d - prev) || 1));
       prev = d;
     }
     return null;
@@ -353,7 +399,9 @@
   function geometry() {
     var pa = pathAngle(); if (pa === null) return null;
     var lo = edgeAngle(pa, -1), hi = edgeAngle(pa, 1);
-    return { pa: pa, lo: lo, hi: hi, width: lo !== null && hi !== null ? hi - lo : null, sbp: sbpAngle(pa) };
+    var slo = edgeAngle(pa, -1, FULL_DDM), shi = edgeAngle(pa, 1, FULL_DDM);
+    return { pa: pa, lo: lo, hi: hi, width: lo !== null && hi !== null ? hi - lo : null, sbp: sbpAngle(pa),
+             slo: slo, shi: shi, sector: slo !== null && shi !== null ? shi - slo : null };
   }
 
   // Calibrate SBO gain (commissioned width) and clearance gain (capture point) with nominal settings
@@ -363,11 +411,11 @@
       state.array = k;
       for (var i = 0; i < 6; i++) { var g = geometry(); if (g && g.width) KS[k] *= g.width / WIDTH; }
       var mx = 0;
-      for (var t = 0.05; t <= PAT_MAX; t += 0.05) mx = Math.max(mx, KS[k] * cabs(pat(ARRAYS[k], ARRAYS[k].sbo, t, true)));
+      for (var t = 0.05; t <= CAL_MAX; t += 0.05) mx = Math.max(mx, KS[k] * cabs(pat(ARRAYS[k], ARRAYS[k].sbo, t, true)));
       var mc = 0;
-      for (t = 0.05; t <= PAT_MAX; t += 0.05) mc = Math.max(mc, cabs(pat(ARRAYS[k], ARRAYS[k].csb, t, true)) / NC[k]);
+      for (t = 0.05; t <= CAL_MAX; t += 0.05) mc = Math.max(mc, cabs(pat(ARRAYS[k], ARRAYS[k].csb, t, true)) / NC[k]);
       RIMS[k] = Math.max(1.1, mc * 1.08);
-      SBO_DRAW[k] = 0.9 / mx;
+      SBO_DRAW[k] = (k === 'nr' ? 0.46 : 0.9) / mx;   // null reference: SBO lobes drawn inside the CSB lobes
     });
     var ce = ARRAYS.ce;
     KL = cabs(pat(ce, ce.csb, CP_NOM, true)) / cabs(pat(ce, ce.clr, CP_NOM, true));
@@ -424,7 +472,7 @@
   }
   function drawPattern() {
     var ctx = pat2.ctx, W = pat2.w, H = pat2.h; clear(pat2);
-    var ox = 96, oy = H - 34, R = Math.min(W - ox - 44, oy - 40);
+    var mx = 48, ox = 64, oy = H - 34, R = Math.min(W - ox - 44, oy - 40);   // polar origin just right of the mast
     patGeom = { ox: ox, oy: oy };
     function pt(theta, r) { var a = theta * EXAG * D2R; return [ox + r * Math.cos(a), oy - r * Math.sin(a)]; }
     var rim = RIMS[state.array];
@@ -436,12 +484,13 @@
     text(ctx, 'Ground plane', W - 12, oy + 20, { align: 'right', size: 11, color: COLORS.muted });
     var g = allNormal() ? geometry() : null, cpa = isCE() && !state.ffcfg ? capturePoint() : null;
     // elevation grid (degree numbers hidden where a path or CP label sits)
+    var lblGap = 0.45 * 12 / EXAG;   // keep degree numbers clear of the path and CP labels
     for (var d = 0; d <= PAT_MAX + 1e-9; d += 0.5) {
       var major = Math.abs(d - Math.round(d)) < 1e-9;
       var p = pt(d, R + 8);
       ctx.strokeStyle = major ? '#dde3ea' : '#eef1f5'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(p[0], p[1]); ctx.stroke();
-      if (major && d > 0 && !(g && Math.abs(d - g.pa) < 0.45) && !(cpa !== null && Math.abs(d - cpa) < 0.45)) { var q = pt(d, R + 22); text(ctx, d.toFixed(0) + '°', q[0], q[1], { align: 'center', base: 'middle', size: 11, color: COLORS.muted }); }
+      if (major && d > 0 && d * EXAG >= 9 && !(g && Math.abs(d - g.pa) < lblGap) && !(cpa !== null && Math.abs(d - cpa) < lblGap)) { var q = pt(d, R + 22); text(ctx, d.toFixed(0) + '°', q[0], q[1], { align: 'center', base: 'middle', size: 11, color: COLORS.muted }); }
     }
     // field strength rings (linear, CSB on path = 1)
     [0.5, 1.0, 1.5].filter(function (v) { return v <= rim; }).forEach(function (v) {
@@ -471,22 +520,37 @@
 
     // path angle, 75 uA points and structure below path, from the signal as radiated now
     if (g) {
+      // shaded wedges: path sector (light) and path envelope (darker)
+      function wedge(a, b, fill) {
+        if (a === null || b === null) return;
+        ctx.beginPath(); ctx.moveTo(ox, oy);
+        for (var t = a; t <= b + 1e-9; t += 0.02) { var q = pt(t, R + 4); ctx.lineTo(q[0], q[1]); }
+        ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      }
+      wedge(g.slo, g.shi, 'rgba(124,58,237,0.06)');
+      wedge(g.lo, g.hi, 'rgba(0,122,129,0.10)');
       ctx.strokeStyle = COLORS.eoc;
       ctx.setLineDash([2, 4]); ctx.lineWidth = 1.4;
       [g.lo, g.hi].forEach(function (e) { if (e === null) return; var p = pt(e, R + 4); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+      // path sector (150 uA to 150 uA) lines
+      ctx.strokeStyle = COLORS.sector; ctx.setLineDash([14, 3, 3, 3]); ctx.lineWidth = 1.4;
+      [g.slo, g.shi].forEach(function (e) { if (e === null) return; var p = pt(e, R + 4); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+      ctx.strokeStyle = COLORS.eoc;
       ctx.setLineDash([8, 5]); ctx.lineWidth = 1.8;
       var pp = pt(g.pa, R + 6); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(pp[0], pp[1]); ctx.stroke();
       ctx.setLineDash([]);
       // label beyond the degree numbers, on the side of the path line away from the aircraft
       var pl = pt(g.pa, R + 30), below = state.angle >= g.pa - 0.01;
-      text(ctx, 'Path ' + g.pa.toFixed(2) + '°', pl[0], pl[1] + (below ? 26 : -24), { size: 11, bold: true, base: 'middle', color: COLORS.eoc });
+      text(ctx, 'Path ' + g.pa.toFixed(2) + '°', Math.min(pl[0], W - 66), pl[1] + (below ? 26 : -24), { size: 11, bold: true, base: 'middle', color: COLORS.eoc });
     }
 
     // capture point (capture effect)
     if (cpa !== null) {
       ctx.setLineDash([10, 4, 2, 4]); ctx.strokeStyle = COLORS.cp; ctx.lineWidth = 1.8;
       var cpp = pt(cpa, R + 6); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(cpp[0], cpp[1]); ctx.stroke(); ctx.setLineDash([]);
-      var cl = pt(cpa, R + 30); text(ctx, 'CP ' + cpa.toFixed(2) + '°', cl[0], cl[1], { size: 11, bold: true, base: 'middle', color: COLORS.cp });
+      var low = cpa * EXAG < 14;   // larger scales: the line runs low, so label it inside the plot, clear of 'Below path'
+      var cl = low ? pt(cpa, R - 150) : pt(cpa, R + 30); if (low) cl[1] += 13;
+      text(ctx, 'CP ' + cpa.toFixed(2) + '°', Math.min(cl[0], W - 56), cl[1], { size: 11, bold: true, base: 'middle', color: COLORS.cp });
     }
 
     // observation point
@@ -510,13 +574,15 @@
     text(ctx, 'Far field phasing point', fx - 12, oy - 12, { size: 10, align: 'right', base: 'middle', color: '#1F3264' });
 
     // antenna mast (heights drawn to scale on their own axis)
-    var hs = 2.2, mx = 42;
+    var hs = 2.2;
     ctx.strokeStyle = '#8a94a3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx, oy); ctx.lineTo(mx, oy - 3.4 * H1 * hs); ctx.stroke();
     arr.ants.forEach(function (an, i) {
       var dummy = arr.dummy === an.id;
       var hft = an.hr * H1 + dhEff(an.id) / 12, y = oy - hft * hs;
-      ctx.fillStyle = dummy ? '#c3cad4' : COLORS.ant; ctx.fillRect(mx + 2, y - 6, 9, 12);
-      if (dummy) text(ctx, 'dummy load', mx + 14, y, { size: 10, base: 'middle', color: COLORS.muted });
+      // antenna drawn as a chevron opening toward the runway
+      ctx.strokeStyle = dummy ? '#c3cad4' : COLORS.ant; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(mx + 8.5, y - 4); ctx.lineTo(mx + 3, y); ctx.lineTo(mx + 8.5, y + 4); ctx.stroke();
+      if (dummy) text(ctx, 'dummy load', mx + 13, y, { size: 10, base: 'middle', color: COLORS.muted });
       text(ctx, hft.toFixed(1) + ' ft', mx - 6, y, { size: 10, align: 'right', base: 'middle', color: COLORS.muted });
     });
     text(ctx, 'Mast', mx, oy + 16, { align: 'center', size: 11, color: COLORS.muted });
@@ -548,7 +614,7 @@
   // ---- Phasors -------------------------------------------------------------
   function drawVectors(r) {
     var ctx = vec.ctx, W = vec.w, H = vec.h; clear(vec);
-    var G = 215, CG = 0.45 * G * 0.5, baseY = 150, gap = 78;   // sidebands are 40% each on the GS: carrier drawn smaller
+    var G = 193, CG = 0.45 * G * 0.5, baseY = 150, gap = 78;   // G sized so the longest arrows (RF 150%, SDM 100%, SBO 200%) stay below the titles   // sidebands are 40% each on the GS: carrier drawn smaller
     function baseline(x0, x1) { ctx.strokeStyle = COLORS.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x1, baseY); ctx.stroke(); }
     function label(x, s1, s2) {
       text(ctx, s1, x, baseY + 18, { align: 'center', bold: true, size: 12 });
@@ -614,7 +680,7 @@
     ctx.fillStyle = '#e6f2c9'; ctx.strokeStyle = '#1b2430'; ctx.lineWidth = 1.5;
     ctx.fillRect(rx90 + 56, by, tw, 24); ctx.strokeRect(rx90 + 56, by, tw, 24);
     text(ctx, ddmTxt, rx90 + 64, by + 12.5, { base: 'middle', bold: true, size: 13 });
-    text(ctx, 'Carrier drawn at reduced scale', W - 10, H - 8, { align: 'right', size: 10, color: COLORS.muted });
+    text(ctx, 'Carrier drawn at reduced scale', W - 10, baseY + 33, { align: 'right', size: 10, color: COLORS.muted });
   }
 
   // ---- Oscilloscope (at transmitter) -------------------------------------
@@ -726,7 +792,7 @@
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(c, c, 4.5, 0, 2 * Math.PI); ctx.stroke();
     ctx.fillStyle = '#9fb0c4'; ctx.font = '700 9px Arial, Helvetica, sans-serif'; ctx.fillText('GS', c + 30, c - 34);
     // GS flag window
-    var flag = r.sdm < FLAG_SDM;
+    var flag = r.sdm < FLAG_SDM || r.rfDb < FLAG_DB;
     ctx.fillStyle = '#f2f4f7'; ctx.font = '700 9px Arial, Helvetica, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('GS', c + 34, c + 34); ctx.textAlign = 'center';
     ctx.save(); rr(c + 6, c + 28, 24, 12, 2); ctx.clip();
     ctx.fillStyle = flag ? '#d62728' : '#16191d'; ctx.fillRect(c + 6, c + 28, 24, 12);
@@ -831,10 +897,13 @@
   }
 
   // ---- Readouts ----------------------------------------------------------
-  function angleLabel(a) {
+  // ddm (internal sign, + = 90 Hz): high above the path (past twice the path angle, the larger pattern scales)
+  // the tone shown is the one that actually predominates, so a reversed (false path) sense shows up
+  function angleLabel(a, ddm) {
     var s = a.toFixed(2) + '°';
     if (Math.abs(a - PATH) < 1e-6) return s + ' (On path)';
-    s += a < PATH ? ' (Below, 150)' : ' (Above, 90)';
+    if (a > 2 * PATH && ddm !== undefined && ddm !== 0) s += ddm > 0 ? ' (Above, 90)' : ' (Above, 150)';
+    else s += a < PATH ? ' (Below, 150)' : ' (Above, 90)';
     if (Math.abs(Math.abs(a - PATH) - HALF) < 1e-6) s += ' · 75 µA';
     return s;
   }
@@ -853,6 +922,16 @@
       rf: e.on ? 100 * Math.sqrt(e.csbPwr / 100) : 0,
       wid: e.on ? WIDTH_MON * sb + bal : 0
     };
+    // The integral monitor samples the antennas, so it sees distribution unit and phaser changes (not heights).
+    if (e.on && mt === 'normal' && !state.ffcfg && (duMoved() || state.ph.L || state.ph.M || state.ph.U)) {
+      MONV = true;
+      var pA = compute(PATH).ddm, wA = compute(PATH - HALF).ddm;
+      var kd = state.du, kp = state.ph; state.du = { adj: kd.adj, csbLM: 0, sboMU: 0, sboLU: 0 }; state.ph = { L: 0, M: 0, U: 0 };
+      var pN = compute(PATH).ddm, wN = compute(PATH - HALF).ddm;
+      state.du = kd; state.ph = kp; MONV = false;
+      v.aln -= pA - pN;
+      v.wid -= (wA - wN) * WIDTH_MON / EDGE_DDM;
+    }
     if (isCE()) {
       v.crt = !c.on ? 0 : !tx.clr.on ? 999.9 : 100 * e.csbPwr / tx.clr.csbPwr;
       v.cmod = tx.clr.on ? tx.clr.clrMod : 0;
@@ -893,12 +972,14 @@
   function sw(cls) { return '<i class="sw ' + cls + '"></i>'; }
   var legendKey = '';
   function drawLegends(r) {
-    var key = state.array + r.kind;
+    var key = state.array + r.kind + EXAG;
     if (key === legendKey) return; legendKey = key;
     var pl = '<span tabindex="0" data-tip="csb">' + sw('csb') + (isCE() ? 'CRS CSB' : 'CSB') + '</span><span tabindex="0" data-tip="sbo">' + sw('sbo') + (isCE() ? 'CRS SBO' : 'SBO') + '</span>';
     if (isCE()) pl += '<span tabindex="0" data-tip="clrcsb">' + sw('clrcsb') + 'CLR</span>';
     pl += '<span tabindex="0" data-tip="obs">' + sw('obs') + 'Observation point</span>' +
-      '<span tabindex="0" data-tip="pathline">' + sw('eoc') + 'Path angle and 75 µA points</span>';
+      '<span tabindex="0" data-tip="pathangle">' + sw('eoc') + 'Path angle</span>' +
+      '<span tabindex="0" data-tip="envelope">' + sw('env') + 'Path envelope (75 µA)</span>' +
+      '<span tabindex="0" data-tip="sector">' + sw('sector') + 'Path sector (150 µA)</span>';
     if (isCE()) pl += '<span tabindex="0" data-tip="cp">' + sw('cp') + 'CP, capture point</span>';
     pl += '<span class="muted">Drag the observation point, or use ▲ ▼ or the ↑ ↓ keys. Click the angle box to return to the path. Angles exaggerated ×' + EXAG + '; rings show field strength (CSB on path = 1); SBO drawn to a larger scale.</span>';
     el('patLegend').innerHTML = pl;
@@ -916,6 +997,7 @@
     function f(v) { return Math.abs(v).toFixed(3) + (Math.abs(v) < 0.0005 ? '' : (v > 0 ? '/90' : '/150')); }
     el('ffRef').innerHTML = ref ? (isCE() ? (state.ffcfg === 'LM' ? 'Lower to middle pair<br>' : 'Lower to upper pair<br>') : '') +
       'Reference <b>' + f(ref.ref) + '</b> &nbsp;limits ' + f(ref.lo) + ' to ' + f(ref.hi) : 'Choose a phasing pair to see its reference.';
+    el('ffRef').hidden = !ref;   // capture effect, no pair chosen: the note below says what to do
     el('ffCfgRow').hidden = !isCE();
     el('ffCfg').value = state.ffcfg || '';
     var st = '', cls = '';
@@ -929,7 +1011,7 @@
   function setAntView(v) { state.antView = v; render(); }
   function render() {
     var r = compute(state.angle);
-    el('angText').textContent = angleLabel(state.angle);
+    el('angText').textContent = angleLabel(state.angle, r.ddm);
     el('angDown').disabled = state.angle <= OBS_MIN + 1e-9;
     el('angUp').disabled = state.angle >= OBS_MAX - 1e-9;
     var ff = ffCompute(), pf = PIR_FCTN[state.fctn], prd = pirReading(ff, pf);
@@ -950,20 +1032,22 @@
     var rfTip = el('val-csbPwr').closest('.ctl').querySelector('[data-tip]');
     rfTip.setAttribute('data-tip', isClr ? 'c_clrPwr' : 'c_csbPwr');
     var ua = r.ddm * FULL_SCALE_UA / FULL_DDM;
-    el('uaVal').textContent = (Math.abs(ua) > FULL_SCALE_UA + 0.5 ? '>' : '') + Math.min(FULL_SCALE_UA, Math.abs(ua)).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' D' : ' U') : '');
+    // shown past full scale (the needle pegs at 150 µA) so the 190 µA SBP point can be found with the observation point
+    el('uaVal').textContent = Math.abs(ua).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' D' : ' U') : '');
     drawMonitor();
     var g = allNormal() ? geometry() : null;
     el('paVal').textContent = g ? g.pa.toFixed(2) + '°' : 'n/a';
-    el('cwComm').textContent = WIDTH.toFixed(2) + '°';
+    el('caComm').textContent = PATH.toFixed(2) + '°';
     el('cwVal').textContent = g && g.width ? g.width.toFixed(2) + '°' : 'n/a';
+    el('secVal').textContent = g && g.sector ? g.sector.toFixed(2) + '°' : 'n/a';
     el('symVal').textContent = g && g.width ? ((g.pa - g.lo) / g.width * 100).toFixed(0) + '%' : 'n/a';
     el('sbpVal').textContent = g && g.sbp !== null ? g.sbp.toFixed(2) + '° (' + (g.sbp / g.pa * 100).toFixed(0) + '%)' : 'n/a';
     // Reset all: active when any transmitter setting or antenna height differs from nominal
-    var nom = makeTx(), moved = state.ffcfg || state.dh.L || state.dh.M || state.dh.U || state.ph.L || state.ph.M || state.ph.U || ['crs', 'clr'].some(function (k) {
+    var nom = makeTx(), moved = state.ffcfg || duMoved() || state.dh.L || state.dh.M || state.dh.U || state.ph.L || state.ph.M || state.ph.U || ['crs', 'clr'].some(function (k) {
       return Object.keys(nom).some(function (f) { return typeof nom[f] === 'number' ? Math.abs(tx[k][f] - nom[f]) > 1e-9 : tx[k][f] !== nom[f]; });
     });
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', !!moved);
-    el('cdiNote').textContent = r.sdm < FLAG_SDM ? 'GS flag: SDM too low for a usable signal.' : '';
+    el('cdiNote').textContent = r.rfDb < FLAG_DB ? 'GS flag: signal too weak (a carrier null).' : r.sdm < FLAG_SDM ? 'GS flag: SDM too low for a usable signal.' : '';
     CONTROLS.forEach(function (c) {
       var row = el('val-' + c.key).closest('.ctl');
       row.hidden = c.who === 'crs' ? isClr : c.who === 'clr' ? !isClr : false;
@@ -975,15 +1059,27 @@
     var ids = ARR().ants.map(function (an) { return an.id; });
     HCTL.forEach(function (h) {
       var row = el('val-h' + h.id).closest('.ctl'), v = el('val-h' + h.id), mv = state.dh[h.id] !== 0;
-      row.hidden = ids.indexOf(h.id) < 0 || (isCE() && state.antView === 'p');
+      row.hidden = ids.indexOf(h.id) < 0 || state.antView !== 'h';
       v.textContent = fmtIn(state.dh[h.id]); v.classList.toggle('off', mv); el('rst-h' + h.id).disabled = !mv;
     });
-    el('antSw').hidden = !isCE();
-    ['h', 'p'].forEach(function (k) { var b = el('antv-' + k), on = state.antView === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    if (state.array === 'nr') state.antView = 'h';
+    el('antSw').hidden = state.array === 'nr';
+    ['h', 'p', 'd'].forEach(function (k) { var b = el('antv-' + k), on = state.antView === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     PCTL.forEach(function (h) {
       var row = el('val-p' + h.id).closest('.ctl'), v = el('val-p' + h.id), mv = state.ph[h.id] !== 0;
-      row.hidden = !isCE() || state.antView !== 'p';
+      var ap = ARR().phasers || [];
+      row.hidden = state.antView !== 'p' || ap.indexOf(h.id) < 0;
       v.textContent = (state.ph[h.id] > 0 ? '+' : '') + state.ph[h.id] + '°'; v.classList.toggle('off', mv); el('rst-p' + h.id).disabled = !mv;
+    });
+    var dl = DUCTL[state.array] || [], dv = state.antView === 'd';
+    ['csbLM', 'sboMU', 'sboLU'].forEach(function (k) {
+      var c = dl.filter(function (x) { return x.k === k; })[0], row = el('val-d' + k).closest('.ctl');
+      row.hidden = !dv || !c;
+      if (!c) return;
+      var mv = Math.abs(state.du[k]) > 1e-9, ratio = Math.pow(10, (c.nom + state.du[k]) / 10) * (c.nom ? 4 / Math.pow(10, c.nom / 10) : 1);
+      el('val-d' + k).textContent = (10 * Math.log10(ratio)).toFixed(1) + ' dB (' + ratio.toFixed(2) + ':1)';
+      el('val-d' + k).classList.toggle('off', mv);
+      row.querySelectorAll('button').forEach(function (b, i) { b.disabled = !state.du.adj || (i === 2 && !mv); });
     });
     drawPattern();
     drawLegends(r);
@@ -1067,10 +1163,19 @@
   var antHost = el('antControls');
   var hHead = document.createElement('div'); hHead.className = 'txsw antsw'; hHead.id = 'antSw';
   hHead.setAttribute('role', 'group'); hHead.setAttribute('aria-label', 'Antenna adjustments'); hHead.hidden = true;
-  hHead.innerHTML = '<button type="button" id="antv-h" aria-pressed="true">Heights</button><button type="button" id="antv-p" aria-pressed="false">Phasers</button>';
+  hHead.innerHTML = '<button type="button" id="antv-h" aria-pressed="true">Heights</button><button type="button" id="antv-p" aria-pressed="false">Phasers</button>' +
+    '<button type="button" id="antv-d" aria-pressed="false" data-tip="du">Distribution</button>';
   antHost.appendChild(hHead);
-  el('antv-h').addEventListener('click', function () { setAntView('h'); });
-  el('antv-p').addEventListener('click', function () { setAntView('p'); });
+  ['h', 'p', 'd'].forEach(function (k) { el('antv-' + k).addEventListener('click', function () { setAntView(k); }); });
+  [{ k: 'csbLM', name: 'CSB L:M' }, { k: 'sboMU', name: 'SBO M:U' }, { k: 'sboLU', name: 'SBO L:U' }].forEach(function (c) {
+    var row = ctlRow('d' + c.k, c.name, 'du_' + c.k);
+    antHost.appendChild(row);
+    var b = row.querySelectorAll('button');
+    function step(dir, m) { state.du[c.k] = Math.max(-DU_MAX, Math.min(DU_MAX, Math.round((state.du[c.k] + dir * 0.1 * m) * 10) / 10)); render(); }
+    holdButton(b[0], function (m) { step(-1, m); });
+    holdButton(b[1], function (m) { step(1, m); });
+    b[2].addEventListener('click', function () { state.du[c.k] = 0; render(); });
+  });
   HCTL.forEach(function (h) {
     var row = ctlRow('h' + h.id, h.name, h.tip);
     antHost.appendChild(row);
@@ -1114,6 +1219,17 @@
   el('angCenter').addEventListener('click', function () { setAngle(PATH); });
 
   function setAngle(a) { if (a !== state.angle) { state.angle = a; render(); } }
+  // Pattern scale (6, 9 or 12 deg): a view setting, kept through Reset all
+  function setScale(s) {
+    var sc = SCALES[s]; if (!sc) return;
+    patScale = s; PAT_MAX = sc.max; EXAG = sc.exag;
+    OBS_MAX = Math.round((PAT_MAX - 13.2 / EXAG) / OBS_STEP) * OBS_STEP;
+    buildAz();
+    if (state.angle > OBS_MAX) state.angle = nearestAz(OBS_MAX);
+    Object.keys(SCALES).forEach(function (k) { var b = el('scale-' + k), on = +k === s; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    render();
+  }
+  Object.keys(SCALES).forEach(function (k) { el('scale-' + k).addEventListener('click', function () { setScale(+k); }); });
   function stepAngle(dir) {
     var i = AZ.indexOf(state.angle);
     if (i < 0) i = AZ.indexOf(nearestAz(state.angle));
@@ -1180,6 +1296,7 @@
   render();
   function resetAll() {
     tx.crs = makeTx(); tx.clr = makeTx(); state.angle = PATH; state.edit = 'crs'; state.fctn = 0; state.dh = { L: 0, M: 0, U: 0 }; state.ph = { L: 0, M: 0, U: 0 }; state.ffcfg = false;
+    state.du = { adj: state.du.adj, csbLM: 0, sboMU: 0, sboLU: 0 };
     window.GlideSlopeSim.tx = tx; render();
   }
   // ---- Troubleshoot: random hidden faults ---------------------------------
@@ -1220,13 +1337,13 @@
           clues: 'Flight check shows the path angle ' + (f.d > 0 ? 'low' : 'high') + ', but the Monitor stays Normal and far field phasing is within reference, and the scope shows the CSB balanced (the lobes just kiss): the monitor samples the signals at the antennas, so it cannot see a height error. Nothing in the transmitter is off. The mast drawing shows the antenna height that is actually radiating.',
           fix: 'Upper antenna height ' + (f.d > 0 ? '−' : '+') + a + ' in.' };
         case 'phase': return { what: 'SBO phase error of ' + (f.d > 0 ? '+' : '−') + a + '°.',
-          clues: 'Actual Width is wider than ' + WIDTH.toFixed(2) + '° and SBP is lower, while RF level and SDM are normal. Far field phasing in quadrature reads outside the facility reference limits.',
+          clues: 'Envelope Width is wider than ' + WIDTH.toFixed(2) + '° and SBP is lower, while RF level and SDM are normal. Far field phasing in quadrature reads outside the facility reference limits.',
           fix: 'SBO Phase to ' + (f.d > 0 ? '−' : '+') + a + '°.' };
         case 'sdm': return { what: 'SDM drifted to ' + (NOM_SDM + f.d) + '%.',
           clues: 'SDM is off in the Monitor (and on the PIR SDM function), while the path angle is unchanged.',
           fix: 'SDM to ' + (NOM_SDM - f.d) + '% (so it radiates ' + NOM_SDM + '%).' };
         case 'sbo': return { what: 'Sideband (SBO) power ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal.',
-          clues: 'Actual Width is ' + (f.d < 1 ? 'wide' : 'narrow') + ' and DDM at the 75 µA points is ' + (f.d < 1 ? 'low' : 'high') + ', while RF level, SDM and path angle are normal.',
+          clues: 'Envelope Width is ' + (f.d < 1 ? 'wide' : 'narrow') + ' and DDM at the 75 µA points is ' + (f.d < 1 ? 'low' : 'high') + ', while RF level, SDM and path angle are normal.',
           fix: 'Sideband Amplitude to about ' + Math.round(100 / f.d) + '%.' };
         default: return { what: 'Transmitter RF output ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal power.',
           clues: 'The RF Level monitor (and the PIR LVL function) is off, but the path angle and width hold because the SBO tracks the CSB.',
@@ -1238,7 +1355,7 @@
       var e = E(tx.crs);
       return e.on && e.modType === 'normal' && !e.quad && Math.abs(e.ddm) <= 0.0015 && Math.abs(wrap(e.sboPhase)) <= 5 &&
         Math.abs(e.sdm - NOM_SDM) <= 1 && Math.abs(sboEff(e) - 100) <= 4 && Math.abs(e.csbPwr - 100) <= 4 &&
-        ['L', 'M', 'U'].every(function (id) { return Math.abs(dhEff(id)) <= 1; }) && ['L', 'M', 'U'].every(function (id) { return Math.abs(state.ph[id]) <= 2; });
+        ['L', 'M', 'U'].every(function (id) { return Math.abs(dhEff(id)) <= 1; }) && ['L', 'M', 'U'].every(function (id) { return Math.abs(state.ph[id]) <= 2; }) && !duMoved();
     }
     function intro() {
       body.innerHTML = '<p class="ref">Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>' +

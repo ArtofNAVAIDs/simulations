@@ -13,6 +13,6 @@ Model: image arrays above a flat, perfectly reflecting ground plane. Each antenn
   clearance (150 Hz only, own carrier) lower 1 : upper 1. Same feeds as the original Flash sim.
 
 Tuning (top of `app.js`): `PATH` (3.00 deg), `WIDTH` (0.70 deg between the 75 uA points), `FREQ_MHZ`, `CP_NOM` (capture point),
-`CLR_MOD_NOM`, `FLAG_SDM`, `OBS_MIN/OBS_MAX/OBS_STEP`, `EXAG` (pattern drawing). SBO gain is calibrated at load so the nominal width is `WIDTH`.
+`CLR_MOD_NOM`, `FLAG_SDM`, `OBS_MIN/OBS_STEP`, `SCALES` (the 6, 9 and 12 deg pattern scales: extent and angle exaggeration; OBS_MAX follows the scale). SBO gain is calibrated at load so the nominal width is `WIDTH`.
 Monitor limits: `MON` table at the top of `app.js` (alarm points from the GS standards; prealarms are teaching values).
 Tooltip definitions: `TIPS`. Guided lessons: `LESSONS` in `lessons.js`.
