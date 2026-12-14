@@ -1,8 +1,9 @@
 /* Art of NAVAIDs - shared screen fit for the simulations.
    1) Fit in full screen only: normally the page shows at its native size. In full screen
-      (desktop widths) the page lays out at its full design size and is scaled down so every
-      panel fits on the screen (no scaling up). Below MIN_SCALE the page stays at MIN_SCALE
-      and scrolls. At or below the sims' 1100px breakpoint no scaling is done.
+      (desktop widths) the page lays out at its full design size and is scaled down, or up on
+      large screens (up to MAX_SCALE), so every panel fills the screen. Below MIN_SCALE the page
+      stays at MIN_SCALE and scrolls. At or below the sims' 1100px breakpoint no scaling is done.
+      On screens big enough to scale up, canvases get a 2x pixel buffer so they stay sharp.
    2) Full screen button in the header (browser Fullscreen API; Esc exits). In full screen
       the introductory text (.top .lede) is hidden; the title bar and buttons stay.
    Include once, after the page content and before the sim's own scripts:
@@ -12,7 +13,17 @@
   var DESIGN_W = 1352;   // .sim max-width 1320 + 16px padding on each side
   var BREAKPOINT = 1100; // sims switch to their tablet layout at max-width:1100px
   var MIN_SCALE = 0.6;   // smallest scale before the page scrolls instead
+  var MAX_SCALE = 2;     // largest scale-up in full screen
   var body = document.body;
+
+  // The sims size their canvas buffers from devicePixelRatio once, when they load (this file
+  // runs first). If full screen may scale the page up, report at least 2 so canvases stay crisp.
+  try {
+    var realDpr = window.devicePixelRatio || 1;
+    if (realDpr < 2 && Math.max(screen.width, screen.height) * realDpr > DESIGN_W * 1.15) {
+      Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return 2; } });
+    }
+  } catch (e) {}
 
   // CSS kept here so each sim only needs one extra line.
   var css = document.createElement('style');
@@ -56,7 +67,7 @@
       return;
     }
     // Lay out at least at the design width, then measure down to the bottom of the sim.
-    var sw = Math.min(1, vw / DESIGN_W);
+    var sw = Math.min(MAX_SCALE, vw / DESIGN_W);
     var w = Math.ceil(vw / sw);
     outer.classList.add('on');
     stage.style.width = w + 'px';
@@ -66,7 +77,7 @@
     if (stage.style.width !== w + 'px') stage.style.width = w + 'px';
     var h = Math.ceil(stage.offsetHeight * s);
     if (cur.on && Math.abs(cur.s - s) < 1e-4 && cur.w === w && cur.h === h) return;
-    stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    stage.style.transform = s !== 1 ? 'scale(' + s + ')' : '';
     outer.style.height = h + 'px';
     cur = { on: true, s: s, w: w, h: h };
   }
