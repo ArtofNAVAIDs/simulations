@@ -126,7 +126,7 @@
     obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation. The path angle and the two 75 µA points are also stops.',
     pir: '<b>PIR, Portable ILS Receiver, at the far field phasing point.</b> On a glide slope the PIR is a ground tool: nobody reads DDM in the air, where flight inspection works in microamps. Its main job is <b>far field phasing</b>. The PIR sits on the ground on the extended centerline (between the threshold and the middle marker) with a directional antenna at head height, facing the mast. With the SBO in <b>quadrature</b>, the DDM it reads depends on CSB/SBO phasing, and is compared with the facility reference that was set up right after the reference flight inspection (the SBO advance and delay runs that confirmed phasing is optimum). <b>+ and 150</b> = 150 Hz predominates, <b>− and 90</b> = 90 Hz predominates. Field notation writes this as 0.004/150.',
     ffref: '<b>Far field phasing reference.</b> The DDM read at this point in quadrature when phasing was optimum, and the DDM limits found by advancing and delaying the SBO by the ' + FF_TOL_DEG + '° operating tolerance. A reading inside the limits means CSB/SBO phasing is within tolerance; no need to move the phasing to prove it. References must be set again whenever phasing is optimized with flight inspection, or the CSB:SBO power ratio changes.',
-    ffcfg: '<b>Far field phasing pair (capture effect).</b> A capture effect glide slope is far field phased one antenna pair at a time, with the clearance transmitter off. <b>Lower to middle:</b> CSB to the lower antenna only, SBO to the middle, upper dummy loaded; the <b>lower antenna phaser</b> is adjusted for the PIR reference. <b>Lower to upper:</b> CSB to the lower, SBO to the upper, middle dummy loaded; the <b>upper antenna phaser</b> is adjusted for the PIR reference. The two references usually differ. CSB to SBO phase is set at the thruline, not here. Restore the facility to normal afterwards.',
+    ffcfg: '<b>Far field phasing pair (capture effect).</b> A capture effect glide slope is far field phased one antenna pair at a time, with the clearance transmitter off. <b>Lower to middle:</b> CSB to the lower antenna only, SBO to the middle, upper dummy loaded; the <b>lower antenna phaser</b> is adjusted for the PIR reference. <b>Lower to upper:</b> CSB to the lower, SBO to the upper, middle dummy loaded; the <b>upper antenna phaser</b> is adjusted for the PIR reference. The two references usually differ. CSB to SBO phase is set at the transmitter, at the middle antenna thruline (0.000 DDM), not here. Restore the facility to normal afterwards.',
     p_L: '<b>Lower antenna phaser.</b> A line stretcher (trombone) in the lower antenna feedline. It is set by far field phasing in the Lower to middle configuration. + = advance (electrically shorter).',
     p_M: '<b>Middle antenna phaser.</b> A line stretcher (trombone) in the middle antenna feedline. It is not used for far field phasing. It is used during flight inspection dephase runs: equal advance and delay of the middle antenna should change the path symmetrically, which confirms the system is phased properly. + = advance (electrically shorter).',
     p_U: '<b>Upper antenna phaser.</b> A line stretcher (trombone) in the upper antenna feedline. It is set by far field phasing in the Lower to upper configuration, after the lower antenna phaser. + = advance (electrically shorter).',
@@ -1001,11 +1001,12 @@
     el('ffCfgRow').hidden = !isCE();
     el('ffCfg').value = state.ffcfg || '';
     var st = '', cls = '';
-    if (isCE() && !state.ffcfg) { st = 'Capture effect: far field phasing is done one antenna pair at a time. Choose <b>Lower to middle</b> or <b>Lower to upper</b>.'; cls = 'idle'; }
-    else if (!q) { st = 'Not in quadrature: the phasing point is far below the path and reads strong fly-up. Check <b>Quadrature</b> to phase.'; cls = 'idle'; }
+    // one line each, so the tile never changes size while adjusting
+    if (isCE() && !state.ffcfg) { st = 'Phased one pair at a time: choose a pair.'; cls = 'idle'; }
+    else if (!q) { st = 'Check <b>Quadrature</b> to phase.'; cls = 'idle'; }
     else if (ff.ddm >= ref.lo - 0.0005 && ff.ddm <= ref.hi + 0.0005) { st = 'Within the facility phasing reference.'; cls = 'ok'; }
-    else if (isCE()) { st = 'Outside the phasing limits: adjust the ' + (state.ffcfg === 'LM' ? 'lower' : 'upper') + ' antenna phaser to the reference. (CSB to SBO phase is set at the thruline, not here.)'; cls = 'bad'; }
-    else { st = 'Outside the phasing limits: CSB/SBO phasing is off.'; cls = 'bad'; }
+    else if (isCE()) { st = 'Outside limits: adjust the ' + (state.ffcfg === 'LM' ? 'lower' : 'upper') + ' phaser.'; cls = 'bad'; }
+    else { st = 'Outside limits: CSB/SBO phasing is off.'; cls = 'bad'; }
     n.innerHTML = st; n.className = 'ffnote ' + cls;
   }
   function setAntView(v) { state.antView = v; render(); }
@@ -1318,32 +1319,36 @@
     function sgn() { return Math.random() < 0.5 ? -1 : 1; }
     function tone(v) { return v > 0 ? '90' : '150'; }   // internal + = 90 Hz
     function make() {
-      var types = ['ddm', 'height', 'phase', 'sdm', 'sbo', 'csb'], t = types[Math.floor(Math.random() * types.length)], d, ant;
+      var types = ['ddm', 'height', 'lower', 'phase', 'sdm', 'sbo', 'csb'], t = types[Math.floor(Math.random() * types.length)], d, ant;
       if (t === 'ddm') d = sgn() * Math.round(rnd(12, 20)) / 1000;
       else if (t === 'height') { d = sgn() * Math.round(rnd(10, 24)); ant = 'U'; }
-      else if (t === 'phase') d = sgn() * Math.round(rnd(30, 60));
+      else if (t === 'lower') { d = sgn() * Math.round(rnd(30, 48)); ant = 'L'; t = 'height'; }   // lower (CSB) antenna: symmetry
+      else if (t === 'phase') d = sgn() * Math.round(rnd(25, 45));
       else if (t === 'sdm') d = sgn() * Math.round(rnd(6, 10));
       else if (t === 'sbo') d = Math.random() < 0.5 ? +rnd(0.55, 0.75).toFixed(2) : +rnd(1.4, 1.8).toFixed(2);
-      else d = Math.random() < 0.6 ? +rnd(0.75, 0.88).toFixed(2) : +rnd(1.12, 1.2).toFixed(2);
+      else d = Math.random() < 0.6 ? +rnd(0.75, 0.85).toFixed(2) : +rnd(1.16, 1.2).toFixed(2);   // far enough to reach at least a prealarm
       return { type: t, d: d, ant: ant };
     }
     function describe(f) {
       var a = Math.abs(f.d);
       switch (f.type) {
         case 'ddm': return { what: 'Path angle error: the CSB modulation balance drifted ' + a.toFixed(3) + ' toward ' + tone(f.d) + ' Hz.',
-          clues: 'The path angle moved ' + (f.d > 0 ? 'down' : 'up') + ' and the Path Angle monitor reads the error, while the width is nearly unchanged. The scope (Course CSB) shows the lobes over- or under-kissed.',
+          clues: 'The path angle moved ' + (f.d > 0 ? 'down' : 'up') + ' and the Path Angle monitor reads the error, while the flight check width is nearly unchanged (the Path Width monitor moves by the same amount, because it also sees the modulation balance). The scope (Course CSB) shows the lobes over- or under-kissed.',
           fix: 'Modulation Balance to ' + a.toFixed(3) + '/' + tone(-f.d) + '.' };
-        case 'height': return { what: 'Upper antenna ' + a + ' in ' + (f.d > 0 ? 'too high' : 'too low') + '.',
+        case 'height': if (f.ant === 'L') return { what: 'Lower antenna ' + a + ' in ' + (f.d > 0 ? 'too high' : 'too low') + '.',
+          clues: 'Flight check shows Symmetry off 50% (' + (f.d > 0 ? 'above' : 'below') + ' it) and the width a little narrow, with the path angle on the commissioned angle, while the Monitor stays Normal and far field phasing is within reference. In a null reference system the lower (CSB) antenna height sets symmetry, and the monitor samples the signals at the antennas, so it cannot see a height error. The mast drawing shows the antenna height that is actually radiating.',
+          fix: 'Lower antenna height ' + (f.d > 0 ? '−' : '+') + a + ' in.' };
+          return { what: 'Upper antenna ' + a + ' in ' + (f.d > 0 ? 'too high' : 'too low') + '.',
           clues: 'Flight check shows the path angle ' + (f.d > 0 ? 'low' : 'high') + ', but the Monitor stays Normal and far field phasing is within reference, and the scope shows the CSB balanced (the lobes just kiss): the monitor samples the signals at the antennas, so it cannot see a height error. Nothing in the transmitter is off. The mast drawing shows the antenna height that is actually radiating.',
           fix: 'Upper antenna height ' + (f.d > 0 ? '−' : '+') + a + ' in.' };
         case 'phase': return { what: 'SBO phase error of ' + (f.d > 0 ? '+' : '−') + a + '°.',
-          clues: 'Envelope Width is wider than ' + WIDTH.toFixed(2) + '° and SBP is lower, while RF level and SDM are normal. Far field phasing in quadrature reads outside the facility reference limits.',
+          clues: 'Envelope Width is wider than ' + WIDTH.toFixed(2) + '°, SBP is lower and the Path Width monitor reads low, while RF level, SDM and the path angle are normal. Far field phasing in quadrature reads outside the facility reference limits, which points to phase rather than sideband power.',
           fix: 'SBO Phase to ' + (f.d > 0 ? '−' : '+') + a + '°.' };
         case 'sdm': return { what: 'SDM drifted to ' + (NOM_SDM + f.d) + '%.',
           clues: 'SDM is off in the Monitor (and on the PIR SDM function), while the path angle is unchanged.',
           fix: 'SDM to ' + (NOM_SDM - f.d) + '% (so it radiates ' + NOM_SDM + '%).' };
         case 'sbo': return { what: 'Sideband (SBO) power ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal.',
-          clues: 'Envelope Width is ' + (f.d < 1 ? 'wide' : 'narrow') + ' and DDM at the 75 µA points is ' + (f.d < 1 ? 'low' : 'high') + ', while RF level, SDM and path angle are normal.',
+          clues: 'Envelope Width is ' + (f.d < 1 ? 'wide' : 'narrow') + ', the Path Width monitor reads ' + (f.d < 1 ? 'low' : 'high') + ' and CDI current at the old 75 µA points is ' + (f.d < 1 ? 'low' : 'high') + ', while RF level, SDM and the path angle are normal. Far field phasing is within reference, which rules out SBO phase.',
           fix: 'Sideband Amplitude to about ' + Math.round(100 / f.d) + '%.' };
         default: return { what: 'Transmitter RF output ' + (f.d < 1 ? 'low' : 'high') + ': ' + Math.round(f.d * 100) + '% of nominal power.',
           clues: 'The RF Level monitor (and the PIR LVL function) is off, but the path angle and width hold because the SBO tracks the CSB.',
@@ -1390,7 +1395,7 @@
       if (fixed()) finish(true);
       else {
         var n = body.querySelector('.tr-no'); if (!n) { n = document.createElement('p'); n.className = 'tr-no'; body.appendChild(n); }
-        n.textContent = 'Not fixed yet. Compare the path angle, width and SBP with the commissioned values, check the Monitor, and check far field phasing.';
+        n.textContent = 'Not fixed yet. Compare the path angle with the commissioned angle, the width with 0.70°, symmetry with 50% and SBP, check the Monitor, and check far field phasing.';
       }
     });
   })();

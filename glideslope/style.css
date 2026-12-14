@@ -245,7 +245,7 @@ body.notips .tiphint{display:none}
 .ffcfg{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;margin:4px 0}
 .ffcfg[hidden]{display:none}
 .ffcfg select{font:inherit;font-weight:500;padding:3px 6px;border:1px solid #c3cad4;border-radius:6px;background:#fff}
-.ffnote{font-size:.8rem;margin:4px 0 0;padding:4px 8px;border-radius:6px;line-height:1.3}
+.ffnote{font-size:.8rem;margin:4px 0 0;padding:4px 8px;border-radius:6px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line: the tile keeps its size */
 .ffnote.idle{background:#f4f6f9;color:var(--muted)}
 .ffnote.ok{background:#eef6ef;color:#1d5e2c;font-weight:600}
 .ffnote.bad{background:#fdecec;color:#a3111a;font-weight:600}
