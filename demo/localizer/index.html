@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glide Slope Simulation</title>
-<meta name="description" content="Interactive ILS glide slope simulation: image array CSB and SBO elevation patterns, sideband phasors, DDM and CDI at any elevation angle.">
+<title>Localizer Simulation</title>
+<meta name="description" content="Interactive ILS localizer simulation: CSB and SBO radiation patterns, sideband phasors, DDM and CDI at any observation angle.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +13,8 @@
 <header class="brandbar">
   <div class="brandrow">
     <img class="orglogo" id="orgLogo" src="faa-logo.png" alt="Federal Aviation Administration" height="46" onerror="this.remove()">
-    <h1>Glide Slope Simulation</h1>
+    <h1>Localizer Simulation</h1>
+    <a class="backbtn" href="../">&larr; Back</a>
   </div>
 </header>
 <div class="shell" id="shell">
@@ -21,7 +22,7 @@
   <div class="navhead"><h2 class="navlabel">Guided lessons</h2><button type="button" class="navtoggle" id="navCollapse" aria-label="Hide lessons" title="Hide lessons">⟨⟨</button></div>
   <div class="prog">
     <div class="progtop"><b>Course progress</b><span id="progText" aria-live="polite"></span></div>
-    <div class="bar" role="progressbar" aria-label="Lessons complete" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><i id="progBar"></i></div>
+    <div class="bar" role="progressbar" aria-label="Lessons complete" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"><i id="progBar"></i></div>
     <p class="savenote" id="saveNote"></p>
   </div>
   <div class="navscroll"><ol class="lessons" id="lessonList"></ol></div>
@@ -39,9 +40,8 @@
 <div class="content"><div class="stage" id="stage">
 <div class="top">
   <fieldset class="config" aria-label="Antenna array">
-    <label><input type="radio" name="array" value="nr" checked> <span data-tip="arrayNR">Null reference</span></label>
-    <label><input type="radio" name="array" value="sbr"> <span data-tip="arraySBR">Sideband reference</span></label>
-    <label><input type="radio" name="array" value="ce"> <span data-tip="arrayCE">Capture effect</span></label>
+    <label><input type="radio" name="array" value="sf" checked> <span data-tip="array">Single frequency, 14 element array</span></label>
+    <label><input type="radio" name="array" value="df"> <span data-tip="arrayDF">Dual frequency, 14/10 element array</span></label>
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
     <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button>
     <button type="button" class="lessonbtn" id="lessonBtn" aria-expanded="true" aria-controls="courseNav">Hide lessons</button></span>
@@ -51,18 +51,14 @@
 <main class="sim">
 <div class="leftcol">
   <section class="panel controls" aria-labelledby="ctl-h">
-    <h2 id="ctl-h"><span data-tip="txadj" id="ctlTitle">Transmitter adjustments</span></h2>
+    <h2 id="ctl-h"><span data-tip="txadj" id="ctlTitle">Course transmitter adjustments</span></h2>
     <div class="txsw" id="txSwitch" role="group" aria-label="Transmitter" data-tip="crsclr" hidden>
       <button type="button" id="tx-crs" aria-pressed="true">CRS <small>Course</small></button><button type="button" id="tx-clr" aria-pressed="false">CLR <small>Clearance</small></button>
     </div>
     <div id="controls"></div>
   </section>
-  <section class="panel antadj" aria-labelledby="ant-h">
-    <h2 id="ant-h"><span data-tip="antadj">Antenna adjustments</span></h2>
-    <div id="antControls"></div>
-  </section>
   <section class="panel scope" aria-labelledby="sc-h">
-    <h2 id="sc-h"><span data-tip="scope">Oscilloscope at XMTR</span></h2>
+    <h2 id="sc-h"><span data-tip="scope">Oscilloscope (at transmitter)</span></h2>
     <div class="scopesel">
       <label for="scopeSel"><span data-tip="scopein">Test Input</span></label>
       <select id="scopeSel"><option value="csb" id="optCsb">Course CSB</option><option value="sbo" id="optSbo">Course SBO</option></select>
@@ -73,58 +69,51 @@
 </div>
 
   <section class="panel pattern" aria-labelledby="pat-h">
-    <div class="pathead">
-      <h2 id="pat-h"><span data-tip="pattern">Radiation pattern (elevation)</span></h2>
-      <div class="scalesw" role="group" aria-label="Pattern scale"><span class="scalelbl" data-tip="patscale">Scale</span><button type="button" id="scale-6" class="on" aria-pressed="true">6°</button><button type="button" id="scale-9" aria-pressed="false">9°</button><button type="button" id="scale-12" aria-pressed="false">12°</button></div>
-    </div>
+    <h2 id="pat-h"><span data-tip="pattern">Radiation pattern</span></h2>
     <div class="anglebar">
-      <button type="button" class="step" id="angDown" aria-label="Move observation point down">▼</button>
-      <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">3.00° (On path)</span></button>
-      <button type="button" class="step" id="angUp" aria-label="Move observation point up">▲</button>
+      <button type="button" class="step" id="angDown" aria-label="Move observation point toward the 150 Hz side">◀</button>
+      <button type="button" class="anglelabel" id="angCenter" data-tip="azbox" aria-live="polite"><span id="angText">0° (Centerline)</span></button>
+      <button type="button" class="step" id="angUp" aria-label="Move observation point toward the 90 Hz side">▶</button>
     </div>
     <div class="patwrap">
-      <canvas id="patternCanvas" width="520" height="470" role="img" aria-label="Elevation plot of CSB and SBO radiation patterns with the observation point"></canvas>
+      <canvas id="patternCanvas" width="560" height="470" role="img" aria-label="Polar plot of CSB and SBO radiation patterns with the observation point"></canvas>
       <span class="hmi" id="hmiBadge" data-tip="hmi" tabindex="0" role="status" hidden>HMI</span>
     </div>
     <div class="legend" id="patLegend"></div>
   </section>
 
   <div class="rightcol">
-  <section class="panel cdi" aria-labelledby="cdi-h">
-    <h2 id="cdi-h"><span data-tip="cdi">Aircraft CDI and flight check</span></h2>
-    <canvas id="cdiCanvas" width="220" height="220" role="img" aria-label="Aircraft course deviation indicator with glide slope needle" data-tip="cdi"></canvas>
-    <table class="nums cdinums">
-      <tr><th><span data-tip="ua">CDI current</span></th><td id="uaVal"></td></tr>
-      <tr><th><span data-tip="commangle">Commissioned Angle</span></th><td id="caComm"></td></tr>
-      <tr><th><span data-tip="angle">Path Angle</span></th><td id="paVal"></td></tr>
-      <tr><th><span data-tip="width">Envelope Width (75 µA)</span></th><td id="cwVal"></td></tr>
-      <tr><th><span data-tip="sector">Sector Width (150 µA)</span></th><td id="secVal"></td></tr>
-      <tr><th><span data-tip="sym">Symmetry</span></th><td id="symVal"></td></tr>
-      <tr><th><span data-tip="sbp">SBP (190 µA)</span></th><td id="sbpVal"></td></tr>
-    </table>
-    <p class="hint" id="cdiNote"></p>
+  <section class="panel readouts" aria-labelledby="rd-h">
+    <h2 id="rd-h"><span data-tip="pir">PIR at observation point</span></h2>
+    <div class="lcd" id="pirLcd" data-tip="pir" role="img" aria-label="PIR display, LOC mode, DDM function"><span class="sr" id="ddmVal" aria-live="polite">+0.000 150</span><svg id="pirSvg" viewBox="0 0 480 108" aria-hidden="true"></svg></div>
+    <div class="pirkeys"><button type="button" class="pirkey" id="pirFctn" data-tip="fctn" aria-controls="pirLcd">FCTN</button></div>
   </section>
+
   <section class="panel montile" id="monTile" aria-labelledby="mon-h">
     <div class="monhead">
       <h2 id="mon-h"><span data-tip="monitor">Monitor</span></h2>
-      <span class="monph" data-tip="monph">Cat I limits</span>
+      <div class="catsw" role="group" aria-label="Equipment category" data-tip="moncat">
+        <button type="button" data-cat="1" aria-pressed="true">CAT I</button><button type="button" data-cat="2" aria-pressed="false">II</button><button type="button" data-cat="3" aria-pressed="false">III</button>
+      </div>
     </div>
     <table class="mon" id="monTable" aria-live="polite"></table>
   </section>
 
-  <section class="panel readouts" aria-labelledby="rd-h">
-    <h2 id="rd-h"><span data-tip="pir">PIR at far field phasing point</span></h2>
-    <div class="lcd" id="pirLcd" data-tip="pir" role="img" aria-label="PIR display, GS mode, DDM function"><span class="sr" id="ddmVal" aria-live="polite">+0.000 150</span><svg id="pirSvg" viewBox="0 0 480 108" aria-hidden="true"></svg></div>
-    <div class="pirkeys"><button type="button" class="pirkey" id="pirFctn" data-tip="fctn" aria-controls="pirLcd">FCTN</button></div>
-    <p class="ffref" id="ffRef" data-tip="ffref"></p>
-    <label class="ffcfg" id="ffCfgRow" hidden><span data-tip="ffcfg">Phasing pair</span> <select id="ffCfg"><option value="">Normal (not configured)</option><option value="LM">Lower to middle</option><option value="LU">Lower to upper</option></select></label>
-    <p class="ffnote" id="ffNote" aria-live="polite"></p>
+  <section class="panel cdi" aria-labelledby="cdi-h">
+    <h2 id="cdi-h"><span data-tip="cdi">Aircraft CDI</span></h2>
+    <canvas id="cdiCanvas" width="220" height="220" role="img" aria-label="Aircraft course deviation indicator" data-tip="cdi"></canvas>
+    <table class="nums cdinums">
+      <tr><th>CDI current</th><td id="uaVal"></td></tr>
+      <tr><th>Commissioned Width</th><td id="cwComm">5.00°</td></tr>
+      <tr><th>Actual Width</th><td id="cwVal"></td></tr>
+    </table>
+    <p class="hint" id="cdiNote"></p>
   </section>
   </div>
 
   <section class="panel vectors" aria-labelledby="vec-h">
     <h2 id="vec-h"><span data-tip="vectors">CSB and SBO phasors in space (simplified)</span></h2>
-    <canvas id="vectorCanvas" width="760" height="192" role="img" aria-label="Phasor diagram of CSB, SBO and resultant signals at the observation point"></canvas>
+    <canvas id="vectorCanvas" width="760" height="215" role="img" aria-label="Phasor diagram of CSB, SBO and resultant signals at the observation point"></canvas>
     <div class="legend" id="vecLegend"></div>
   </section>
 </main>
