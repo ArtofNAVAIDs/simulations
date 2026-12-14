@@ -26,7 +26,7 @@
   var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
   var PWR_NOM = 1000, PWR_MAX = 1250;  // transponder peak power (W); 1000 W is typical
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
-  var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', nrb: '#B8860B',
+  var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', nrb: '#B8860B', ident: '#7C3AED',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
 
   var el = function (id) { return document.getElementById(id); };
@@ -46,7 +46,7 @@
     m135: '<b>135 Hz modulation.</b> Produced by the rotating antenna. Nine smaller lobes on the pattern. Each passes the aircraft once per 40° of rotation, so the aircraft sees 135 Hz. One complete cycle (360 electrical degrees) of the 135 Hz occurs in a 40-degree sector, which makes it nine times more precise than the 15 Hz: it gives the <b>fine</b> bearing.',
     nrb: '<b>NRB, North Reference Burst.</b> A coded group of pulses produced by the transponder and sent once per revolution, when the maximum of the 15 Hz pattern points east. It marks 0° on the graph. The receiver measures the 15 Hz phase from it.',
     arb: '<b>ARB, Auxiliary Reference Bursts.</b> Coded groups of pulses produced by the transponder and sent every 40° of rotation after the NRB, eight per revolution, each when a 135 Hz maximum points east. The receiver measures the 135 Hz phase from them.',
-    xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs). Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
+    xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs), and the identification. Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
     c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 1000 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
     simadj: '<b>Simulation adjustments.</b> Controls for watching the simulation: start, stop, slow down or step the rotating pattern. They are not equipment settings.',
     txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. <b>Except for Azimuth Alignment, these adjustments are not available on real equipment.</b> They are here so you can see how each part of the signal affects bearing. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
@@ -58,6 +58,10 @@
     c_m15: '<b>15 Hz Mod %.</b> Not available on real equipment. Depth of the 15 Hz amplitude modulation on the pulses. At 0% there is no 15 Hz to measure, so there is no coarse bearing.',
     c_m135: '<b>135 Hz Mod %.</b> Not available on real equipment. Depth of the 135 Hz amplitude modulation on the pulses. At 0% there is no 135 Hz to measure, so only the coarse (15 Hz) bearing is available.',
     c_nrb: '<b>North Reference Burst (NRB) On / Off.</b> Produced by the transponder. Without the NRB the receiver has no starting point for the 15 Hz phase, so it cannot measure bearing. The indicator flag shows.',
+    c_ident: '<b>Identification (ID) On / Off.</b> Produced by the transponder. The station identifier is sent in Morse code so pilots can confirm they are tuned to the right TACAN. In the AIDS priority (Azimuth, ID, Distance, Squitter) it comes second, so it never interrupts the azimuth reference bursts. The ident is sent every 30 seconds as pulse pairs at 1350 per second, so the pilot hears it as a 1350 Hz tone keyed in Morse code. Switching it off does not flag the indicator, because the azimuth signal is still valid and the needle keeps working. Without the ident, though, the pilot cannot confirm the station and should not use it; technicians remove the ident on purpose during maintenance to signal exactly that.',
+    otherpulses: '<b>Distance replies and squitter.</b> The thin pulse lines between the reference bursts. Distance replies are the transponder\'s answers to aircraft DME (Distance Measuring Equipment) interrogations; this simulation does not simulate them. <b>Squitter</b> is random filler pulse pairs the transponder adds when there are not enough distance replies, keeping the pulse rate near a constant 2,700 pairs per second so aircraft receivers can keep their gain set. All of them carry the 15 Hz and 135 Hz modulation from the rotating antenna.',
+    identpulses: '<b>Ident pulses.</b> While the ident is keyed (during each Morse dot or dash), the transponder sends evenly spaced ident pulse pairs at 1350 per second, about 90 per revolution, in place of other pulses. They are amplitude modulated by the rotating antenna like every other pulse. The reference bursts (NRB and ARBs) are never interrupted. Shown in purple when <b>Show radio frequency (RF) pulses</b> is checked.',
+    identplay: '<b>Hear ident.</b> Plays an example identifier, TST, in Morse code at 1350 Hz, as a pilot would hear it. Turn your sound on. The sim also keys it silently every 30 seconds; watch for <b>IDENT</b> in the top right corner of the graph.',
     c_arb: '<b>Auxiliary Reference Bursts (ARBs) On / Off.</b> Produced by the transponder. In this sim the fine (135 Hz) measurement is timed from the reference bursts every 40°. With the ARBs off the receiver uses the coarse 15 Hz bearing only.',
     c_align: '<b>Azimuth Alignment.</b> Rotates (aligns) the whole azimuth, 15 Hz and 135 Hz together, relative to the reference bursts, so every bearing changes by the same amount. This is the one antenna adjustment available on real equipment. It is needed for initial commissioning and for magnetic variation changes (aka MAGVAR changes). Magnetic variation is the angle between true north (the geographic North Pole) and magnetic north (where a compass points), and it changes slowly over the years.',
     c_e15: '<b>15 Hz Phase.</b> Not available on real equipment. Shifts the 15 Hz pattern relative to the North Reference Burst (NRB). On its own, a coarse error up to about ±20° is corrected by the fine 135 Hz measurement. Beyond that the receiver picks the wrong 40° sector and the bearing jumps by 40°.',
@@ -76,9 +80,9 @@
     indBrg: '<b>Indicated bearing.</b> The coarse bearing picks the 40° sector; the fine bearing gives the position within it.',
     err: '<b>Bearing error.</b> Indicated bearing minus the actual bearing to the TACAN.',
     graph: 'The demodulated TACAN signal as the aircraft receives it over one antenna revolution (360°, 66.67 ms). The graph is broken into nine 40-degree sectors. The far left is the North Reference Burst (NRB), and an Auxiliary Reference Burst (ARB) occurs every 40 degrees. The bursts come from the transponder; the amplitude changes come from the rotating antenna. The trace builds up as the pattern turns; the vertical cursor is the present moment.',
-    pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); the North Reference Burst in gold and the Auxiliary Reference Bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. Only the azimuth part is shown here.',
+    pulses: '<b>RF (radio frequency) pulses.</b> TACAN radiates pulse pairs, each pulse about 3.5 µs wide. Their amplitudes follow the rotating pattern, so after detection the receiver sees the 15 Hz and 135 Hz sine wave. Shown here: one line per pulse pair, 180 per revolution (2,700 per second); the North Reference Burst in gold and the Auxiliary Reference Bursts in navy. Azimuth is the highest priority in the TACAN pulse train, often abbreviated AIDS: Azimuth (the reference bursts), ID (identification), Distance (DME replies), and Squitter. The reference bursts and the ident are shown here; the other pulses stand for distance replies (not simulated) and squitter.',
     crossover: '<b>15 Hz positive crossover</b> (green ring). Where the 15 Hz component of the signal crosses the average level going up. The composite wave can cross earlier because of the 135 Hz ripple, so the receiver uses the 15 Hz component. The phase from the North Reference Burst (NRB) to this point is the coarse bearing.',
-    resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, switches every ON/OFF switch back on (antenna rotation, reference bursts, 15 Hz and 135 Hz modulation, and course AUTO), returns the rotation speed and heading to their defaults, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever anything is off nominal or switched off, and greyed out when everything is nominal.'
+    resetall: '<b>Reset all adjustments.</b> Returns every transponder and antenna setting to nominal, switches every ON/OFF switch back on (antenna rotation, reference bursts, identification, 15 Hz and 135 Hz modulation, and course AUTO), returns the rotation speed and heading to their defaults, moves the aircraft back to 090°, and restarts the rotation from the North Reference Burst (NRB). It is highlighted whenever anything is off nominal or switched off, and greyed out when everything is nominal.'
   };
 
   // ---- State -------------------------------------------------------------
@@ -92,7 +96,7 @@
     { key: 'e135', name: '135 Hz Phase', tip: 'c_e135', min: -20, max: 20, step: 0.5, nominal: 0, fmt: function (v) { return sgn(v, 1) + '°'; } }
   ];
   function makeTx() {
-    var t = { on15: true, on135: true, nrb: true, arb: true };
+    var t = { on15: true, on135: true, nrb: true, arb: true, ident: true };
     CONTROLS.forEach(function (c) { t[c.key] = c.nominal; });
     return t;
   }
@@ -273,10 +277,20 @@
           var ph = (i + 0.5) * 360 / PAIRS_PER_REV; x = X(ph);
           ctx.beginPath(); ctx.moveTo(x, Y(bot)); ctx.lineTo(x, Y(A(ph))); ctx.stroke();
         }
+        // while the ident is keyed (key down), evenly spaced ident pulse pairs at 1350 per second
+        // (90 per revolution) take the place of other pulses; the reference bursts are unchanged
+        if (identState(performance.now()) === 2) {
+          ctx.save(); ctx.lineWidth = 1.6; ctx.strokeStyle = COLORS.ident;
+          for (i = 0; i < PAIRS_PER_REV; i += 2) {
+            ph = (i + 0.5) * 360 / PAIRS_PER_REV; x = X(ph);
+            ctx.beginPath(); ctx.moveTo(x, Y(bot)); ctx.lineTo(x, Y(A(ph))); ctx.stroke();
+          }
+          ctx.restore(); ctx.strokeStyle = 'rgba(0,122,129,.45)'; ctx.lineWidth = 1;
+        }
       }
       for (i = 0; i < 360; i += 40) {
         if (!(i === 0 ? tx.nrb : tx.arb)) continue;
-        x = X(i); var w = i === 0 ? 7 : 4;
+        x = X(i); var w = 4;
         ctx.fillStyle = i === 0 ? COLORS.nrb : COLORS.navy; ctx.fillRect(x - w / 2 + (i === 0 ? w / 2 : 0), Y(A(i)), w, Y(bot) - Y(A(i)));
       }
       // parts
@@ -322,6 +336,12 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(lx - tw / 2, yy - 8, tw, 15);
       text(ctx, lbl, lx, yy + 4, { align: 'center', size: 12, bold: true, color: COLORS.hi });
     }
+    // ident: sent every 30 s; shown while it is keyed (dim between Morse elements)
+    var idk = identState(performance.now());
+    if (idk) {
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x1 - 128, yt + 3, 125, 17);
+      text(ctx, 'IDENT ' + IDENT_CODE + ' (1350 Hz)', x1 - 6, yt + 16, { align: 'right', size: 11, bold: true, color: idk === 2 ? COLORS.ident : 'rgba(124,58,237,.4)' });
+    }
     // cursor (the present moment)
     x = X(cur); ctx.strokeStyle = COLORS.obs; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke();
@@ -362,7 +382,9 @@
     '<span tabindex="0" data-tip="crossover"><i class="sw" style="width:9px;height:9px;border-radius:50%;background:none;border:2.5px solid #1A9940;box-sizing:border-box"></i>15 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="fine"><i class="sw s135" style="width:9px;height:9px;border-radius:50%"></i>135 Hz positive crossover</span>' +
     '<span tabindex="0" data-tip="indBrg">' + sw('hi') + 'Bearing (from the NRB)</span>' +
-    '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>';
+    '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>' +
+    '<span tabindex="0" data-tip="otherpulses"><i class="sw ref" style="background:rgba(0,122,129,.55);width:2px"></i>Distance replies (not simulated) and squitter</span>' +
+    '<span tabindex="0" data-tip="identpulses"><i class="sw ref" style="background:#7C3AED;width:3px"></i>Ident pulses (while keyed)</span>';
 
   // ---- Readouts ----------------------------------------------------------
   var DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -452,6 +474,69 @@
   CONTROLS.filter(function (c) { return c.xpdr; }).forEach(addCtl);
   var updNrb = toggleRow('nrb', 'North Reference Burst', 'c_nrb', function () { return tx.nrb; }, function (v) { tx.nrb = v; });
   var updArb = toggleRow('arb', 'Auxiliary Reference Bursts', 'c_arb', function () { return tx.arb; }, function (v) { tx.arb = v; });
+  var updIdentTog = toggleRow('ident', 'Identification', 'c_ident', function () { return tx.ident; }, function (v) { tx.ident = v; if (!v) stopIdent(); });
+  (function () {   // "Hear ident" button between the label and the switch
+    var hb = document.createElement('button'); hb.type = 'button'; hb.id = 'identPlay'; hb.className = 'hearbtn';
+    hb.setAttribute('data-tip', 'identplay'); hb.textContent = '▶ Hear';
+    el('identBtn').parentNode.insertBefore(hb, el('identBtn'));
+    hb.addEventListener('click', function () { if (identPlaying) stopIdent(); else playIdent(); });
+  })();
+  function updIdent() {
+    updIdentTog();
+    var hb = el('identPlay'); hb.disabled = !tx.ident || tx.pwr <= 0;
+    hb.textContent = identPlaying ? '■ Stop' : '▶ Hear';
+    hb.setAttribute('aria-label', identPlaying ? 'Stop ident' : 'Hear ident');
+  }
+  // ---- Ident audio: Morse code heard at 1350 Hz (the ident pulse pairs are sent at 1350 per second) ----
+  var IDENT_CODE = 'TST';   // example three-letter identifier
+  var MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-',
+    L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--',
+    X: '-..-', Y: '-.--', Z: '--..' };
+  var audioCtx = null, identPlaying = false, identTimer = null, identNodes = [];
+  function playIdent() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var dot = 0.12, t = audioCtx.currentTime + 0.05;   // about 10 words per minute
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.frequency.value = 1350; osc.type = 'sine'; gain.gain.value = 0;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    IDENT_CODE.split('').forEach(function (ch, ci) {
+      if (ci) t += dot * 2;                            // 3 dots between letters (1 already added)
+      (MORSE[ch] || '').split('').forEach(function (sym) {
+        var len = sym === '.' ? dot : dot * 3;
+        gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(0.25, t + 0.005);
+        gain.gain.setValueAtTime(0.25, t + len - 0.005); gain.gain.linearRampToValueAtTime(0, t + len);
+        t += len + dot;
+      });
+    });
+    osc.start(); osc.stop(t + 0.05);
+    identNodes = [osc, gain]; identPlaying = true; idT0 = performance.now() + 50; render();
+    identTimer = setTimeout(stopIdent, (t - audioCtx.currentTime + 0.1) * 1000);
+  }
+  // Automatic keying every 30 s (silent); "Hear" restarts the cycle so the label follows the sound.
+  var ID_DOT = 120, ID_EVERY = 30000, idEls = [], idLen = 0, idT0 = performance.now() + 2000;
+  (function () {
+    var t = 0;
+    IDENT_CODE.split('').forEach(function (ch, ci) {
+      if (ci) t += ID_DOT * 2;
+      (MORSE[ch] || '').split('').forEach(function (sym) {
+        var len = sym === '.' ? ID_DOT : ID_DOT * 3; idEls.push([t, t + len]); t += len + ID_DOT;
+      });
+    });
+    idLen = t;
+  })();
+  // 0 = not sending, 1 = sending (between elements), 2 = key down
+  function identState(now) {
+    if (!tx.ident || tx.pwr <= 0 || now < idT0) return 0;
+    var ph = (now - idT0) % ID_EVERY; if (ph >= idLen) return 0;
+    return idEls.some(function (e) { return ph >= e[0] && ph < e[1]; }) ? 2 : 1;
+  }
+  function stopIdent() {
+    clearTimeout(identTimer);
+    identNodes.forEach(function (n) { try { n.stop ? n.stop() : n.disconnect(); } catch (_) {} });
+    identNodes = []; if (identPlaying) { identPlaying = false; render(); }
+  }
   host.lastElementChild.classList.add('nobot');
   function addCtl(c) {
     function bump(dir, m) { tx[c.key] = round(Math.max(c.min, Math.min(c.max, tx[c.key] + dir * c.step * (m || 1))), c.step); render(); }
@@ -490,7 +575,7 @@
     var r = compute();
     if (state.crsAuto && r.ind !== null) state.crs = mod(Math.round(r.ind), 360);
     updateReadouts(r);
-    updRun(); updNrb(); updArb(); updOn15(); updOn135();
+    updRun(); updNrb(); updArb(); updIdent(); updOn15(); updOn135();
     el('val-speed').textContent = '1 rev / ' + SPEEDS[state.speed] + ' s';
     el('val-speed').classList.toggle('off', state.speed !== SPEED_NOM);
     el('rst-speed').disabled = state.speed === SPEED_NOM;
@@ -525,6 +610,7 @@
     }
   }
   var last = performance.now();
+  var lastId = 0;
   function tick(t) {
     var dt = Math.min(100, t - last); last = t;
     if (state.running) {
@@ -532,7 +618,8 @@
       state.rot = mod(state.rot + dt / (SPEEDS[state.speed] * 1000) * 360, 360);
       checkBursts(prev);
       render(t);
-    } else if (t < burstFlash.until + 50) render(t);
+    } else if (t < burstFlash.until + 50 || identState(t) !== lastId) render(t);
+    lastId = identState(t);
     requestAnimationFrame(tick);
   }
   if (reduced) state.running = false;
