@@ -1,8 +1,8 @@
 /* Art of NAVAIDs - shared screen fit for the simulations.
-   1) Auto-fit: on desktop widths the page lays out at its full design size and is scaled
-      down so every panel fits in the window (no scaling up). Below MIN_SCALE the page
-      stays at MIN_SCALE and scrolls. At or below the sims' 1100px breakpoint the normal
-      responsive layout is used instead.
+   1) Fit in full screen only: normally the page shows at its native size. In full screen
+      (desktop widths) the page lays out at its full design size and is scaled down so every
+      panel fits on the screen (no scaling up). Below MIN_SCALE the page stays at MIN_SCALE
+      and scrolls. At or below the sims' 1100px breakpoint no scaling is done.
    2) Full screen button in the header (browser Fullscreen API; Esc exits). In full screen
       the introductory text (.top .lede) is hidden; the title bar and buttons stay.
    Include once, after the page content and before the sim's own scripts:
@@ -43,10 +43,11 @@
   if (!first) return;
   var target = stage.querySelector('main') || stage;
 
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   var cur = { on: null, s: 0, w: 0, h: 0 };
   function fit() {
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    if (vw <= BREAKPOINT) {
+    if (vw <= BREAKPOINT || !isFull()) {
       if (cur.on !== false) {
         outer.classList.remove('on');
         stage.style.width = ''; stage.style.transform = ''; outer.style.height = '';
@@ -92,7 +93,6 @@
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'fsbtn'; btn.id = 'fullscreenBtn';
   bar.appendChild(btn);
-  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function label() {
     var f = isFull();
     de.classList.toggle('fit-full', f);
