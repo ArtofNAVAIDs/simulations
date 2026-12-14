@@ -3,7 +3,8 @@
       down so every panel fits in the window (no scaling up). Below MIN_SCALE the page
       stays at MIN_SCALE and scrolls. At or below the sims' 1100px breakpoint the normal
       responsive layout is used instead.
-   2) Full screen button in the header (browser Fullscreen API; Esc exits).
+   2) Full screen button in the header (browser Fullscreen API; Esc exits). In full screen
+      the introductory text (.top .lede) is hidden; the title bar and buttons stay.
    Include once, after the page content and before the sim's own scripts:
      <script src="../common/sim-fit.js?v=..."></script>                                  */
 (function () {
@@ -23,6 +24,7 @@
     '.fsbtn{display:inline-flex;align-items:center;gap:6px;font-weight:600}' +
     '.fsbtn svg{flex:none}' +
     '.fsbtn[hidden]{display:none}' +
+    'html.fit-full .top .lede{display:none}' +
     '@media (max-width:820px){.fsbtn{display:none}}';
   document.head.appendChild(css);
 
@@ -93,6 +95,7 @@
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function label() {
     var f = isFull();
+    de.classList.toggle('fit-full', f);
     btn.innerHTML = (f ? ICON_OUT : ICON_IN) + '<span>' + (f ? 'Exit full screen' : 'Full screen') + '</span>';
     btn.setAttribute('aria-pressed', f ? 'true' : 'false');
     btn.title = f ? 'Exit full screen (Esc)' : 'Show the simulation full screen (Esc exits)';
