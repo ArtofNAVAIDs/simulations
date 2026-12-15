@@ -1,7 +1,7 @@
 # Localizer RF Pattern Development (HTML version)
 
 Replaces the Flash `Localizer_Antenna_Pattern.swf`. Folder name stays `localizer-pattern/` so existing links keep working.
-Same design scheme as `../localizer/`. The old Ruffle page is kept as `index_backup.html`.
+Same design scheme as `../localizer/`.
 
 What it shows: one antenna pair of the 14 element single frequency LPDA array radiating RF only (CW, no modulation).
 - CSB RF only | SBO RF only: the pair fed 0°/0° (in phase) or 0°/180° (out of phase).
