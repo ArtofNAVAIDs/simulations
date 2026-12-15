@@ -38,6 +38,12 @@
        <priority>0.8000</priority>
   </url>
   <url>
+       <loc>https://www.artofnavaids.com/vor/</loc>
+       <lastmod>2026-07-17T14:32:51+00:00</lastmod>
+       <changefreq>daily</changefreq>
+       <priority>0.8000</priority>
+  </url>
+  <url>
        <loc>https://www.artofnavaids.com/dme/</loc>
        <lastmod>2026-07-17T14:32:51+00:00</lastmod>
        <changefreq>daily</changefreq>

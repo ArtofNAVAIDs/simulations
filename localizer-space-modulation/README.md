@@ -2,12 +2,18 @@
 
 Spun off from `../localizer-pattern/` (Localizer RF Pattern Development). Same design scheme as `../localizer/`.
 
-What it shows: one antenna pair radiating CSB and SBO with 90 Hz and 150 Hz sidebands.
+What it shows: the whole 14 element array radiating CSB and SBO with 90 Hz and 150 Hz sidebands. Always the full array (Gary, Dec 15): the pair selector is hidden (`DEFAULTS.pair = ALL` when MODE is mod; the markup stays because app.js reads its ids). Single pairs live on the RF Pattern Development page.
 - SBO feed vs CSB: Normal (SBO 90° from CSB) or Quadrature (what techs call putting the system in quad).
-- Pattern: CSB and SBO RF patterns together (SBO drawn at 50% of CSB).
+- Pattern: CSB and SBO RF patterns together, dB chart by default (Polar switch).
 - Observation point A (optional B): 90 Hz, 150 Hz and detected audio, depths, DDM, SDM.
 - Phasor panel: at the feedpoint, at the point (path delay/advance), superposition, resultants with DDM.
 
 Shares `app.js` / `style.css` with `../localizer-pattern/`; `<body data-mode="mod">` selects this mode.
 Tuning (top of `app.js`): `CSB_MOD` (20% per tone), `SBO_SB` (SBO sideband per tone vs carrier, teaching value), `SBO_LEVEL`.
 Bump the `?v=` number on the `app.js` and `style.css` links in `index.html` after each change.
+
+## 14/10 dual frequency (optional)
+The "Single frequency | 14/10 dual frequency" switch at the top swaps in the dual frequency 14 element array (course + clearance on the same antennas, spacings 32.25 to 595.0 in from centerline). A Carrier switch picks Course or Clearance; the clearance is drawn 10 dB below the course (CSB peak at −10 dB). Why 14/10: all 14 antennas radiate the course, only the inner 10 radiate the clearance. Clearance is drawn red (CSB) and violet (SBO), as in the Localizer sim. The lessons stay single frequency.
+
+## Guided lesson
+`lessons.js` + `lessons.css` (same panel as `../localizer/`) add a "Guided lesson" button; the lesson set is picked by `data-mode`.

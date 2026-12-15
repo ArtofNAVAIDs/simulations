@@ -2,7 +2,7 @@
 :root{
   --bg:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#d5dbe3;
   --accent:#1f4e8c; --csb:#1A9940; --sbo:#1A52AD; --res:#007A81; --title:#1F3264;
-  --left:#C2410C; --right:#7C3AED; --obsA:#78350F; --obsB:#B8860B; --array:#F28C28;
+  --left:#B45309; --right:#0891B2; --obsA:#78350F; --obsB:#B8860B; --array:#F28C28;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
@@ -148,3 +148,11 @@ body.notips .addobs[data-tip]{cursor:pointer}
 .txsw.viewsw button{font-size:.85rem;padding:5px 10px;white-space:nowrap}
 .txsw.viewsw button.on{background:var(--title);color:#fff}
 label.chk.off{opacity:.45}
+/* dual frequency */
+.txsw.arrsw{display:inline-flex;vertical-align:middle;margin-right:6px}
+.txsw.arrsw button{font-size:.8rem;padding:4px 9px;white-space:nowrap}
+.sysrow .txsw.quadsw button{font-size:.82rem;padding:6px 4px}
+.phasys{font-weight:600;font-size:.85em;color:var(--muted)}
+table.nums.dnums td{white-space:pre-line}
+body.clr{--csb:#E3171F;--sbo:#8000FF;--res:#AD409F}
+.chk.animchk{padding:2px 0 6px;font-size:.88rem}

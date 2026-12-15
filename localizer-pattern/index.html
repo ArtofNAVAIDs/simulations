@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="lessons.css?v=3">
 </head>
-<body data-mode="rf">
+<body data-mode="rf" data-build="public"><!-- FAA SCORM build: data-build="faa" restores the JO 6750.49B references -->
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
 <header class="brandbar">
   <div class="brandrow">
@@ -27,7 +28,7 @@
     and drag the observation point to see the two antenna signals add or cancel. RF only: an unmodulated carrier (continuous wave).
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
-    <span class="cfgtext">Single frequency, 14 element array · <span data-tip="freq">110.00 MHz carrier</span></span>
+    <span class="cfgtext"><span class="txsw viewsw arrsw" role="group" aria-label="Array type" data-tip="dualfreq"><button type="button" id="arr-1" aria-pressed="true">Single frequency</button><button type="button" id="arr-2" aria-pressed="false">14/10 dual frequency</button></span> <span id="arrName">14 element array</span> · <span data-tip="freq">110.00 MHz carrier</span></span>
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
     <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
   </div>
@@ -39,6 +40,13 @@
 
     <div class="txsw feedsw" id="feedSwitch" role="group" aria-label="Feed" data-tip="feed">
       <button type="button" id="feed-csb" aria-pressed="true">CSB<small>RF only</small></button><button type="button" id="feed-sbo" aria-pressed="false">SBO<small>RF only</small></button>
+    </div>
+
+    <div class="quadrow sysrow" id="sysRow" hidden>
+      <span class="name"><span data-tip="syssel">Carrier</span></span>
+      <div class="txsw quadsw" role="group" aria-label="Course or clearance carrier">
+        <button type="button" id="sys-course" aria-pressed="true">Course</button><button type="button" id="sys-clear" aria-pressed="false">Clearance</button>
+      </div>
     </div>
 
     <div class="pairsel">
@@ -62,12 +70,11 @@
     </table>
 
     <label class="chk" data-tip="ampscale"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
-    <label class="chk" data-tip="animate"><input type="checkbox" id="animate" checked> Animate RF signals</label>
   </section>
 
   <section class="panel pattern" aria-labelledby="pat-h">
     <div class="pathead"><h2 id="pat-h"><span data-tip="pattern">Radiation pattern (RF, viewed from above)</span></h2>
-      <div class="txsw scalesw" role="group" aria-label="Pattern scale" data-tip="scale"><button type="button" id="scale-lin" aria-pressed="true">Linear</button><button type="button" id="scale-db" aria-pressed="false">dB</button></div></div>
+      <div class="txsw scalesw" role="group" aria-label="Pattern scale" data-tip="scale"><button type="button" id="scale-lin" aria-pressed="true">Polar</button><button type="button" id="scale-db" aria-pressed="false">Rectangular</button></div></div>
     <div class="patwrap">
       <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Polar plot of the antenna pair pattern with two observation points"></canvas>
     </div>
@@ -84,17 +91,18 @@
   <section class="panel dist" aria-labelledby="dist-h">
     <h2 id="dist-h"><span data-tip="dist">14 element amplitude and phase distribution</span></h2>
     <div class="tablewrap"><table class="disttab" id="distTable"></table></div>
-    <p class="hint">Click a column to select that pair. Spacings and distribution from the 14 element LPDA array (single frequency).</p>
+    <p class="hint">Click a column to select that pair. Spacings and distribution from <span id="distNote">the 14 element LPDA array (single frequency).</span></p>
   </section>
 </main>
 
 <footer class="foot">
-  <p>Teaching model only. One antenna pair, or all 7 pairs together, radiating an unmodulated carrier (CW) in the far field. Each LPDA element is modeled with a cos⁴ pattern, which matches the JO 6750.49B Fig 2-11 chart for this array. For CSB and SBO together with modulation, see <a href="../localizer-space-modulation/">Localizer Space Modulation</a>.</p>
+  <p>Teaching model only. One antenna pair, or all 7 pairs together, radiating an unmodulated carrier (CW) in the far field. 14/10 dual frequency: the course and clearance carriers share the 14 antennas, each with its own distribution. For CSB and SBO together with modulation, see <a href="../localizer-space-modulation/">Localizer Space Modulation</a>.</p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="../common/sim-fit.js?v=4"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=23"></script>
+<script src="lessons.js?v=8"></script>
 </body>
 </html>

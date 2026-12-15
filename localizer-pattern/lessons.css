@@ -1,0 +1,33 @@
+/* Guided lesson panel: same look as the Localizer Simulation (../localizer/style.css) */
+.lessonbtn{font-weight:700;color:var(--title);background:#eaf0fa;border-color:#b9c7de}
+.lessonbtn[aria-expanded="true"]{background:var(--title);color:#fff}
+.lesson{position:fixed;right:16px;bottom:16px;width:340px;max-width:calc(100vw - 32px);z-index:40;background:#fff;border:1px solid #b9c7de;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,50,.22);display:flex;flex-direction:column;font-size:.9rem}
+.lesson.left{right:auto;left:16px}
+.lesson.mid{right:auto;left:50%;transform:translateX(-50%)}
+.lesson[hidden]{display:none}
+.lesson-head{display:flex;gap:6px;padding:10px 10px 6px}
+.lesson-head select{flex:1;min-width:0;font:inherit;font-weight:700;color:var(--title);padding:5px 6px;border:1px solid #b9c3d0;border-radius:7px;background:#f7f9fc}
+.lesson-title{flex:1;min-width:0;align-self:center;padding-left:4px;font-weight:700;color:var(--title);line-height:1.25}
+.lesson-x{padding:4px 9px}
+.lesson-body{padding:4px 14px 8px;line-height:1.4;max-height:40vh;overflow:auto}
+.lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
+.lesson-body p{margin:0 0 6px}
+.lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}
+.lesson-body .do{font-weight:600}
+.lesson-body button{font-size:.8rem;padding:3px 8px}
+.lesson-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
+.lesson-foot span{font-size:.8rem;color:var(--muted)}
+.lesson-hl{outline:3px solid #F28C28 !important;outline-offset:3px;border-radius:8px;animation:hlpulse 1.6s ease-in-out infinite}
+@keyframes hlpulse{50%{outline-color:rgba(242,140,40,.35)}}
+@media (prefers-reduced-motion:reduce){.lesson-hl{animation:none}}
+@media (max-width:720px){.lesson{left:8px;right:8px;bottom:8px;width:auto;max-width:none}.lesson.left{left:8px}.lesson-body{max-height:30vh}}
+/* lesson complete */
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.lesson-done{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:260px;height:260px;max-width:calc(100vw - 32px);background:var(--title);color:#fff;border-radius:14px;box-shadow:0 12px 36px rgba(20,30,50,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center}
+.lesson-done .trophy{display:block;margin-bottom:6px}
+.lesson-done-h{font-weight:800;font-size:1.25rem}
+.lesson-done-t{font-size:.92rem;opacity:.9;line-height:1.3}
+.lesson-done-x{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#fff;font-size:1.5rem;line-height:1}
+.lesson-done-x:hover,.lesson-done-x:focus-visible{background:rgba(255,255,255,.15)}
+/* one phasor panel outlined (the canvas has four panels side by side) */
+.lesson-ovl{position:absolute;pointer-events:none;z-index:30;outline-offset:0 !important}

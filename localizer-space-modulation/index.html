@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="lessons.css?v=3">
 </head>
-<body data-mode="mod">
+<body data-mode="mod" data-build="public"><!-- FAA SCORM build: data-build="faa" restores the JO 6750.49B references -->
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
 <header class="brandbar">
   <div class="brandrow">
@@ -22,12 +23,12 @@
   </div>
 </header>
 <div class="top">
-  <p class="lede">See how DDM forms in space. One <abbr data-tip="pair">antenna pair</abbr> (or the whole array, with All) radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
-    with 90 Hz and 150 Hz sidebands. Follow the phasors from the feedpoint to the observation point, see how the two antennas' phasors add,
+  <p class="lede">See how DDM forms in space. The 14 element array radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
+    with 90 Hz and 150 Hz sidebands. Follow the phasors from the feedpoint to the observation point, see how the left and right sides' phasors add,
     and watch the 90 Hz and 150 Hz depths split apart off centerline. Switch the SBO feed between Normal and Quadrature to see why the phase between CSB and SBO matters.
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
-    <span class="cfgtext">Single frequency, 14 element array · <span data-tip="freq">110.00 MHz carrier</span></span>
+    <span class="cfgtext"><span class="txsw viewsw arrsw" role="group" aria-label="Array type" data-tip="dualfreq"><button type="button" id="arr-1" aria-pressed="true">Single frequency</button><button type="button" id="arr-2" aria-pressed="false">14/10 dual frequency</button></span> <span id="arrName">14 element array</span> · <span data-tip="freq">110.00 MHz carrier</span></span>
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
     <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
   </div>
@@ -35,7 +36,7 @@
 
 <main class="sim">
   <section class="panel controls" aria-labelledby="ctl-h">
-    <h2 id="ctl-h">Feed and antenna pair</h2>
+    <h2 id="ctl-h">Feed and array</h2>
 
     <div class="quadrow" id="quadRow">
       <span class="name"><span data-tip="quadfeed">SBO feed vs CSB</span></span>
@@ -44,7 +45,14 @@
       </div>
     </div>
 
-    <div class="pairsel">
+    <div class="quadrow sysrow" id="sysRow" hidden>
+      <span class="name"><span data-tip="syssel">Carrier</span></span>
+      <div class="txsw quadsw" role="group" aria-label="Course or clearance carrier">
+        <button type="button" id="sys-course" aria-pressed="true">Course</button><button type="button" id="sys-clear" aria-pressed="false">Clearance</button>
+      </div>
+    </div>
+
+    <div class="pairsel" hidden><!-- Space modulation always uses the whole array; kept hidden because app.js reads these ids -->
       <label for="pairSlider" class="name"><span data-tip="pairsel">Active pair</span></label>
       <div class="pairrow">
         <button type="button" class="step" id="pairDown" aria-label="Previous pair (narrower)">◀</button>
@@ -69,15 +77,14 @@
       <tr class="sbor"><th><span data-tip="sbophase">SBO phase L / R</span></th><td id="sboPhVal"></td></tr>
     </table>
 
-    <label class="chk" data-tip="ampscale"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
-    <label class="chk" data-tip="animate"><input type="checkbox" id="animate" checked> Animate RF signals</label>
+    <label class="chk" data-tip="ampscale" style="display:none"><input type="checkbox" id="ampScale"> Scale by distribution amplitude</label>
   </section>
 
   <section class="panel pattern" aria-labelledby="pat-h">
     <div class="pathead">
       <h2 id="pat-h"><span data-tip="pattern">Radiation patterns, CSB and SBO</span></h2>
       <div class="txsw viewsw" role="group" aria-label="Pattern view" data-tip="patview">
-        <button type="button" id="pv-polar" aria-pressed="true">Polar</button><button type="button" id="pv-db" aria-pressed="false">dB chart</button>
+        <button type="button" id="pv-polar" aria-pressed="true">Polar</button><button type="button" id="pv-db" aria-pressed="false">Rectangular</button>
       </div>
     </div>
     <div class="patwrap">
@@ -95,7 +102,7 @@
 
   <section class="panel phasor" id="phasorPanel" aria-labelledby="pha-h">
     <div class="phahead">
-      <h2 id="pha-h"><span data-tip="phasors">CSB and SBO phasors with 90 Hz and 150 Hz modulation</span></h2>
+      <h2 id="pha-h"><span data-tip="phasors">CSB and SBO phasors with 90 Hz and 150 Hz modulation</span><span class="phasys" id="phaSys"></span></h2>
       <div class="phaaz">
         <span class="name"><span class="dot" id="phaDot">A</span><span data-tip="phaaz">Azimuth</span></span>
         <button type="button" class="step" id="phaAzDown" aria-label="Move the point 1 degree left">◀</button>
@@ -108,18 +115,19 @@
       </div>
     </div>
     <canvas id="phasorCanvas" width="1240" height="400" role="img" aria-label="Phasor diagrams of the CSB and SBO from each antenna at the feedpoint and at the observation point, their phasor addition and the resultants"></canvas>
-    <p class="hint">Counterclockwise is a phase advance (the closer antenna), clockwise is a phase delay (the farther antenna). Dashed arrows are the left antenna, solid arrows the right antenna, thick teal arrows the resultants. Green: carrier sidebands of the CSB, blue: SBO sidebands. Sidebands are drawn <span id="sbScale">3.5×</span> larger than the carrier so they are readable; the SBO to CSB ratio is a fixed teaching value.</p>
+    <p class="hint">Counterclockwise is a phase advance (the closer antenna), clockwise is a phase delay (the farther antenna). Dashed arrows are the left antenna, solid arrows the right antenna, thick teal arrows the resultants. Green: carrier sidebands of the CSB, blue: SBO sidebands. Sidebands are drawn <span id="sbScale">3.5×</span> larger than the carrier so they are readable; the SBO level is set so DDM is 0.155 at 2°.</p>
   </section>
 
 </main>
 
 <footer class="foot">
-  <p>Teaching model only. One antenna pair, or all 14 antennas (All), in the far field, radiating CSB and SBO with 90 Hz and 150 Hz modulation. Each LPDA element is modeled with a cos⁴ pattern, which matches the roll-off in JO 6750.49B Fig. 2-11. For a single pair the SBO to CSB ratio is a fixed teaching value; with all pairs it is set so DDM is 0.155 at 2° (4° course width). For the RF patterns on their own, see <a href="../localizer-pattern/">Localizer RF Pattern Development</a>.</p>
+  <p>Teaching model only. All 14 antennas in the far field, radiating CSB and SBO with 90 Hz and 150 Hz modulation. The SBO to CSB ratio is set so DDM is 0.155 at 2° (4° course width). 14/10 dual frequency: course and clearance share the 14 antennas, each with its own distribution. The clearance is shown 10 dB below the course (its CSB peak at −10 dB) and its SBO is also set for DDM 0.155 at 2°. For the RF patterns on their own, see <a href="../localizer-pattern/">Localizer RF Pattern Development</a>.</p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="../common/sim-fit.js?v=4"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=20"></script>
+<script src="lessons.js?v=9"></script>
 </body>
 </html>

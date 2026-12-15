@@ -2,7 +2,7 @@
 :root{
   --bg:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#d5dbe3;
   --accent:#1f4e8c; --csb:#1A9940; --sbo:#1A52AD; --res:#007A81; --title:#1F3264;
-  --left:#C2410C; --right:#7C3AED; --obsA:#78350F; --obsB:#B8860B; --array:#F28C28;
+  --left:#B45309; --right:#0891B2; --obsA:#78350F; --obsB:#B8860B; --array:#F28C28;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
@@ -152,3 +152,9 @@ body.notips .viewsw[data-tip]{cursor:default}
 .txsw.scalesw button.on{background:var(--title);color:#fff}
 .chk.off{opacity:.55;cursor:default}
 .chk.off input{cursor:default}
+/* dual frequency */
+.txsw.arrsw{display:inline-flex;vertical-align:middle;margin-right:6px}
+.txsw.arrsw button{font-size:.8rem;padding:4px 9px;white-space:nowrap}
+body.clr{--csb:#E3171F;--sbo:#8000FF;--res:#AD409F}
+.txsw.scalesw button{white-space:nowrap}
+.chk.animchk{padding:2px 0 6px;font-size:.88rem}
