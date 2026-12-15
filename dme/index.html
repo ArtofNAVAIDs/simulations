@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance Measuring Equipment (DME) Simulation | Art of Navaids</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Interactive DME simulation: how the aircraft gets slant-range distance from interrogation and reply pulse pairs, the reply delay, X and Y mode pulse coding, squitter and identification.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261214a">
+</head>
+<body>
+<div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>Distance Measuring Equipment (DME) Simulation</h1>
+  </div>
+</header>
+<div class="top">
+  <p class="lede">Watch the aircraft <abbr data-tip="interrogator">interrogator</abbr> send an <abbr data-tip="interrogation">interrogation pulse pair</abbr> to the ground
+    <abbr data-tip="transponder">DME (Distance Measuring Equipment) transponder</abbr>, which waits the fixed <abbr data-tip="replydelay">reply delay</abbr> and sends a
+    <abbr data-tip="reply">reply pulse pair</abbr> back. The aircraft measures the round-trip time, subtracts the reply delay and divides by
+    <abbr data-tip="k1236">12.36 µs per nautical mile</abbr> to get <abbr data-tip="slant">slant range</abbr>. Every readout updates live.
+    <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
+  <div class="config">
+    <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button>
+    <button type="button" class="lessonbtn" id="lessonBtn" aria-expanded="false" aria-controls="lessonPanel">Guided lessons</button></span>
+  </div>
+</div>
+
+<main class="sim">
+  <div class="leftcol">
+    <section class="panel simadj" aria-labelledby="sim-h">
+      <h2 id="sim-h"><span data-tip="simadj">Simulation adjustments</span></h2>
+      <div id="simControls"></div>
+    </section>
+    <section class="panel chan" aria-labelledby="ch-h">
+      <h2 id="ch-h"><span data-tip="channel">Channel</span></h2>
+      <div id="chanControls"></div>
+      <table class="nums chinfo" aria-live="polite">
+        <tr><th><span data-tip="fint">Interrogation</span></th><td id="chInt"></td></tr>
+        <tr><th><span data-tip="frep">Reply</span></th><td id="chRep"></td></tr>
+        <tr><th><span data-tip="band">Band</span></th><td id="chBand"></td></tr>
+        <tr><th><span data-tip="pair">Paired VHF</span></th><td id="chVhf"></td></tr>
+      </table>
+    </section>
+    <section class="panel xpdr controls" aria-labelledby="xp-h">
+      <h2 id="xp-h"><span data-tip="xpdr">Transponder adjustments</span></h2>
+      <div id="xpdrControls"></div>
+    </section>
+  </div>
+
+  <section class="panel pattern" aria-labelledby="pat-h">
+    <h2 id="pat-h"><span data-tip="view">Interrogation and reply</span></h2>
+    <div class="anglebar">
+      <button type="button" class="step" id="distDown" aria-label="Move the aircraft closer">◀</button>
+      <button type="button" class="anglelabel" id="distCenter" data-tip="posbox" aria-live="polite"><span id="posText"></span></button>
+      <button type="button" class="step" id="distUp" aria-label="Move the aircraft farther away">▶</button>
+    </div>
+    <div class="patwrap">
+      <canvas id="viewCanvas" width="560" height="450" role="img" aria-label="Side view of the DME antenna and the aircraft, with interrogation and reply pulse pairs travelling between them"></canvas>
+    </div>
+    <div class="legend" id="viewLegend"></div>
+  </section>
+
+  <div class="rightcol">
+    <section class="panel ind" aria-labelledby="ind-h">
+      <h2 id="ind-h"><span data-tip="indicator">Aircraft DME indicator</span></h2>
+      <canvas id="indCanvas" width="220" height="200" role="img" aria-label="Aircraft DME indicator" data-tip="indicator"></canvas>
+    </section>
+    <section class="panel readouts" aria-labelledby="rd-h">
+      <h2 id="rd-h"><span data-tip="readouts">Distance measurement</span></h2>
+      <table class="nums" aria-live="polite">
+        <tr><th><span data-tip="imode">Interrogator</span></th><td id="rdMode"></td></tr>
+        <tr><th><span data-tip="gnd">Ground distance</span></th><td id="rdGnd"></td></tr>
+        <tr><th><span data-tip="hgt">Height</span></th><td id="rdHgt"></td></tr>
+        <tr><th><span data-tip="slant">Slant range</span></th><td id="rdSlant"></td></tr>
+        <tr><th><span data-tip="travel">Round-trip travel</span></th><td id="rdTravel"></td></tr>
+        <tr><th><span data-tip="replydelay">Reply delay</span></th><td id="rdDelay"></td></tr>
+        <tr><th><span data-tip="total">Total time</span></th><td id="rdTotal"></td></tr>
+        <tr><th><span data-tip="sub">Delay subtracted</span></th><td id="rdSub"></td></tr>
+        <tr class="big"><th><span data-tip="indDist">Indicated distance</span></th><td id="rdInd"></td></tr>
+        <tr><th><span data-tip="err">Distance error</span></th><td id="rdErr"></td></tr>
+      </table>
+    </section>
+    <section class="panel rates" aria-labelledby="rt-h">
+      <h2 id="rt-h"><span data-tip="rates">Transponder output</span></h2>
+      <table class="nums" aria-live="polite">
+        <tr><th><span data-tip="rReplies">Distance replies</span></th><td id="rtRep"></td></tr>
+        <tr><th><span data-tip="squitter">Squitter</span></th><td id="rtSq"></td></tr>
+        <tr class="big"><th><span data-tip="rTotal">Total pulse pairs</span></th><td id="rtTot"></td></tr>
+        <tr><th><span data-tip="agr">Gain reduction (AGR)</span></th><td id="rtAgr"></td></tr>
+        <tr><th><span data-tip="monitor">Monitor</span></th><td id="rtMon"></td></tr>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel graph" aria-labelledby="gr-h">
+    <div class="grhead">
+      <h2 id="gr-h"><span data-tip="graph">Pulse timeline</span></h2>
+      <label class="chk"><input type="checkbox" id="persistChk" checked> <span data-tip="persist">Keep earlier sweeps</span></label>
+      <label class="chk"><input type="checkbox" id="zoomChk" checked> <span data-tip="zoom">Show reply pulse pair (zoomed)</span></label>
+    </div>
+    <canvas id="graphCanvas" width="980" height="290" role="img" aria-label="Pulse timeline: interrogation sent by the aircraft, received and answered by the DME after the reply delay, and the reply received by the aircraft"></canvas>
+    <div class="legend" id="grLegend"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal. The pulses are slowed down a great deal so you can follow them.</p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
+</footer>
+
+<aside class="lesson" id="lessonPanel" aria-label="Guided lesson" hidden>
+  <div class="lesson-head">
+    <select id="lessonSel" aria-label="Choose a lesson"></select>
+    <button type="button" class="lesson-x" id="lessonClose" aria-label="Close lessons">✕</button>
+  </div>
+  <div class="lesson-body" id="lessonBody" aria-live="polite"></div>
+  <div class="lesson-foot">
+    <button type="button" id="lessonBack">◀ Back</button>
+    <span id="lessonCount"></span>
+    <button type="button" id="lessonNext">Next ▶</button>
+  </div>
+</aside>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="../common/sim-fit.js?v=4"></script>
+<script src="app.js?v=20261214a"></script>
+<script src="lessons.js?v=20261214a"></script>
+</body>
+</html>
