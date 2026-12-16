@@ -19,7 +19,7 @@
 (function () {
   'use strict';
 
-  // ---- Tunable constants (PLACEHOLDERS until confirmed) ---------------
+  // ---- Tunable constants ------------------------------------------------
   var PATH = 3.00;             // commissioned path angle (deg)
   var WIDTH = 0.70;            // commissioned path width (deg), between the two 75 uA points
   var HALF = WIDTH / 2;
