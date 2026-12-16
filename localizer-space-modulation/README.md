@@ -2,7 +2,7 @@
 
 Spun off from `../localizer-pattern/` (Localizer RF Pattern Development). Same design scheme as `../localizer/`.
 
-What it shows: the whole 14 element array radiating CSB and SBO with 90 Hz and 150 Hz sidebands. Always the full array (Gary, Dec 15): the pair selector is hidden (`DEFAULTS.pair = ALL` when MODE is mod; the markup stays because app.js reads its ids). Single pairs live on the RF Pattern Development page.
+What it shows: the whole 14 element array radiating CSB and SBO with 90 Hz and 150 Hz sidebands. Always the full array: the pair selector is hidden (`DEFAULTS.pair = ALL` when MODE is mod; the markup stays because app.js reads its ids). Single pairs live on the RF Pattern Development page.
 - SBO feed vs CSB: Normal (SBO 90° from CSB) or Quadrature (what techs call putting the system in quad).
 - Pattern: CSB and SBO RF patterns together, dB chart by default (Polar switch).
 - Observation point A (optional B): 90 Hz, 150 Hz and detected audio, depths, DDM, SDM.

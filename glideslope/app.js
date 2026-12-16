@@ -19,7 +19,7 @@
 (function () {
   'use strict';
 
-  // ---- Tunable constants (PLACEHOLDERS until Gary confirms) ---------------
+  // ---- Tunable constants (PLACEHOLDERS until confirmed) ---------------
   var PATH = 3.00;             // commissioned path angle (deg)
   var WIDTH = 0.70;            // commissioned path width (deg), between the two 75 uA points
   var HALF = WIDTH / 2;
@@ -557,7 +557,7 @@
     var tip = pt(state.angle, R + 2);
     ctx.strokeStyle = COLORS.obs; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
-    // the aircraft (flight check King Air, faces left), nose on the line, tilted to the line's angle
+    // the aircraft (flight check aircraft, faces left), nose on the line, tilted to the line's angle
     ctx.save(); ctx.translate(tip[0], tip[1]); ctx.rotate(Math.atan2(tip[1] - oy, tip[0] - ox));
     if (PLANE.complete && PLANE.naturalWidth) {
       var pw = 84, ph = pw * PLANE.naturalHeight / PLANE.naturalWidth;
