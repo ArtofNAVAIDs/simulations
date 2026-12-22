@@ -25,6 +25,11 @@ body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-
 .cabinet:fullscreen{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000}
 .cabinet:fullscreen .stage{width:min(100vw,calc((100vh - 64px)*1.6))}
 
+/* While the scripts load, "Loading" stands in for the cards and buttons, so nothing shows before it works */
+.wait{display:none}
+.cabinet[aria-busy] .wait{position:absolute;inset:0 0 auto;aspect-ratio:480/300;margin:0;display:grid;place-items:center;color:var(--cream);font:400 calc(max(15px,2.4cqw)*var(--hs))/1 var(--head)}
+.cabinet[aria-busy] .card,.cabinet[aria-busy] .bar{visibility:hidden}
+
 /* Text in the window frame and over the windscreen */
 .hud{position:absolute;inset:0;pointer-events:none;color:var(--cream);font-family:var(--head)}
 .hud p{position:absolute;margin:0}
@@ -53,6 +58,13 @@ body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-
 .how canvas{width:max(76px,12.1cqw);image-rendering:pixelated}
 .fine .how canvas{image-rendering:auto}
 .haskeys{white-space:nowrap}
+.card .max{margin:0;color:var(--sun)}
+@media (min-width:741px){ /* the pixel type is taller, so its title card gets smaller gaps */
+  .cabinet:not(.fine) #title{padding-block:1.4cqw}
+  .cabinet:not(.fine) #title>h2{margin-bottom:.3em}
+  .cabinet:not(.fine) #title>:is(ul,.keys){margin-bottom:.4em}
+  .cabinet:not(.fine) #title>.acts{margin-top:.6em}
+}
 .card .keys{font-size:calc(max(18px,2.2cqw)*var(--fs))}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .card p.acts{margin:.9em 0 0}
@@ -89,7 +101,7 @@ button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--cr
 .foot p{margin:0 0 8px}.foot a{color:var(--accent)}
 .homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;font-weight:600;text-decoration:none}
 
-@media (max-width:620px){
+@media (max-width:620px),(max-width:740px) and (min-height:521px){
   .hangar{padding:0 0 16px}
   .cabinet{width:100%}
   .cabinet:not(.flying) .pads{display:none}
