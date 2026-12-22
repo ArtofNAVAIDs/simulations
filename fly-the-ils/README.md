@@ -5,8 +5,11 @@ A just-for-fun retro cockpit game with a 32-bit and a 16-bit look. The player fl
 ## Files
 - `index.html` page, instruction and score cards, on-screen buttons
 - `style.css` look of the page and cards
-- `app.js` the game: flying, scoring, sound, controls and the 16-bit look
-- `look32.js` the finer 32-bit look, loaded before `app.js`
+- `flight.js` the flight itself: airplane, wind, needles and points. The leaderboard server runs this file too
+- `look32.js` the finer 32-bit look
+- `leaderboard.js` talks to the leaderboard server
+- `app.js` the game: sound, controls, cards and the 16-bit look. Loaded last
+- `leaderboard-server/` the server for the shared leaderboard, with its own README. The page doesn't load it
 
 No libraries and no build step.
 When a file changes, raise its `?v=` number in `index.html` so browsers fetch the new one.
@@ -35,10 +38,17 @@ Open `index.html` in any modern browser to play.
 ## Scoring (10,000 maximum)
 - In the clear: 2,000. In the clouds: 5,000. Landing: 3,000.
 - A crash scores nothing.
-- The top ten scores, last initials and settings are kept in the player's own browser (`localStorage`, keys starting `aon-fly-the-ils`).
+- A player's own ten best scores, last initials and settings are kept in their browser (`localStorage`, keys starting `aon-fly-the-ils`).
+
+## Shared leaderboard
+- "High scores" shows the ten best flights by everyone, and "My scores" the ones kept in this browser.
+- A landing that makes the top ten asks for initials. They are public, and the card says so. Any other landing is only saved in the browser.
+- The game sends the keys that were held, never a score. The server flies the approach again and works out the points.
+- The address of the server is `data-leaderboard` on the `#cabinet` element in `index.html`. Without it the game has only "My scores".
+- When the server can't be reached the game says so, saves the score in the browser and offers to send it again.
 
 ## Tuning
-All tunable numbers are at the top of `app.js`, with units.
+All tunable numbers are at the top of `flight.js` (the flight and the points) and `app.js` (the picture and the hints), with units. After a change in `flight.js`, raise `VERSION` there and update the leaderboard server.
 
 ## Testing
-The browser console has a small `FlyILS` object: `newFlight()`, `step(flight, keys, seconds)`, `autopilot(flight)` and `draw(flight)`.
+On a local copy, the browser console has a small `FlyILS` object: `newFlight()`, `step(flight, keys, seconds)`, `autopilot(flight)` and `draw(flight)`.
