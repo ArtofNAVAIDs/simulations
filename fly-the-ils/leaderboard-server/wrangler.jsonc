@@ -3,7 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": false }, // no request logs, so no internet addresses are kept
-  "d1_databases": [{ "binding": "DB", "database_name": "fly-the-ils", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "fly-the-ils", "database_id": "4f9abde9-6d24-47c8-a1ed-a94768033bac" }],
   "durable_objects": { "bindings": [{ "name": "REFEREE", "class_name": "Referee" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Referee"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 30, "period": 60 } }],
