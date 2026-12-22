@@ -13,10 +13,10 @@
     rf: [
       { title: 'How the RF pattern develops', steps: [
         { t: ['#feedSwitch', '.pairsel', '#obsA .anglebar'], h: 'Start with one pair', p: 'Press <b>CSB</b>, set <b>Active pair</b> to <b>1</b>, and click the angle box in Observation point A to put the point on the centerline (0°).' },
-        { t: '#obsA', h: 'On the centerline', p: 'Both antennas are the same distance from point A, so their signals arrive in step. The left (amber) and right (cyan) waves line up and the resultant is twice as big. Switch to <b>Phasors</b>: the two arrows point the same way and stack tip to tail. If waves feel more natural, switch back to <b>Waves</b> any time: every step works in either view.' },
-        { t: ['#obsA .anglebar', '.patwrap'], h: 'Move off course', p: 'Press <b>▶</b> a few times, or drag point A on the pattern. One antenna is now farther away than the other, so its signal arrives later. The path difference becomes a phase difference: the waves slide out of step (the phasors open up) and the resultant shrinks. Where they are fully out of step (phasors pointing opposite) the resultant is zero, a <b>null</b> in the pattern.' },
-        { t: ['#feedSwitch', '#obsA'], h: 'Feed the pair out of phase: SBO', p: 'Press <b>SBO</b> and return point A to 0°. The right antenna is fed 180° from the left, so on the centerline the two signals are opposite and cancel: the SBO has a null on course. Move point A to the right, then to the left. The resultant is a lobe on each side, and it flips 180° as the point crosses the centerline: the resultant wave turns upside down (in Phasors, the arrow reverses). That flip is what will let the receiver tell left from right.' },
-        { t: ['.pairsel', '.patwrap'], h: 'Widen the pair', p: 'Press <b>▶</b> beside Active pair to step from pair 1 to pair 7, in SBO and then in CSB. Watch <b>Spacing in λ</b>: the wider the pair in wavelengths, the narrower the lobes and the more of them.' },
+        { t: '#obsA', zone: [{ at: '#obsA .v-res' }], h: 'On the centerline', p: 'Both antennas are the same distance from point A, so their signals arrive in step. The left (amber) and right (cyan) waves line up and the resultant is twice as big. Switch to <b>Phasors</b>: the two arrows point the same way and stack tip to tail. If waves feel more natural, switch back to <b>Waves</b> any time: every step works in either view.' },
+        { t: ['#obsA .anglebar', '.patwrap'], zone: [{ at: '#obsA .v-path' }, { at: '#obsA .v-ph' }], h: 'Move off course', p: 'Press <b>▶</b> a few times, or drag point A on the pattern. One antenna is now farther away than the other, so its signal arrives later. The path difference becomes a phase difference: the waves slide out of step (the phasors open up) and the resultant shrinks. Where they are fully out of step (phasors pointing opposite) the resultant is zero, a <b>null</b> in the pattern.' },
+        { t: ['#feedSwitch', '#obsA'], zone: [{ at: '#obsA .v-res' }], h: 'Feed the pair out of phase: SBO', p: 'Press <b>SBO</b> and return point A to 0°. The right antenna is fed 180° from the left, so on the centerline the two signals are opposite and cancel: the SBO has a null on course. Move point A to the right, then to the left. The resultant is a lobe on each side, and it flips 180° as the point crosses the centerline: the resultant wave turns upside down (in Phasors, the arrow reverses). That flip is what will let the receiver tell left from right.' },
+        { t: ['.pairsel', '.patwrap'], zone: [{ at: '#arrayCanvas', box: [34, 62, 32, 14], label: 'Spacing' }], h: 'Widen the pair', p: 'Press <b>▶</b> beside Active pair to step from pair 1 to pair 7, in SBO and then in CSB. Watch <b>Spacing in λ</b>: the wider the pair in wavelengths, the narrower the lobes and the more of them.' },
         { t: ['.pairsel', '.patwrap'], h: 'All pairs together', p: 'Move the pair slider to <b>All</b>. Every pair adds its own pattern, weighted by the distribution. The CSB becomes one broad lobe on course; the SBO keeps its null on course and peaks near ±5°, where it meets the CSB. Switch to <b>Rectangular</b> to see the small side lobes. For what happens when the tones are added, open <b>Localizer Space Modulation</b>.' }
       ] }
     ],
@@ -26,12 +26,12 @@
         { t: 'pha:0', h: 'Panel 1 · At the feedpoint', p: 'What each side of the array is fed. The CSB (green) is a carrier with its 90 Hz and 150 Hz sidebands in line with it. The SBO (blue) is sidebands only, fed 90° from the carrier, with the left and right sides opposite. Nothing here says fly left or fly right yet: the signal hasn’t left the antenna.' },
         { t: 'pha:1', h: 'Panel 2 · At point A, on the centerline', p: 'Both sides are the same distance from point A, so nothing rotates: “no path difference.” Each side arrives exactly as it was fed.' },
         { t: 'pha:2', h: 'Panel 3 · Phasor addition, on the centerline', p: 'The left and right phasors add tip to tail. The two carriers add. The left and right SBO point opposite ways and cancel, so each tone is the CSB alone.' },
-        { t: ['pha:3', '#obsA'], h: 'Panel 4 · Resultants, on the centerline', p: 'The carrier is the ruler: the receiver reads how far each tone reaches along the carrier (●). 90 Hz and 150 Hz reach the same distance, so the depths are equal and DDM reads <b>0.000</b>.' },
+        { t: ['pha:3', '#obsA'], zone: [{ at: '#phasorCanvas', box: [75.3, 61, 18, 15], label: 'DDM' }], h: 'Panel 4 · Resultants, on the centerline', p: 'The carrier is the ruler: the receiver reads how far each tone reaches along the carrier (●). 90 Hz and 150 Hz reach the same distance, so the depths are equal and DDM reads <b>0.000</b>.' },
         { t: ['.phaaz', 'pha:1'], h: 'Move right · Panel 2', p: 'Drag the <b>Azimuth</b> slider to 2° right. The left side is now farther away, so everything it sends is delayed 17° (turned clockwise). The right side is closer, so everything it sends is advanced 17° (turned counterclockwise). The carrier turns too, along with the sidebands.' },
         { t: 'pha:2', h: 'Move right · Panel 3', p: 'The two carriers turned slightly, but in opposite ways, so their sum still lies on the reference line. The SBO phasors turned the same 17°. Fed at ±90°, each now tilts toward the carrier axis, so the left and right SBO no longer cancel: their small sum lands in line with the carrier. On the 90 Hz it adds to the CSB sideband; on the 150 Hz it subtracts.' },
-        { t: ['pha:3', '#obsA'], h: 'Move right · Panel 4', p: 'Measured along the carrier, the 90 Hz now reaches farther than the 150 Hz (27.7% against 12.2%). DDM reads <b>0.155</b> with <b>90</b>: the edge of the course, and the needle says fly right.' },
-        { t: ['.phaaz', 'pha:2', 'pha:3'], h: 'Move left', p: 'Drag the slider to 2° left. Everything turns the other way, so in Panel 3 the SBO adds to the 150 Hz and subtracts from the 90 Hz. Panel 4 shows DDM 0.155 with <b>150</b>: the needle says fly left. The same signals leave the antennas; what you receive depends on where you are.' },
-        { t: ['#obsA', '.patwrap'], h: 'Beyond the course edge', p: 'Step point A farther out with <b>▶</b>. DDM keeps growing with angle. Keep going: the <b>Receiver</b> row shows when DDM is at its limit, and far out, when the signal is too weak to use.' }
+        { t: ['pha:3', '#obsA'], zone: [{ at: '#phasorCanvas', box: [75.3, 61, 18, 15], label: 'DDM' }], h: 'Move right · Panel 4', p: 'Measured along the carrier, the 90 Hz now reaches farther than the 150 Hz (27.7% against 12.2%). DDM reads <b>0.155</b> with <b>90</b>: the edge of the course, and the needle says fly right.' },
+        { t: ['.phaaz', 'pha:2', 'pha:3'], zone: [{ at: '#phasorCanvas', box: [75.3, 61, 18, 15], label: 'DDM' }], h: 'Move left', p: 'Drag the slider to 2° left. Everything turns the other way, so in Panel 3 the SBO adds to the 150 Hz and subtracts from the 90 Hz. Panel 4 shows DDM 0.155 with <b>150</b>: the needle says fly left. The same signals leave the antennas; what you receive depends on where you are.' },
+        { t: ['#obsA', '.patwrap'], zone: [{ at: '#obsA .v-rx' }], h: 'Beyond the course edge', p: 'Step point A farther out with <b>▶</b>. DDM keeps growing with angle. Keep going: the <b>Receiver</b> row shows when DDM is at its limit, and far out, when the signal is too weak to use.' }
       ] }
     ]
   };
@@ -77,13 +77,15 @@
     var n = document.querySelector(t);
     return n && !n.closest('[hidden]') ? n : null;
   }
-  function clearHl() { hls.forEach(function (n) { if (n.classList.contains('lesson-ovl')) n.remove(); else n.classList.remove('lesson-hl'); }); hls = []; }
+  function clearHl() { if (window.ZoneBox) ZoneBox.clear(); hls.forEach(function (n) { if (n.classList.contains('lesson-ovl')) n.remove(); else n.classList.remove('lesson-hl'); }); hls = []; }
   function place() {   // keep the panel off the highlighted elements: use the side that covers the least of them
     panel.classList.remove('left', 'mid');
     if (!hls.length || window.innerWidth <= 720) return;
     function covered() {
       var b = panel.getBoundingClientRect();
-      return hls.reduce(function (sum, n) {
+      // a tile that holds a labeled zone box counts as just the box
+      var see = hls.filter(function (n) { return !n.classList.contains('has-zone'); }).concat([].slice.call(document.querySelectorAll('.zonebox')));
+      return see.reduce(function (sum, n) {
         var a = n.getBoundingClientRect();
         return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       }, 0);
@@ -110,6 +112,7 @@
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
     hls = [].concat(s.t).map(target).filter(Boolean);
     hls.forEach(function (n) { n.classList.add('lesson-hl'); });
+    if (window.ZoneBox) ZoneBox.show(s.zone);
     if (hls[0]) {
       var r = hls[0].getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) hls[0].scrollIntoView({ block: window.innerWidth <= 720 ? 'start' : 'center', behavior: 'smooth' });

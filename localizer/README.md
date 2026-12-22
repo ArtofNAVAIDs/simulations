@@ -15,5 +15,5 @@ The receiver blends the two transmitters by their share of carrier power (captur
 Tuning (top of `app.js`): `EOC`, `EDGE_DDM`, `ANGLE_MAX`, `RF_CURVE` (RF level vs azimuth), `DDM_CURVE` (nominal DDM vs azimuth), `VEC_DB_SCALE` (vector shrink), `DB_RANGE` (polar dB scale), `EXAG` (polar drawing), `FLAG_SDM`.
 Control ranges and steps are in `CONTROLS`; tooltip definitions are in `TIPS`.
 
-Guided lessons: edit the `LESSONS` list in `lessons.js` (each step has a target selector, a heading and text).
+Guided lessons: edit the `LESSONS` list in `lessons.js` (each step has a target selector, a heading and text, plus an optional `zone`: a labeled pulsing orange box around one spot, drawn by `../common/zonebox.js`).
 Monitor: Category I tolerances in the `MON` table at the top of `app.js` (RF level as voltage %, widths as DDM at fixed monitor points).
