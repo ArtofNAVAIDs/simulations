@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS scores (
   id INTEGER PRIMARY KEY,
   who TEXT NOT NULL,            -- three letters
   points INTEGER NOT NULL,
-  day TEXT NOT NULL,            -- UTC date, such as 2026-12-31
+  day TEXT NOT NULL,            -- US Central date, such as 2026-12-31
   flight TEXT NOT NULL UNIQUE   -- random flight number, so a flight counts once
 );
 CREATE INDEX IF NOT EXISTS best ON scores (points DESC, id);
