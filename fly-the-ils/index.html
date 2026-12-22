@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fly the ILS | Art of Navaids</title>
+<meta name="description" content="A just-for-fun retro cockpit game: fly the needles down through the clouds and land.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Jersey+15&family=Poppins:wght@300;800&family=Press+Start+2P&family=Russo+One&family=Saira+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>Fly the ILS</h1>
+  </div>
+</header>
+
+<main class="hangar">
+  <div class="cabinet" id="cabinet">
+    <div class="stage" id="stage">
+      <canvas id="screen" width="960" height="600" role="img" aria-label="View from the cockpit, with airspeed, attitude, course needles, altimeter and heading gauges below the windscreen"></canvas>
+
+      <div class="hud" id="hud" hidden>
+        <p class="score">Score <b id="hudScore">0</b></p>
+        <p class="dist" id="hudDist"></p>
+        <p class="msg" id="hudMsg" role="status"></p>
+        <p class="warn" id="hudWarn"></p>
+        <p class="tag" id="tag" hidden>Runway</p>
+      </div>
+
+      <section class="card" id="title" aria-labelledby="titleH">
+        <h2 id="titleH">Fly the ILS</h2>
+        <p>Follow the needles down to the runway. Halfway there, the clouds roll in and the needles are all you have.</p>
+        <ul class="how">
+          <li><canvas id="how1" width="58" height="58" aria-hidden="true"></canvas><span>Needle right?<br>Hold <kbd>▶</kbd> to turn right.</span></li>
+          <li><canvas id="how2" width="58" height="58" aria-hidden="true"></canvas><span>Needle high?<br>Hold <kbd id="climbKey">▼</kbd> to climb.</span></li>
+          <li><canvas id="how3" width="58" height="58" aria-hidden="true"></canvas><span>Both centered?<br>Let go. You're on path.</span></li>
+        </ul>
+        <p class="keys"><span id="keysHow">The arrows work like a yoke: ▼ pulls back to climb, ▲ pushes forward to descend.</span> <span class="haskeys"><kbd>P</kbd> pauses, <kbd>R</kbd> restarts.</span> Power, flaps and flare are automatic. Leave a needle against the edge for five seconds and you crash.</p>
+        <p class="acts"><button type="button" class="go" id="startBtn">Start approach</button>
+        <button type="button" id="scoresBtn">High scores</button></p>
+      </section>
+
+      <section class="card" id="scores" aria-labelledby="scoresH" hidden>
+        <h2 id="scoresH">High scores</h2>
+        <ol class="board" id="board"></ol>
+        <p class="small">Saved in this browser only.</p>
+        <p class="acts"><button type="button" class="go" id="scoresPlay">Start approach</button>
+        <button type="button" id="scoresBack">Back</button></p>
+      </section>
+
+      <section class="card" id="result" aria-labelledby="resultH" hidden>
+        <h2 id="resultH"></h2>
+        <p id="resultText"></p>
+        <div id="resultPoints">
+          <p class="total"><b id="ptTotal">0</b> points</p>
+          <dl>
+            <div><dt>In the clear</dt><dd id="ptClear"></dd></div>
+            <div><dt>In the clouds</dt><dd id="ptCloud"></dd></div>
+            <div><dt>Landing</dt><dd id="ptLand"></dd></div>
+          </dl>
+        </div>
+        <div id="initials" role="group" aria-label="Enter your initials. Type three letters, then press Enter.">
+          <p class="small">New high score. Enter your initials.</p>
+          <div class="slots" id="slots"></div>
+        </div>
+        <p class="acts"><button type="button" class="go" id="saveBtn">Save score</button>
+        <button type="button" class="go" id="againBtn">Fly again</button></p>
+      </section>
+
+      <section class="card" id="paused" aria-labelledby="pausedH" hidden>
+        <h2 id="pausedH">Paused</h2>
+        <p class="acts"><button type="button" class="go" id="resumeBtn">Resume</button>
+        <button type="button" id="pausedRestart">Restart</button>
+        <button type="button" id="quitBtn">Quit</button></p>
+      </section>
+    </div>
+
+    <div class="pads" id="pads" aria-label="Flight controls">
+      <div><button type="button" data-dir="left" aria-label="Turn left">◀<small>Left</small></button><button type="button" data-dir="right" aria-label="Turn right">▶<small>Right</small></button></div>
+      <div><button type="button" data-dir="up" aria-label="Descend">▲<small>Descend</small></button><button type="button" data-dir="down" aria-label="Climb">▼<small>Climb</small></button></div>
+    </div>
+
+    <div class="bar">
+      <button type="button" id="soundBtn" aria-pressed="true">Sound: On</button>
+      <button type="button" id="yokeBtn" aria-pressed="false">Climb key: ▼</button>
+      <button type="button" id="lookBtn">Graphics: 16-bit</button>
+      <button type="button" id="pauseBtn" disabled>Pause (P)</button>
+      <button type="button" id="restartBtn" disabled>Restart (R)</button>
+      <button type="button" id="fullBtn">Full screen</button>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Just for fun. Not flight training. The airport is made up and the airplane flies easier than a real one.</p>
+  <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
+</footer>
+<script src="look32.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

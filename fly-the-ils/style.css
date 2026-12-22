@@ -1,0 +1,120 @@
+:root{
+  --panel:#ffffff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe3;--title:#1F3264;--accent:#1f4e8c;
+  --night:#16244a;--plate:#0f1833;--sun:#ffd447;--cream:#fff6d8;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.brandbar{background:var(--panel)}
+.brandrow{max-width:1320px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:18px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none}
+.brandrow h1{margin:0;padding-left:18px;border-left:1px solid var(--line);font-size:1.5rem;line-height:1.1;color:var(--title)}
+
+/* Lettering: pixel type for the 16-bit look, smooth type (.fine) for the 32-bit look. The factors even out the sizes. */
+.cabinet{--face:"Jersey 15",ui-monospace,monospace;--head:"Press Start 2P",ui-monospace,monospace;--wt:400;--fs:1;--hs:1;--top:1}
+.cabinet.fine{--face:"Saira Semi Condensed",system-ui,sans-serif;--head:"Russo One",system-ui,sans-serif;--wt:600;--fs:.8;--hs:1.18;--top:1.3}
+
+/* Game housing: sized so the whole cockpit fits the window */
+.hangar{padding:14px 16px 18px}
+.cabinet{width:min(100%,1440px,max(480px,calc((100vh - 170px)*1.6)));margin:0 auto}
+.stage{position:relative;container-type:inline-size;background:#000}
+.stage>canvas{display:block;width:100%;aspect-ratio:480/300}
+.cabinet:fullscreen{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000}
+.cabinet:fullscreen .stage{width:min(100vw,calc((100vh - 64px)*1.6))}
+
+/* Text in the window frame and over the windscreen */
+.hud{position:absolute;inset:0;pointer-events:none;color:var(--cream);font-family:var(--head)}
+.hud p{position:absolute;margin:0}
+.hud .score,.hud .dist{top:0;height:3.3cqw;line-height:3.5cqw;font-size:calc(max(7.5px,1.45cqw)*var(--top))}
+.hud .score{right:2.6cqw}
+.hud .dist{left:2.6cqw}
+.hud .hot{color:var(--sun)}
+.hud .msg,.hud .warn{left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.3em .8em;background:var(--plate);text-align:center;line-height:1.35}
+.hud .msg:empty,.hud .warn:empty{display:none}
+.hud .msg{top:6.6cqw;font:var(--wt) calc(max(17px,3cqw)*var(--fs))/1.15 var(--face)}
+.hud .warn{top:max(12.2cqw,calc(6.6cqw + 34px));padding:.15em .7em;font:var(--wt) calc(max(19px,3.4cqw)*var(--fs))/1.2 var(--face);background:var(--sun);color:var(--plate)}
+
+.hud .tag{transform:translate(-50%,-100%);font:var(--wt) calc(max(15px,2.5cqw)*var(--fs))/1 var(--face);color:var(--sun);text-shadow:.1em .1em 0 var(--plate)}
+
+/* Cards */
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,66cqw);max-height:97%;overflow:auto;
+  background:var(--plate);color:var(--cream);border:max(3px,.42cqw) solid var(--cream);padding:2.2cqw 2.6cqw;text-align:center;
+  font:var(--wt) calc(max(19px,2.55cqw)*var(--fs))/1.2 var(--face)}
+.card h2{margin:0 0 .5em;font:400 calc(max(20px,4.2cqw)*var(--hs))/1.15 var(--head);color:var(--sun)}
+.card p{margin:0 0 .7em}
+.card .small{font-size:calc(max(18px,2.15cqw)*var(--fs))}
+.card kbd{display:inline-block;min-width:1.7em;margin:0 .1em;padding:.12em .3em;border:2px solid var(--cream);font:inherit;font-size:.85em;line-height:1}
+#title{width:min(96%,82cqw)}
+.how{list-style:none;margin:0 0 .8em;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5cqw}
+.how li{display:grid;justify-items:center;gap:.4em}
+.how canvas{width:max(76px,12.1cqw);image-rendering:pixelated}
+.fine .how canvas{image-rendering:auto}
+.haskeys{white-space:nowrap}
+.card .keys{font-size:calc(max(18px,2.2cqw)*var(--fs))}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.card p.acts{margin:.9em 0 0}
+button{font:var(--wt) calc(21px*var(--fs))/1.1 var(--face);min-height:44px;padding:0 18px;border:2px solid var(--cream);border-radius:0;background:transparent;color:var(--cream);cursor:pointer}
+button:hover{background:var(--cream);color:var(--plate)}
+button.go{background:var(--sun);border-color:var(--sun);color:var(--plate)}
+button.go:hover{background:#fff;border-color:#fff}
+button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--cream)}
+.total b{font:400 calc(max(20px,3.6cqw)*var(--hs))/1 var(--head);color:#fff}
+.card dl{display:flex;justify-content:center;gap:3cqw;margin:0 0 .8em}
+.card dt{font-size:calc(max(18px,2.1cqw)*var(--fs))}.card dd{margin:0;color:#fff}
+.board{list-style:none;margin:0 auto .6em;padding:0;max-width:20em;font-variant-numeric:tabular-nums}
+.board li{display:grid;grid-template-columns:2em 1fr auto;padding:0 .4em;text-align:left;line-height:1.25}
+.board li span:last-child{text-align:right}
+.board li.new{background:var(--sun);color:var(--plate)}
+.board .none{display:block;text-align:center}
+.slots{display:flex;justify-content:center;gap:12px}
+.slots div{display:grid;justify-items:center;padding:0 4px;border-bottom:4px solid transparent}
+.slots div.on{border-color:var(--sun)}
+.slots b{font:400 calc(max(24px,3.4cqw)*var(--hs))/1.4 var(--head);color:#fff}
+.slots button{min-width:44px;min-height:32px;padding:0;border:0}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:12px}
+.bar button{padding:0 14px}
+.cabinet:not(:fullscreen) .bar{width:max-content;max-width:calc(100vw - 32px);margin-left:50%;transform:translateX(-50%)}
+.pads{display:none;justify-content:space-between;padding:12px 0 0;touch-action:none}
+.pads div{display:flex;gap:10px}
+.pads button{width:clamp(60px,18vw,68px);height:68px;padding:0;font-size:24px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pads small{display:block;margin-top:4px;font-size:calc(16px*var(--fs));line-height:1}
+.pads button.on{background:var(--sun);color:var(--plate)}
+@media (pointer:coarse){.pads{display:flex}.haskeys{display:none}}
+
+.foot{background:var(--panel);color:var(--muted);text-align:center;padding:18px 16px;font-size:.92rem}
+.foot p{margin:0 0 8px}.foot a{color:var(--accent)}
+.homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;font-weight:600;text-decoration:none}
+
+@media (max-width:620px){
+  .hangar{padding:0 0 16px}
+  .cabinet{width:100%}
+  .cabinet:not(.flying) .pads{display:none}
+  .card,#title{position:static;transform:none;width:100%;max-height:none;padding:18px 16px;border-width:0}
+  .pads{padding-left:16px;padding-right:16px}
+  .brandrow h1{font-size:1.2rem;padding-left:12px}
+}
+
+/* Phone held sideways: the controls sit beside the cockpit */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .brandbar{display:none}
+  .hangar{padding:6px 0 12px}
+  .cabinet{width:min(calc(100vw - 280px),calc((100vh - 12px)*1.6))}
+  .cabinet:not(.flying){width:min(calc(100vw - 24px),calc((100vh - 12px)*1.6))}
+  .cabinet:not(.flying) .pads{display:none}
+  .pads{position:fixed;inset:auto 8px 28px;padding:0;pointer-events:none}
+  .pads div{pointer-events:auto;align-self:flex-end}
+  .pads div:last-child{flex-direction:column}
+  .pads button{width:60px;height:60px}
+  .card{width:98%;padding:8px 12px;font-size:calc(18px*var(--fs))}
+  .card h2{font-size:calc(18px*var(--hs));margin-bottom:8px}
+  #title{width:98%}
+  #title>p:first-of-type{display:none}
+  .how{margin-bottom:6px}
+  .how canvas{width:64px}
+  .card .keys{font-size:calc(17px*var(--fs));margin-bottom:0}
+  .card p.acts{margin-top:8px}
+}
