@@ -16,8 +16,8 @@ Slant range = sqrt(ground distance^2 + height^2). Channel math: interrogation = 
 17 to 59 and 70 to 126, Y adds 0.05 MHz.
 
 Sim-only assumptions: the aircraft decoder accepts reply spacing within +/-1 us of nominal
-(`DECODE_WIN`); each aircraft tracks at 27 ppps; other aircraft have fixed pseudo-random distances so AGR
-(closest 100) is repeatable; radio line of sight is 1.23 x sqrt(altitude in ft) + 7 NM.
+(`DECODE_WIN`); each aircraft tracks at 27 ppps; replies stop at 5400 ppps (`MAX_REPLIES`); other aircraft have fixed pseudo-random distances so AGR
+(closest 200, `MAX_REPLIES` / `TRACK_PPPS`) is repeatable; radio line of sight is 1.23 x sqrt(altitude in ft) + 7 NM.
 
 Signal priority: ident, then replies, then squitter. A real Morse dot (0.1 s) is far longer than one sweep, so a
 sweep is either all ident (receiver off, 2700 ppps, aircraft on memory) or has no ident. An ident sweep comes

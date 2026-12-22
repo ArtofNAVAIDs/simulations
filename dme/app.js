@@ -22,7 +22,8 @@
   var SPEEDS = [10, 25, 50, 100, 250, 500];   // µs of real time per second on screen
   var SPEED_NOM = 2;                  // 50 µs per second
   var PWR_NOM = 1000, PWR_MAX = 1250; // peak power (W); 1000 W en route is typical
-  var TRACK_PPPS = 27, SEARCH_PPPS = 150, MAX_REPLIES = 2700, MAX_AC = 100;
+  var TRACK_PPPS = 27, SEARCH_PPPS = 150, MAX_REPLIES = 5400;   // pulse pairs per second (ppps)
+  var MAX_AC = Math.floor(MAX_REPLIES / TRACK_PPPS);   // 200 tracking aircraft use up the reply limit
   var IDENT_PPPS = 2700;              // while keyed: 1350 ident groups per second, two pulse pairs each
   var IDENT_MIN_SWEEPS = 6;           // sim: at least this many normal sweeps between ident sweeps
   var SQ_BLANK = 56;                  // µs without squitter after an interrogation is decoded
@@ -37,6 +38,7 @@
   var GLIDE_MS = 800;                 // how long "Next event" takes to reach the next event
   var HISTORY = 8;                    // earlier sweeps kept on the graph
   var MODES = { X: { iSp: 12, rSp: 12, delay: 50 }, Y: { iSp: 36, rSp: 30, delay: 56 } };
+  var MAX_TRAFFIC = 250;              // sim: most other aircraft you can add
   var DEF = { gd: 20, alt: 10000, traffic: 10, ch: 17, mode: 'X' };
   var COLORS = { int: '#1A52AD', rep: '#1A9940', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', ident: '#7C3AED',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', oth: '#7fb0b4', warn: '#b35c00', alarm: '#C62828' };
@@ -61,7 +63,7 @@
     tstep: '<b>Step time.</b> Steps the animation 5 µs at a time (stops it first); shift-click steps 1 µs. The readout is the time since the aircraft sent its interrogation. ↺ returns to the start of the sweep.',
     gdctl: '<b>Ground distance.</b> Sim only. The distance along the ground from the DME antenna to the point under the aircraft. You can also drag the aircraft in the side view, or use ◀ ▶ above it.',
     altctl: '<b>Altitude.</b> Sim only. Aircraft height above the DME antenna, in feet. Drag the aircraft up or down in the side view. Overhead the station, the DME shows the height (slant range), not zero.',
-    traffic: '<b>Other aircraft.</b> Sim only. How many other aircraft are interrogating this DME at the same time, each at about 27 pulse pairs per second (ppps) while tracking. In this sim the DME can reply to up to 100 airborne interrogators at a time and limits its replies to 2700 ppps; some newer equipment can reply up to 5400 ppps. Watch the squitter drop as the replies rise.',
+    traffic: '<b>Other aircraft.</b> Sim only. How many other aircraft are interrogating this DME at the same time, each at about 27 pulse pairs per second (ppps) while tracking. In this sim the DME limits its replies to 5400 ppps, enough for 200 aircraft in track; some older equipment is limited to 2700 ppps, about 100 aircraft. Watch the squitter drop as the replies rise.',
     channel: '<b>Channel.</b> The DME uses 126 channels in each mode, X and Y (252 in all), from 962 to 1213 MHz in 1 MHz steps. The ground transponder is assigned one channel; the pilot selects the same channel, or tunes the paired VOR or ILS frequency. Channels 1 to 16 and 60 to 69 are not paired with a VOR or ILS frequency.',
     chctl: '<b>Channel number</b>, 1 to 126. Changing it sends the interrogator back to search until it finds the replies on the new channel.',
     modectl: '<b>Mode, X or Y.</b> Two pulse-coding schemes that double the channels from 126 to 252. X mode: interrogation and reply pulse pairs both 12 µs apart, reply delay 50 µs. Y mode: interrogation 36 µs apart, reply 30 µs apart, reply delay 56 µs. Measured second pulse to second pulse, the Y-mode delay is also 50 µs (56 − 36 + 30). X is the default.',
@@ -93,11 +95,11 @@
     indDist: '<b>Indicated distance.</b> (Total time measured − delay subtracted) ÷ 12.36 µs per NM. This is the slant range.',
     err: '<b>Distance error.</b> Indicated distance minus the actual slant range. It comes from reply delay error: (delay error ÷ 12.36) NM, the same at every distance.',
     rates: '<b>Transponder output</b>, in pulse pairs per second (ppps). Every time the DME transmitter fires, for any reason (monitor reply, aircraft reply, squitter, identification), it transmits a pulse pair.',
-    rReplies: '<b>Distance replies.</b> Replies to aircraft interrogations, about 27 ppps for each aircraft in track. The DME limits the number of replies to 2700 pulse pair replies per second; more than that causes an unacceptable level of coincidental interrogations and replies. This sim uses 2700 ppps; some newer equipment can reply up to 5400 ppps.',
+    rReplies: '<b>Distance replies.</b> Replies to aircraft interrogations, about 27 ppps for each aircraft in track. The DME limits the number of replies, to keep from overloading the final RF amplifiers. This sim uses 5400 ppps; some older equipment is limited to 2700 ppps.',
     squitter: '<b>Squitter.</b> If the interrogations do not generate enough replies to keep the minimum transmitter rate, the ground transponder generates pulse pairs, called squitter, at random times: just enough to keep 1350 ppps. As more aircraft interrogations are decoded, fewer squitter pulses are generated. Squitter is blanked for about 56 µs after each decoded interrogation, so it never lands on a reply.',
     rIdent: '<b>Identification.</b> First in priority. While the ident is keyed, 1350 ident groups per second of two pulse pairs each = 2700 ppps, in place of the distance replies and squitter.',
-    rTotal: '<b>Total pulse pairs.</b> Distance replies plus squitter, or the ident alone while it is keyed. Normally 1350 ppps; it rises above that only when there are more than 1350 replies per second, up to the 2700 ppps limit.',
-    agr: '<b>AGR, Automatic Gain Reduction.</b> If too many aircraft are interrogating, needing more than 2700 replies per second, the DME reduces its receiver sensitivity so that replies are limited to the closest 100 interrogators. AGR also reduces the sensitivity when continuous wave (CW) RF from a faulty aircraft interrogator would otherwise jam the DME.',
+    rTotal: '<b>Total pulse pairs.</b> Distance replies plus squitter, or the ident alone while it is keyed. Normally 1350 ppps; it rises above that only when there are more than 1350 replies per second, up to the 5400 ppps limit.',
+    agr: '<b>AGR, Automatic Gain Reduction.</b> If too many aircraft are interrogating, needing more than 5400 replies per second, the DME reduces its receiver sensitivity so that replies are limited to the closest 200 interrogators. AGR also reduces the sensitivity when continuous wave (CW) RF from a faulty aircraft interrogator would otherwise jam the DME.',
     monitor: '<b>Monitor.</b> Measures the transponder output, including reply delay, pulse spacing, transmitter rate (squitter) and power out. It shows <b>Alarm</b> when the reply delay or pulse spacing reaches an alarm point, or when power or squitter falls below its limit. This sim keeps transmitting in alarm so you can see the effect.',
     graph: '<b>Pulse timeline</b>, in microseconds (µs) from the moment the aircraft sends its interrogation. Top: what the aircraft transmits. Middle: what the DME receives and transmits. Bottom: what the aircraft receives. The trace builds up as time passes; the brown vertical cursor is the present moment. Switch to <b>Search and track</b> to see many sweeps stacked, one row each, as the aircraft receives them.',
     persist: '<b>Keep earlier sweeps.</b> Shows the pulses from the last few interrogations faintly. Squitter and replies to other aircraft land at random times, but the reply to this aircraft always lands at the same time after its interrogation. That is how the aircraft picks out its own reply (the stroboscopic process).',
@@ -135,7 +137,7 @@
     t: 0, persist: true, zoom: 'delay', search: 0, evt: 0, goal: null, view: 'sweep' };
 
   // Other aircraft: fixed pseudo-random slant ranges (0 to 200 NM), so AGR always drops the same ones
-  var OTHERS = (function () { var a = [], s = 12345; for (var i = 0; i < 200; i++) { s = (s * 16807) % 2147483647; a.push(3 + 197 * s / 2147483647); } return a; })();
+  var OTHERS = (function () { var a = [], s = 12345; for (var i = 0; i < MAX_TRAFFIC; i++) { s = (s * 16807) % 2147483647; a.push(3 + 197 * s / 2147483647); } return a; })();
 
   // ---- Model -------------------------------------------------------------
   function channelInfo() {
@@ -173,7 +175,7 @@
     r.short = !r.pwrOn ? 'no reply' : !r.inLos ? 'line of sight' : !r.served ? 'AGR' : !r.decodes ? 'spacing' : '';
     if (!r.pwrOn) r.why = 'no reply: transmitter at 0 W';
     else if (!r.inLos) r.why = 'no reply: below line of sight';
-    else if (!r.served) r.why = 'no reply: AGR, not among the closest 100';
+    else if (!r.served) r.why = 'no reply: AGR, not among the closest ' + MAX_AC;
     else if (!r.decodes) r.why = 'reply spacing not recognized';
     r.valid = r.canReply && r.decodes;                // also true during the ident: the aircraft holds the distance on memory
     r.mem = state.view === 'search' && (acq.phase === 'memory' || (acq.phase === 'track' && !r.valid));   // tracking, but no reply lately
@@ -375,7 +377,7 @@
     var tRx1 = r.oneWay, msg = '';
     if (r.inLos && t >= tRx1) {
       if (r.keyed) msg = 'Sending ident: receiver off, no reply';
-      else if (!r.replyTx) msg = !r.pwrOn ? 'Transmitter off (0 W): no reply' : 'AGR: not among the closest 100, no reply';
+      else if (!r.replyTx) msg = !r.pwrOn ? 'Transmitter off (0 W): no reply' : 'AGR: not among the closest ' + MAX_AC + ', no reply';
       else if (t < tRep) {
         var f = (t - tRx1) / r.delay;
         ctx.strokeStyle = '#d5dbe3'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(S[0], S[1], 16, 0, 2 * Math.PI); ctx.stroke();
@@ -730,7 +732,7 @@
       if (r.keyed) return 'The DME is sending its ident, which comes first. Its receiver is off, so there is no reply. ' +
         (r.locked ? 'The aircraft holds its last distance on memory.' : 'The aircraft will ask again.');
       if (!r.pwrOn) return 'The DME hears the pair, but its transmitter is at 0 W. No reply, no distance.';
-      if (!r.served) return 'Too many aircraft are asking. The DME has turned its receiver down and answers only the closest 100, so this aircraft gets no reply.';
+      if (!r.served) return 'Too many aircraft are asking. The DME has turned its receiver down and answers only the closest ' + MAX_AC + ', so this aircraft gets no reply.';
       return 'The DME hears the pair and checks the spacing between the pulses. With the wrong spacing there would be no reply.';
     }
     if (n === 3) return 'The DME waits. The reply goes out ' + (off ? r.delay.toFixed(1) + ' µs after the first pulse arrived, ' + Math.abs(d).toFixed(1) + ' µs too ' + (d > 0 ? 'late.' : 'early.')
@@ -779,7 +781,7 @@
   var stateChips = [].slice.call(el('stateChips').children);
   function searchCaption(r) {
     var p = acq.phase, why = !r.pwrOn ? 'the DME transmitter is at 0 W' : !r.inLos ? 'the aircraft is below the line of sight' :
-      !r.served ? 'the DME is answering only the closest 100 aircraft' : 'the reply pulse spacing is wrong';
+      !r.served ? 'the DME is answering only the closest ' + MAX_AC + ' aircraft' : 'the reply pulse spacing is wrong';
     if (p === 'track') return 'The reply lands at the same time in every sweep, so it must be ours. The gate locks on and follows it, and the aircraft slows down to about 27 pairs a second.';
     if (p === 'memory') return (r.keyed ? 'The DME is sending its ident, so no reply comes back.' : !r.valid ? 'No reply: ' + why + '.' : 'No reply came back.') +
       ' The aircraft holds its last distance on memory. If the reply does not return in time, it searches again.';
@@ -935,7 +937,7 @@
   stepRow('gd', 'Ground distance', 'gdctl', function (m) { setGd(state.gd - m); }, function (m) { setGd(state.gd + m); }, function () { state.gd = DEF.gd; });
   stepRow('alt', 'Altitude', 'altctl', function (m) { setAlt(state.alt - 500 * m); }, function (m) { setAlt(state.alt + 500 * m); }, function () { state.alt = DEF.alt; });
   stepRow('traffic', 'Other aircraft', 'traffic', function (m) { state.traffic = Math.max(0, state.traffic - m); changed(); },
-    function (m) { state.traffic = Math.min(150, state.traffic + m); changed(); }, function () { state.traffic = DEF.traffic; });
+    function (m) { state.traffic = Math.min(MAX_TRAFFIC, state.traffic + m); changed(); }, function () { state.traffic = DEF.traffic; });
   host.lastElementChild.classList.add('nobot');
   // Channel
   host = el('chanControls');

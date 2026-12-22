@@ -24,7 +24,7 @@
   var SPEEDS = [6, 12, 24];           // seconds per revolution on screen (slow motion)
   var SPEED_NOM = 1;                  // index into SPEEDS (12 s)
   var EXAG15 = 1.7;                  // pattern drawing only: 15 Hz lobe drawn 1.7x deeper so its directivity is easy to see
-  var PWR_NOM = 1000, PWR_MAX = 1250;  // transponder peak power (W); 1000 W is typical
+  var PWR_NOM = 3500, PWR_MAX = 4500;  // transponder peak power (W); 3500 W is typical
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the TACAN, as in the original sim
   var COLORS = { s15: '#1A9940', s135: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', nrb: '#B8860B', ident: '#7C3AED',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
@@ -47,7 +47,7 @@
     nrb: '<b>NRB, North Reference Burst.</b> A coded group of pulses produced by the transponder and sent once per revolution, when the maximum of the 15 Hz pattern points east. It marks 0° on the graph. The receiver measures the 15 Hz phase from it.',
     arb: '<b>ARB, Auxiliary Reference Bursts.</b> Coded groups of pulses produced by the transponder and sent every 40° of rotation after the NRB, eight per revolution, each when a 135 Hz maximum points east. The receiver measures the 135 Hz phase from them.',
     xpdr: '<b>Transponder adjustments.</b> The transponder produces the pulses, including the North Reference Bursts (NRBs) and Auxiliary Reference Bursts (ARBs), and the identification. Only its transmit side is shown; the receive side is there for DME (Distance Measuring Equipment), which this simulation does not cover. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal.',
-    c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 1000 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
+    c_pwr: '<b>Peak Power.</b> Transponder peak pulse power; 3500 W is typical. It sets the strength of every pulse, so the whole radiation pattern and the received signal grow or shrink together. The 15 Hz and 135 Hz modulation depths are ratios, so they and the bearing do not change. At 0 W nothing is radiated and the indicator flags.',
     simadj: '<b>Simulation adjustments.</b> Controls for watching the simulation: start, stop, slow down or step the rotating pattern. They are not equipment settings.',
     txadj: '<b>Antenna adjustments.</b> The rotating antenna produces the 15 Hz and 135 Hz modulation. <b>Except for Azimuth Alignment, these adjustments are not available on real equipment.</b> They are here so you can see how each part of the signal affects bearing. Equipment agnostic adjustments. Each value is relative to nominal; orange means it has been moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     rotate: '<b>Antenna rotation.</b> Starts and stops the rotating pattern. A real TACAN turns 15 times a second (900 RPM, revolutions per minute); here it is slowed down so you can follow it.',
@@ -87,7 +87,7 @@
 
   // ---- State -------------------------------------------------------------
   var CONTROLS = [
-    { key: 'pwr', name: 'Peak Power', tip: 'c_pwr', min: 0, max: PWR_MAX, step: 50, nominal: PWR_NOM, xpdr: true,
+    { key: 'pwr', name: 'Peak Power', tip: 'c_pwr', min: 0, max: PWR_MAX, step: 100, nominal: PWR_NOM, xpdr: true,
       fmt: function (v) { return v.toFixed(0) + ' W' + (v > 0 ? ' (' + (v >= PWR_NOM ? '+' : '') + (10 * Math.log10(v / PWR_NOM)).toFixed(1) + ' dB)' : ''); } },
     { key: 'm15', name: '15 Hz Mod %', tip: 'c_m15', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
     { key: 'm135', name: '135 Hz Mod %', tip: 'c_m135', min: 0, max: 40, step: 1, nominal: 21, fmt: function (v) { return v.toFixed(0) + ' %'; } },
