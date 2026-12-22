@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Jersey+15&family=Poppins:wght@300;800&family=Press+Start+2P&family=Russo+One&family=Saira+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="brandbar">
@@ -22,9 +22,10 @@
 </header>
 
 <main class="hangar">
-  <div class="cabinet" id="cabinet">
+  <div class="cabinet fine" id="cabinet" aria-busy="true">
     <div class="stage" id="stage">
       <canvas id="screen" width="960" height="600" role="img" aria-label="View from the cockpit, with airspeed, attitude, course needles, altimeter and heading gauges below the windscreen"></canvas>
+      <p class="wait">Loading…</p>
 
       <div class="hud" id="hud" hidden>
         <p class="score">Score <b id="hudScore">0</b></p>
@@ -43,6 +44,7 @@
           <li><canvas id="how3" width="58" height="58" aria-hidden="true"></canvas><span>Both centered?<br>Let go. You're on path.</span></li>
         </ul>
         <p class="keys"><span id="keysHow">The arrows work like a yoke: ▼ pulls back to climb, ▲ pushes forward to descend.</span> <span class="haskeys"><kbd>P</kbd> pauses, <kbd>R</kbd> restarts.</span> Power, flaps and flare are automatic. Leave a needle against the edge for five seconds and you crash.</p>
+        <p class="max">Max points: <span id="maxPts">10,000</span>. Good luck!</p>
         <p class="acts"><button type="button" class="go" id="startBtn">Start approach</button>
         <button type="button" id="scoresBtn">High scores</button></p>
       </section>
@@ -90,7 +92,7 @@
     <div class="bar">
       <button type="button" id="soundBtn" aria-pressed="true">Sound: On</button>
       <button type="button" id="yokeBtn" aria-pressed="false">Climb key: ▼</button>
-      <button type="button" id="lookBtn">Graphics: 16-bit</button>
+      <button type="button" id="lookBtn">Graphics: 32-bit</button>
       <button type="button" id="pauseBtn" disabled>Pause (P)</button>
       <button type="button" id="restartBtn" disabled>Restart (R)</button>
       <button type="button" id="fullBtn">Full screen</button>
@@ -104,6 +106,6 @@
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 <script src="look32.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

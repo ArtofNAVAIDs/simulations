@@ -1132,9 +1132,11 @@
     if (pref.look === 16) want32 = false;
   } catch (e) { /* storage blocked */ }
   buildPanel(); drawPrefs(); loadScores();
+  $('maxPts').textContent = (PTS_CLEAR + PTS_CLOUD + PTS_LAND).toLocaleString('en-US');
   setLook(want32);
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 12px B612'), document.fonts.load('700 12px B612')]).then(function () { if (look32) { look32.repaint(); draw(flight); } }, function () { /* keeps the fallback lettering */ });
   if (window.ResizeObserver) new ResizeObserver(sizeCanvas).observe(canvas); else addEventListener('resize', sizeCanvas);
+  $('cabinet').removeAttribute('aria-busy'); // everything works now, so show it
   show('title'); draw(flight); sizeCanvas();
   requestAnimationFrame(function (t) { last = t; frame(t); });
 
