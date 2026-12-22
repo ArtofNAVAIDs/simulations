@@ -11,12 +11,12 @@
   var LESSONS = [
     { title: 'How the receiver finds the radial', steps: [
       { t: '.pattern', h: 'Think of a lighthouse', p: 'Picture a lighthouse at night. A flash that everyone sees at the same instant marks the moment the beam points north. The turning beam then reaches you later, depending on where you are. Time that delay and you know your direction from the lighthouse.</p><p>A CVOR (Conventional Very High Frequency Omnidirectional Range) works the same way. The flash is the <b>30 Hz reference</b>. The turning beam is the <b>30 Hz variable</b>. The delay between them is the <b>radial</b>.', reset: true },
-      { t: ['#rotBtn', 'ctl:rot', '.pattern', '#story'], h: 'The flash: the reference', p: 'Switch <b>Pattern rotation</b> to <b>OFF</b>, then press <b>↺</b> on <b>Step rotation</b> so it reads <b>ρ = 135°</b>. The teal arrow, the strong side of the pattern, now points to magnetic north. The outer ring glows green and box 1 lights up: the reference is at its peak, and every aircraft gets it at this same instant.' },
-      { t: ['ctl:rot', '.pattern', '#story'], h: 'The beam: the variable', p: 'The aircraft is east of the VOR, on the 090° radial. Hold <b>▶</b> on <b>Step rotation</b> until it reads <b>ρ = 225°</b>. The strong side has turned a quarter of a circle and now points at the aircraft. The signal there is at its strongest, so a blue ring appears and box 3 lights up: this is the variable peak.' },
-      { t: ['#story', '.graph', '.readouts'], h: 'The delay is the radial', p: 'The variable peaked a quarter turn after the reference. A quarter of 360° is 90°, so the variable <b>lags 90°</b> and the aircraft is on the <b>090° radial</b>. The graph shows the same thing: the blue wave is the green wave moved 90° to the right. The receiver does nothing more than measure that lag.' },
-      { t: ['.anglebar', '.graph', '.readouts'], h: 'Move the aircraft', p: 'Use <b>◀ ▶</b> beside the radial, or drag the aircraft, to the <b>180° radial (S)</b>. The green wave has not moved, because the reference is the same everywhere. The blue wave has: it now lags 180°. Try the <b>000° radial (N)</b> as well. There the two waves lie on top of each other, because there is no delay.' },
+      { t: ['#rotBtn', 'ctl:rot', '.pattern', '#story'], zone: [{ at: '#story > :nth-child(1)' }], h: 'The flash: the reference', p: 'Switch <b>Pattern rotation</b> to <b>OFF</b>, then press <b>↺</b> on <b>Step rotation</b> so it reads <b>ρ = 135°</b>. The teal arrow, the strong side of the pattern, now points to magnetic north. The outer ring glows green and box 1 lights up: the reference is at its peak, and every aircraft gets it at this same instant.' },
+      { t: ['ctl:rot', '.pattern', '#story'], zone: [{ at: '#story > :nth-child(3)' }], h: 'The beam: the variable', p: 'The aircraft is east of the VOR, on the 090° radial. Hold <b>▶</b> on <b>Step rotation</b> until it reads <b>ρ = 225°</b>. The strong side has turned a quarter of a circle and now points at the aircraft. The signal there is at its strongest, so a blue ring appears and box 3 lights up: this is the variable peak.' },
+      { t: ['#story', '.graph', '.readouts'], zone: [{ at: '#graphCanvas', box: [4, 4, 44, 11], label: 'Lag' }, { at: '#rdVar' }, { at: '#rdInd' }], h: 'The delay is the radial', p: 'The variable peaked a quarter turn after the reference. A quarter of 360° is 90°, so the variable <b>lags 90°</b> and the aircraft is on the <b>090° radial</b>. The graph shows the same thing: the blue wave is the green wave moved 90° to the right. The receiver does nothing more than measure that lag.' },
+      { t: ['.anglebar', '.graph', '.readouts'], zone: [{ at: '#rdVar' }, { at: '#rdInd' }], h: 'Move the aircraft', p: 'Use <b>◀ ▶</b> beside the radial, or drag the aircraft, to the <b>180° radial (S)</b>. The green wave has not moved, because the reference is the same everywhere. The blue wave has: it now lags 180°. Try the <b>000° radial (N)</b> as well. There the two waves lie on top of each other, because there is no delay.' },
       { t: ['#grSwitch', '#rotBtn', '.graph'], h: 'Where the waves come from', p: 'Press <b>Signal path</b> on the graph and switch <b>Pattern rotation</b> back <b>ON</b>. Follow the vertical line from top to bottom:</p><p>The <b>carrier</b> and the <b>sidebands</b> are two separate feeds. The 9960 Hz FM (frequency modulated) subcarrier amplitude modulates the carrier in the transmitter, and it holds the reference: its cycles bunch together and spread apart. The goniometer supplies the two sidebands separately. One is largest when the other is zero, which is what turns the pattern. The two feeds combine in space. At the <b>aircraft</b>, the carrier swells and shrinks as the pattern turns. The <b>receiver</b> then recovers the two 30 Hz waves and compares them.' },
-      { t: ['#quadBtn', '.graph', '.ind'], h: 'Take the variable away', p: 'Switch the <b>90° Quad Piece</b> to <b>ON</b>. Both sidebands are still being made, but they now reach the carrier 90° out of RF (radio frequency) phase. The signal at the aircraft stops swelling at 30 Hz, the blue wave goes flat, and the indicator shows its flag. The reference is still perfect, but one signal alone cannot give a radial. Switch the quad piece back to <b>OFF</b>.' }
+      { t: ['#quadBtn', '.graph', '.ind'], zone: [{ at: '#indCanvas', box: [35, 59, 11, 10], label: 'Flag', dark: true }], h: 'Take the variable away', p: 'Switch the <b>90° Quad Piece</b> to <b>ON</b>. Both sidebands are still being made, but they now reach the carrier 90° out of RF (radio frequency) phase. The signal at the aircraft stops swelling at 30 Hz, the blue wave goes flat, and the indicator shows its flag. The reference is still perfect, but one signal alone cannot give a radial. Switch the quad piece back to <b>OFF</b>.' }
     ] }
   ];
   var el = function (id) { return document.getElementById(id); };
@@ -33,13 +33,15 @@
     if (n && n.classList && n.classList.contains('txtoggle')) n = n.closest('.txon') || n;
     return n;
   }
-  function clearHl() { hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); hls = []; }
+  function clearHl() { if (window.ZoneBox) ZoneBox.clear(); hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); hls = []; }
   function place() {   // keep the panel off the highlighted elements: use the side that covers the least of them
     panel.classList.remove('left', 'mid');
     if (!hls.length || window.innerWidth <= 720) return;
     function covered() {
       var b = panel.getBoundingClientRect();
-      return hls.reduce(function (sum, n) {
+      // a tile that holds a labeled zone box counts as just the box
+      var see = hls.filter(function (n) { return !n.classList.contains('has-zone'); }).concat([].slice.call(document.querySelectorAll('.zonebox')));
+      return see.reduce(function (sum, n) {
         var a = n.getBoundingClientRect();
         return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       }, 0);
@@ -66,6 +68,7 @@
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
     hls = [].concat(s.t).map(target).filter(Boolean);
     hls.forEach(function (n) { n.classList.add('lesson-hl'); });
+    if (window.ZoneBox) ZoneBox.show(s.zone);
     if (hls[0]) {
       var r = hls[0].getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) hls[0].scrollIntoView({ block: window.innerWidth <= 720 ? 'start' : 'center', behavior: 'smooth' });

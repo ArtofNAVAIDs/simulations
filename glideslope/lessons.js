@@ -7,46 +7,51 @@
   'use strict';
   var REF = 'Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures before making any adjustment.';
 
+  // Box for the zone lists below. The capture point line is only drawn for the capture effect array.
+  function cp(box, label) {
+    return function () { return document.querySelector('input[name="array"][value="ce"]').checked ? { at: '#patternCanvas', box: box, label: label } : null; };
+  }
+
   // target: CSS selector, or "ctl:<key>" for a control row (antenna heights are hL, hM, hU)
   // nr: true = the lesson uses the null reference array. ce: true on a step = that step uses capture effect.
   var LESSONS = [
     { title: 'Measuring the Glide Slope', nr: true, steps: [
-      { t: '.cdi', h: 'Microamps in the air', p: 'In the air there is no PIR. The aircraft CDI and flight inspection work in <b>microamps (µA)</b> of needle current. On the path the needle is centered (0 µA). <b>75 µA</b> is half scale and marks the edges of the path width; <b>150 µA</b> is full scale.', reset: true },
+      { t: '.cdi', zone: [{ at: '#cdiCanvas', box: [44, 24, 12, 51], label: 'Scale', dark: true }], h: 'Microamps in the air', p: 'In the air there is no PIR. The aircraft CDI and flight inspection work in <b>microamps (µA)</b> of needle current. On the path the needle is centered (0 µA). <b>75 µA</b> is half scale and marks the edges of the path width; <b>150 µA</b> is full scale.', reset: true },
       { t: '.anglebar', h: 'Move below the path', p: 'Press <b>▼</b> until the angle box reads <b>2.65° (Below, 150) · 75 µA</b>.' },
-      { t: ['.cdi', '#uaVal'], h: 'The lower 75 µA point', p: '<b>CDI current</b> reads <b>75 µA U</b>: the needle is half way up, telling the pilot to fly up. This is the bottom edge of the path width.' },
+      { t: ['.cdi', '#uaVal'], zone: [{ at: '#cdiCanvas', box: [44, 24, 12, 51], label: 'Scale', dark: true }, { at: '#uaVal' }], h: 'The lower 75 µA point', p: '<b>CDI current</b> reads <b>75 µA U</b>: the needle is half way up, telling the pilot to fly up. This is the bottom edge of the path width.' },
       { t: ['#paVal', '#cwVal', '#symVal'], h: 'What flight check reports', p: 'Below the CDI are the numbers flight inspection reports: the <b>Path Angle</b> (compared with the <b>Commissioned Angle</b>), the <b>Envelope Width</b> between the two 75 µA points (0.70° on every glide slope), and <b>Symmetry</b>, the lower half of the width as a percent of the whole.' },
       { t: '#sbpVal', h: 'Structure below path', p: '<b>SBP</b> is the highest angle below the path where the fly-up signal reaches <b>190 µA</b>, more than full scale. Nominal here is about <b>2.08°</b>, 69% of the path angle. It shows that an aircraft well below the path gets a strong fly-up signal. Step down to <b>2.05°</b>: CDI current reads about <b>196 µA U</b>, just past the 190 µA point. The needle stops at full scale, but the current keeps rising.' },
       { t: '.anglebar', h: 'Try above the path', p: 'Step up to <b>3.35° (Above, 90) · 75 µA</b>. CDI current reads <b>75 µA D</b> and the needle drops below center: fly down.' }
     ] },
     { title: 'Path envelope and path sector', nr: true, steps: [
-      { t: '.pattern', h: 'Two different widths', p: 'Two widths are easy to mix up. The <b>path sector</b> (light purple wedge, dash-dot lines) runs from full-scale fly-up to full-scale fly-down, <b>150 µA</b> each side. The <b>path envelope</b> (darker wedge, dotted lines) runs between the two <b>75 µA</b> points.', reset: true },
+      { t: '.pattern', zone: [{ at: '#patternCanvas', box: [64, 30, 19, 27], label: 'Sector and envelope' }], h: 'Two different widths', p: 'Two widths are easy to mix up. The <b>path sector</b> (light purple wedge, dash-dot lines) runs from full-scale fly-up to full-scale fly-down, <b>150 µA</b> each side. The <b>path envelope</b> (darker wedge, dotted lines) runs between the two <b>75 µA</b> points.', reset: true },
       { t: ['#cwVal', '#secVal'], h: 'What flight inspection reports', p: 'The <b>Envelope Width</b> reads <b>0.70°</b>: this is what flight inspection means by \u201cwidth\u201d, and it is standard for all glide slopes. The <b>Sector Width</b> is about <b>1.4°</b>, twice as wide. It is not reported. Flight inspection uses the 75 µA points because they are more linear and repeatable.' },
       { t: ['.anglebar', '#uaVal'], h: 'Find the sector edge', p: 'Step down to <b>2.30°</b>. CDI current is about <b>150 µA U</b>: full-scale fly-up, the bottom of the path sector. The bottom of the envelope is at <b>2.65°</b> (75 µA). Sideband power sets both widths: you will change it in the next lesson.' }
     ] },
     { title: 'Power: RF level and sideband amplitude', nr: true, steps: [
-      { t: ['ctl:csbPwr', 'ctl:sboPwr', '#monTile'], h: 'RF level', p: 'Press <b>▼</b> on <b>RF Level</b> to <b>80%</b> (shift-click steps ×10). Sideband Amplitude follows it to 80%: like most modern transmitters, the SBO tracks the CSB to keep the power ratio, so the path angle, the width and the CDI do not change. The Monitor <b>RF Level</b> reads <b>89.4</b> (detected voltage for 80% power) and alarms low. Press <b>↺</b> on RF Level.', reset: true },
+      { t: ['ctl:csbPwr', 'ctl:sboPwr', '#monTile'], zone: [{ at: '#mv-rf' }], h: 'RF level', p: 'Press <b>▼</b> on <b>RF Level</b> to <b>80%</b> (shift-click steps ×10). Sideband Amplitude follows it to 80%: like most modern transmitters, the SBO tracks the CSB to keep the power ratio, so the path angle, the width and the CDI do not change. The Monitor <b>RF Level</b> reads <b>89.4</b> (detected voltage for 80% power) and alarms low. Press <b>↺</b> on RF Level.', reset: true },
       { t: '#cwVal', h: 'Width', p: '<b>Envelope Width</b> reads <b>0.70°</b>, the standard width for every glide slope: the angle between the two 75 µA points.' },
       { t: ['ctl:sboPwr', '#cwVal'], h: 'More SBO narrows the path', p: 'Press <b>▲</b> on Sideband Amplitude (shift-click steps ×10) to <b>130%</b>. The Envelope Width drops to about <b>0.61°</b>, the Sector Width to about <b>1.24°</b>, and the blue SBO lobes grow. The path angle does not move.' },
-      { t: ['.anglebar', '#uaVal'], h: 'More current at the old 75 µA point', p: 'Move to <b>2.65° (Below, 150)</b>. CDI current is now about <b>86 µA</b>: more SBO means more DDM for the same angle, so the needle is more sensitive and SBP rises to about 2.20°. In the Monitor, <b>Path Width</b> (nominally 0.175/150) reads high and alarms at 125% sideband power. Less SBO does the opposite and widens the path. Press <b>↺</b> on Sideband Amplitude when done.' }
+      { t: ['.anglebar', '#uaVal'], zone: [{ at: '#uaVal' }, { at: '#mv-wid' }], h: 'More current at the old 75 µA point', p: 'Move to <b>2.65° (Below, 150)</b>. CDI current is now about <b>86 µA</b>: more SBO means more DDM for the same angle, so the needle is more sensitive and SBP rises to about 2.20°. In the Monitor, <b>Path Width</b> (nominally 0.175/150) reads high and alarms at 125% sideband power. Less SBO does the opposite and widens the path. Press <b>↺</b> on Sideband Amplitude when done.' }
     ] },
     { title: 'Modulations: SDM and modulation balance', nr: true, steps: [
-      { t: 'ctl:sdm', h: 'SDM', p: 'SDM is set to 80% on the glide slope. Raise it to <b>84%</b>: the scope trace grows and the Monitor shows <b>SDM ALARM HIGH</b>, but the path angle stays 3.00°. Press <b>↺</b>.', reset: true },
-      { t: '.scope', h: 'The balanced CSB', p: 'With <b>Test Input: Course CSB</b>, the scope shows the 90 Hz and 150 Hz tones together with their mirror image. When the tones are balanced, the inner lobes just touch (kiss) on the center line.' },
-      { t: 'ctl:ddm', h: 'Too much 150 Hz', p: 'Press <b>▲</b> on Modulation Balance 15 times, to <b>+0.015/150</b>. The scope shows an <b>over-kissed</b> pattern.' },
-      { t: ['#paVal', '#monTile'], h: 'The path has moved up', p: 'The <b>Path Angle</b> rises to about <b>3.06°</b>: with extra 150 Hz everywhere, the aircraft must be higher before the tones balance. In the Monitor, Path Angle reads +0.015 (alarm at 0.025), and Path Width rises by the same 0.015, because the width monitor also sees the CSB modulation balance. Always check the path angle first to find the root cause.' },
-      { t: 'ctl:ddm', h: 'Too much 90 Hz', p: 'Press <b>▼</b> until the value passes zero toward 90. The scope shows a gap between the inner lobes (<b>under-kissed</b>) and the path angle drops. Press <b>↺</b> to return to nominal.' }
+      { t: 'ctl:sdm', zone: [{ at: '#mv-sdm' }], h: 'SDM', p: 'SDM is set to 80% on the glide slope. Raise it to <b>84%</b>: the scope trace grows and the Monitor shows <b>SDM ALARM HIGH</b>, but the path angle stays 3.00°. Press <b>↺</b>.', reset: true },
+      { t: '.scope', zone: [{ at: '#scopeCanvas', box: [34, 30, 32, 40], label: 'Inner lobes', dark: true }], h: 'The balanced CSB', p: 'With <b>Test Input: Course CSB</b>, the scope shows the 90 Hz and 150 Hz tones together with their mirror image. When the tones are balanced, the inner lobes just touch (kiss) on the center line.' },
+      { t: 'ctl:ddm', zone: [{ at: '#scopeCanvas', box: [34, 30, 32, 40], label: 'Inner lobes', dark: true }], h: 'Too much 150 Hz', p: 'Press <b>▲</b> on Modulation Balance 15 times, to <b>+0.015/150</b>. The scope shows an <b>over-kissed</b> pattern.' },
+      { t: ['#paVal', '#monTile'], zone: [{ at: '#paVal' }, { at: '#mv-aln' }], h: 'The path has moved up', p: 'The <b>Path Angle</b> rises to about <b>3.06°</b>: with extra 150 Hz everywhere, the aircraft must be higher before the tones balance. In the Monitor, Path Angle reads +0.015 (alarm at 0.025), and Path Width rises by the same 0.015, because the width monitor also sees the CSB modulation balance. Always check the path angle first to find the root cause.' },
+      { t: 'ctl:ddm', zone: [{ at: '#scopeCanvas', box: [34, 30, 32, 40], label: 'Inner lobes', dark: true }], h: 'Too much 90 Hz', p: 'Press <b>▼</b> until the value passes zero toward 90. The scope shows a gap between the inner lobes (<b>under-kissed</b>) and the path angle drops. Press <b>↺</b> to return to nominal.' }
     ] },
     { title: 'Phasing: SBO phase', nr: true, steps: [
       { t: '.anglebar', h: 'Move to the lower 75 µA point', p: 'Press <b>▼</b> until the angle box reads <b>2.65° (Below, 150) · 75 µA</b>. CDI current reads <b>75 µA U</b>.', reset: true },
       { t: 'ctl:sboPhase', h: 'Move the SBO phase', p: 'Press <b>▲</b> on SBO Phase to <b>+30°</b> (shift-click steps ×10). CDI current drops to about <b>65 µA</b> and SBP drops to about 1.93°: only the part of the SBO in phase with the CSB makes DDM. Try <b>−30°</b>: it drops the same amount.' },
-      { t: '#cwVal', h: 'Misphase widens the path', p: 'At ±30° the width grows to about <b>0.81°</b> and the Monitor Path Width drops to about 0.152 (PRE LOW). A misphased glide slope needs more sideband power to get a normal 0.70° width, and more power means more energy reflected from terrain and objects. Flight inspection advances and delays the SBO on purpose in the dephase run (lesson 7). Press <b>↺</b> to restore.' }
+      { t: '#cwVal', zone: [{ at: '#cwVal' }, { at: '#mv-wid' }], h: 'Misphase widens the path', p: 'At ±30° the width grows to about <b>0.81°</b> and the Monitor Path Width drops to about 0.152 (PRE LOW). A misphased glide slope needs more sideband power to get a normal 0.70° width, and more power means more energy reflected from terrain and objects. Flight inspection advances and delays the SBO on purpose in the dephase run (lesson 7). Press <b>↺</b> to restore.' }
     ] },
     { title: 'Quadrature and far field phasing', nr: true, steps: [
       { t: '.quad', h: 'Put the SBO in quadrature', p: 'Check <b>Quadrature</b>. The SBO is now 90° from the CSB, so none of it adds to DDM. This condition produces <b>HMI</b>, Hazardous Misleading Information: the needle is centered at every angle. On a real facility it is only done with the facility out of service.', reset: true },
       { t: ['.anglebar', '#uaVal'], h: 'The needle is centered everywhere', p: 'Step the observation point up and down. CDI current stays near <b>0 µA</b>, and the blue SBO phasors disappear.' },
-      { t: ['.pattern', '.lcd'], h: 'The far field phasing point', p: 'The <b>PIR</b> sits on the ground at the <b>far field phasing point</b>, on the extended centerline in front of the mast. With normal radiation it reads a large 150 Hz value. In quadrature it reads only the CSB and the small part of the SBO that is still in phase with it.' },
+      { t: ['.pattern', '.lcd'], zone: [{ at: '#patternCanvas', box: [75, 82, 24, 11], label: 'PIR' }, { at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'The far field phasing point', p: 'The <b>PIR</b> sits on the ground at the <b>far field phasing point</b>, on the extended centerline in front of the mast. With normal radiation it reads a large 150 Hz value. In quadrature it reads only the CSB and the small part of the SBO that is still in phase with it.' },
       { t: ['#ffRef', '#ffNote'], h: 'The facility reference', p: 'The PIR reads <b>0.004/150</b>, matching the facility <b>reference</b>. The reference and its limits were set during the flight check SBO advance and delay run, when phasing was optimized to the CSB. The limits are the PIR readings with the SBO advanced and delayed by the phasing tolerance.' },
-      { t: ['ctl:sboPhase', '.lcd'], h: 'A phasing error', p: 'With Quadrature still checked, press <b>▲</b> on SBO Phase to <b>+10°</b>. The PIR moves to about <b>0.086/150</b>, outside the limits: the phasing is off. Press <b>↺</b> to restore it, then uncheck Quadrature. Capture effect far field phasing is in lesson 12.' }
+      { t: ['ctl:sboPhase', '.lcd'], zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'A phasing error', p: 'With Quadrature still checked, press <b>▲</b> on SBO Phase to <b>+10°</b>. The PIR moves to about <b>0.086/150</b>, outside the limits: the phasing is off. Press <b>↺</b> to restore it, then uncheck Quadrature. Capture effect far field phasing is in lesson 12.' }
     ] },
     { title: 'Dephase runs (null reference)', nr: true, steps: [
       { t: ['#cwVal', '#symVal'], h: 'Flight inspection dephase', p: 'During flight inspection the SBO is advanced and then delayed <b>30°</b> from its normal phase, and the width is measured each time. On a null reference system the SBO phase is a transmitter function: use <b>SBO Phase</b> in Transmitter adjustments. Nominal <b>Envelope Width</b> is <b>0.70°</b>.', reset: true },
@@ -55,7 +60,7 @@
       { t: ['ctl:sboPhase', '#cwVal'], h: 'A misphased system', p: 'Set SBO Phase to <b>+10°</b>, as if the system had drifted 10° out of phase. The width barely moves (about <b>0.71°</b>), so a normal check would not catch it. Now dephase from there: <b>+40°</b> (a 30° advance) gives about <b>0.92°</b>, but <b>−20°</b> (a 30° delay) gives only about <b>0.75°</b>. Unequal widths, an unsymmetrical dephase, tell you the phasing needs attention. Press <b>Reset all adjustments</b> when done.' }
     ] },
     { title: 'Antenna heights and path angle', nr: true, steps: [
-      { t: '.pattern', h: 'The image array', p: 'The glide slope uses the ground in front of the mast as part of the antenna. Each antenna and its reflection (its image) form lobes in elevation. The lower antenna (about 14 ft) carries the CSB, with its maximum near 3°; the upper antenna (about 28 ft) carries the SBO, with a null at 3°.', reset: true },
+      { t: '.pattern', zone: [{ at: '#patternCanvas', box: [2, 77, 10, 12], label: 'Antennas' }], h: 'The image array', p: 'The glide slope uses the ground in front of the mast as part of the antenna. Each antenna and its reflection (its image) form lobes in elevation. The lower antenna (about 14 ft) carries the CSB, with its maximum near 3°; the upper antenna (about 28 ft) carries the SBO, with a null at 3°.', reset: true },
       { t: 'ctl:hU', h: 'Raise the upper antenna', p: 'Press <b>▲</b> on <b>Upper antenna height</b> to <b>+12 in</b> (shift-click steps ×10). Raising an antenna lowers its nulls, so the SBO null, and the <b>Path Angle</b>, drop to about <b>2.90°</b>. The Monitor stays <b>Normal</b>: it samples the signals at the antennas, so it cannot see an antenna that has moved. Height errors and ground plane changes show up on flight inspection, not on the monitor or at the far field phasing point.' },
       { t: ['ctl:hL', '#symVal'], h: 'The lower antenna and symmetry', p: 'Press <b>↺</b> on the upper antenna, then raise the <b>Lower antenna height</b> <b>24 in</b>. The path angle stays at 3.00°: in a null reference system it is set by the SBO (upper) antenna. What changes is <b>Symmetry</b>, to about <b>52%</b>. Symmetry is the lower half of the path width (from the lower 75 µA point up to the path angle) as a percent of the whole width: <b>50%</b> means the 75 µA points sit equally above and below the path. The lower (CSB) antenna shapes the CSB around the path, so its height sets symmetry. Press <b>↺</b> when done.' }
     ] },
@@ -70,19 +75,19 @@
     { title: 'Array types and capture effect', steps: [
       { t: '.config', h: 'Sideband reference', p: 'Choose <b>Sideband reference</b>. The antennas drop to about 7 ft and 21 ft. The SBO feeds both antennas 180° apart, so its two patterns cancel at the path angle. The lower antennas need less ground plane in front of the mast.', reset: true },
       { t: '.config', h: 'Capture effect', p: 'Choose <b>Capture effect</b>. Three antennas at about 14, 28 and 42 ft shape the course CSB and SBO so very little energy goes below about 1°, where uneven terrain would reflect it. The red clearance pattern fills in those low angles.' },
-      { t: '.pattern', h: 'The capture point', p: 'The gold <b>CP</b> line at 1.7° marks where the course and clearance carriers are equal. Above it the receiver is captured by the course; below it by the clearance, which carries 150 Hz only for a strong fly-up signal.' },
-      { t: '.vectors', h: 'Cross the capture point', p: 'Step down below <b>1.7°</b>. The phasors switch to the clearance (red), and CDI current reads several hundred µA fly-up (about <b>575 µA U</b> at 1.50°), far past full scale.' },
+      { t: '.pattern', zone: [cp([86, 57, 13.5, 8], 'CP')], h: 'The capture point', p: 'The gold <b>CP</b> line at 1.7° marks where the course and clearance carriers are equal. Above it the receiver is captured by the course; below it by the clearance, which carries 150 Hz only for a strong fly-up signal.' },
+      { t: '.vectors', zone: [{ at: '#vectorCanvas', box: [6, 4, 36, 92], label: 'CSB and SBO' }], h: 'Cross the capture point', p: 'Step down below <b>1.7°</b>. The phasors switch to the clearance (red), and CDI current reads several hundred µA fly-up (about <b>575 µA U</b> at 1.50°), far past full scale.' },
       { t: '#txSwitch', h: 'The clearance transmitter', p: 'Select <b>CLR</b> and switch the <b>CLR Transmitter</b> to <b>OFF</b>. Below 1.7° the fly-up signal now comes only from the weak course signal. Turn it back on (or press <b>Reset all adjustments</b>).' }
     ] },
     { title: 'Distribution unit (APCU / DU)', steps: [
       { t: ['.config', '#antv-d'], h: 'The distribution unit', p: 'Choose <b>Sideband reference</b>, then press <b>Distribution</b> in Antenna adjustments. The distribution unit splits the SBO equally between the lower and upper antennas, 180° apart, and sends the CSB to the lower antenna only. Most are fixed at the factory; here the ratios are adjustable, as on systems with power dividers, so you can see what each one does.', reset: true },
-      { t: ['ctl:dsboLU', '#paVal', '#monTile'], h: 'An unequal SBO split', p: 'Raise <b>SBO L:U</b> to <b>1.0 dB</b>. With unequal SBO the sideband null moves: the <b>Path Angle</b> drops to about <b>2.88°</b> and the Monitor Path Angle alarms. Unlike an antenna height error, the integral monitor sees this, because it samples the signals at the antennas. Sideband reference systems are the most sensitive to this. Press <b>↺</b> when done.' },
+      { t: ['ctl:dsboLU', '#paVal', '#monTile'], zone: [{ at: '#paVal' }, { at: '#mv-aln' }], h: 'An unequal SBO split', p: 'Raise <b>SBO L:U</b> to <b>1.0 dB</b>. With unequal SBO the sideband null moves: the <b>Path Angle</b> drops to about <b>2.88°</b> and the Monitor Path Angle alarms. Unlike an antenna height error, the integral monitor sees this, because it samples the signals at the antennas. Sideband reference systems are the most sensitive to this. Press <b>↺</b> when done.' },
       { t: ['.config', 'ctl:dcsbLM'], ce: true, h: 'Capture effect ratios', p: 'On a capture effect system the DU sets three ratios: CSB lower to middle 4:1 (6 dB), SBO middle to upper 4:1 (6 dB), and SBO lower to upper 1:1 (0 dB). Phase is not adjusted in the DU, only with the antenna phasers. Try each ratio and watch the path angle, the widths and the CP line. Press <b>Reset all adjustments</b> when done.' }
     ] },
     { title: 'Capture effect: far field phasing and dephase runs', steps: [
       { t: ['.config', '#ffCfgRow'], ce: true, reset: true, h: 'Far field phasing: Lower to middle', p: 'A capture effect glide slope is far field phased one antenna pair at a time, with the clearance off. Choose <b>Capture effect</b> (or press the button below). Select <b>CLR</b> and switch the <b>CLR Transmitter</b> to <b>OFF</b>, then select <b>CRS</b> again, check <b>Quadrature</b>, then set <b>Phasing pair</b> to <b>Lower to middle</b>: CSB goes to the lower antenna only, SBO to the middle antenna, and the upper antenna is dummy loaded. The PIR reads <b>0.004/150</b>, this pair\'s reference.' },
-      { t: ['ctl:pL', '.lcd'], ce: true, h: 'The lower antenna phaser', p: 'CSB to SBO phase is set at the transmitter, at the <b>middle antenna thruline</b> (adjusted for 0.000 DDM), so in the field the <b>Lower antenna phaser</b> is adjusted for the PIR reference. Press <b>▲</b> on it to <b>+10°</b>: the PIR moves outside the limits. Press <b>↺</b> to bring it back to the reference.' },
-      { t: ['#ffCfgRow', 'ctl:pU', '.lcd'], ce: true, h: 'Lower to upper', p: 'Set <b>Phasing pair</b> to <b>Lower to upper</b>: CSB to the lower, SBO to the upper, middle dummy loaded. This pair has its own reference, <b>0.014/150</b>: the two references usually differ. The <b>Upper antenna phaser</b> is adjusted for it. The middle antenna phaser is not used for far field phasing. Press <b>Reset all adjustments</b> before the dephase runs.' },
+      { t: ['ctl:pL', '.lcd'], ce: true, zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'The lower antenna phaser', p: 'CSB to SBO phase is set at the transmitter, at the <b>middle antenna thruline</b> (adjusted for 0.000 DDM), so in the field the <b>Lower antenna phaser</b> is adjusted for the PIR reference. Press <b>▲</b> on it to <b>+10°</b>: the PIR moves outside the limits. Press <b>↺</b> to bring it back to the reference.' },
+      { t: ['#ffCfgRow', 'ctl:pU', '.lcd'], ce: true, zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'Lower to upper', p: 'Set <b>Phasing pair</b> to <b>Lower to upper</b>: CSB to the lower, SBO to the upper, middle dummy loaded. This pair has its own reference, <b>0.014/150</b>: the two references usually differ. The <b>Upper antenna phaser</b> is adjusted for it. The middle antenna phaser is not used for far field phasing. Press <b>Reset all adjustments</b> before the dephase runs.' },
       { t: '#cwVal', ce: true, reset: true, h: 'Flight inspection dephase', p: 'During flight inspection the <b>middle antenna phaser</b> is advanced and delayed by the same amount to confirm the capture effect system is phased properly. <b>Envelope Width</b> reads <b>0.70°</b>.', reset: true },
       { t: ['ctl:pM', '#cwVal'], ce: true, h: 'Advance the middle antenna', p: 'Press <b>▲</b> on <b>Middle antenna phaser</b> to <b>+20°</b> (shift-click steps ×10). The width grows to about <b>0.76°</b>.' },
       { t: ['ctl:pM', '#cwVal'], ce: true, h: 'Delay the middle antenna', p: 'Now press <b>▼</b> to <b>−20°</b>. The width is again about <b>0.76°</b>. Equal changes for equal advance and delay (a symmetrical dephase) mean the system is phased properly. Press <b>↺</b> on the middle phaser.' },
@@ -109,7 +114,8 @@
   // Targets that touch or overlap (such as neighboring readout rows) are circled together in one box
   var boxes = [];
   function groupBoxes() {
-    var items = hls.filter(function (n) { return n.offsetParent !== null; })
+    // a tile that holds a labeled zone box has no outline of its own
+    var items = hls.filter(function (n) { return n.offsetParent !== null && !n.classList.contains('has-zone'); })
       .map(function (n) { return { n: n, r: n.getBoundingClientRect() }; })
       .sort(function (a, b) { return a.r.top - b.r.top; });
     var groups = [];
@@ -139,13 +145,15 @@
     if (gs.length !== boxes.length) { drawBoxes(); return; }
     gs.forEach(function (g, i) { placeBox(boxes[i], g); });
   }, 300);
-  function clearHl() { hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); boxes.forEach(function (b) { b.remove(); }); boxes = []; hls = []; hl = null; }
+  function clearHl() { if (window.ZoneBox) ZoneBox.clear(); hls.forEach(function (n) { n.classList.remove('lesson-hl'); }); boxes.forEach(function (b) { b.remove(); }); boxes = []; hls = []; hl = null; }
   function place() {   // keep the panel off the highlighted elements: use the side that covers the least of them
     panel.classList.remove('left', 'mid');
     if (!hls.length || window.innerWidth <= 720) return;
     function covered() {
       var b = panel.getBoundingClientRect();
-      return hls.reduce(function (sum, n) {
+      // a tile that holds a labeled zone box counts as just the box
+      var see = hls.filter(function (n) { return !n.classList.contains('has-zone'); }).concat([].slice.call(document.querySelectorAll('.zonebox')));
+      return see.reduce(function (sum, n) {
         var a = n.getBoundingClientRect();
         return sum + Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       }, 0);
@@ -180,6 +188,8 @@
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
     // t may be one target or a list; the first one is scrolled into view
     hls = [].concat(s.t).map(target).filter(Boolean); hl = hls[0] || null;
+    hls.forEach(function (n) { n.classList.add('lesson-hl'); });
+    if (window.ZoneBox) ZoneBox.show(s.zone);
     drawBoxes();
     if (hl) {
       var r = hl.getBoundingClientRect();
