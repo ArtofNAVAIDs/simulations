@@ -635,7 +635,14 @@
     return [0, s.stage === 'cloud' && Math.sin(s.t * 23) * Math.sin(s.t * 2.1) > 0.8 ? 1 : 0];
   }
 
+  // While the phone is tilted, the airplane is shown in the bank the player asks for (see tilt.js)
   function draw(s) {
+    var bank = s.bank;
+    if (feel && s === flight && (mode === 'play' || mode === 'title')) s.bank = tilt.bank;
+    paint(s);
+    s.bank = bank;
+  }
+  function paint(s) {
     aim(s);
     var w = weather(s), o = shake(s), k = canvas.width / W, tag = $('tag');
     var mark = mode === 'play' && s.stage === 'clear' && s.t < 7 && (calm || s.t % 0.9 < 0.68) ? farRunway() : null;
@@ -794,7 +801,8 @@
   }
 
   // The card shows one list at a time: everyone's, or the one saved here
-  var all = false, unsent = '', HERE = 'Saved in this browser only.', NO_ANSWER = "Couldn't reach the leaderboard. " + HERE;
+  var all = false, unsent = '', HERE = 'Saved in this browser only.', NO_ANSWER = "Couldn't reach the leaderboard. ";
+  var LATER = NO_ANSWER + 'The game tries again each time you play.';
   function drawBoard(list, mark, empty) { // list: rows of text. mark: which row to light up
     var ol = $('board'); ol.textContent = ''; ol.className = all ? 'board dated' : 'board';
     if (!list.length) { var li = document.createElement('li'); li.className = 'none'; li.textContent = empty || 'No scores yet. Be the first.'; ol.appendChild(li); }
@@ -823,19 +831,21 @@
     loadScores();
     if (!net) showMine(); else {
       showAll();
-      net.load().then(function () { if (all) showAll(); }, function () { if (all && !net.board) showMine(null, NO_ANSWER); });
+      net.load().then(function () { if (all) showAll(); }, function () { if (all && !net.board) showMine(null, NO_ANSWER + HERE); });
     }
     show('scores');
   }
 
-  function savePrefs() { try { localStorage.setItem(STORE_PREF, JSON.stringify({ sound: snd.on, upClimbs: upClimbs, look: want32 ? 32 : 16 })); } catch (e) { /* storage blocked */ } }
+  function savePrefs() { try { localStorage.setItem(STORE_PREF, JSON.stringify({ sound: snd.on, upClimbs: upClimbs, look: want32 ? 32 : 16, tilt: feel })); } catch (e) { /* storage blocked */ } }
   function climbKey() { return upClimbs ? '▲' : '▼'; }
   function sinkKey() { return upClimbs ? '▼' : '▲'; }
   function drawPrefs() {
     $('soundBtn').textContent = 'Sound: ' + (snd.on ? 'On' : 'Off'); $('soundBtn').setAttribute('aria-pressed', snd.on);
     $('yokeBtn').textContent = 'Climb key: ' + climbKey(); $('yokeBtn').setAttribute('aria-pressed', upClimbs);
     $('climbKey').textContent = climbKey();
-    $('keysHow').textContent = upClimbs ? 'The ▲ arrow climbs and the ▼ arrow descends.' : 'The arrows work like a yoke: ▼ pulls back to climb, ▲ pushes forward to descend.';
+    $('cabinet').classList.toggle('tilting', !!feel);
+    [].forEach.call(tiltBtns, function (b) { b.textContent = 'Tilt: ' + (feel || 'Off'); b.setAttribute('aria-pressed', !!feel); });
+    $('keysHow').textContent = feel ? 'The way you hold it when you tap Start is level flight. The arrows still work too.' : upClimbs ? 'The ▲ arrow climbs and the ▼ arrow descends.' : 'The arrows work like a yoke: ▼ pulls back to climb, ▲ pushes forward to descend.';
     [['up', upClimbs], ['down', !upClimbs]].forEach(function (e) {
       var b = document.querySelector('[data-dir=' + e[0] + ']'), word = e[1] ? 'Climb' : 'Descend';
       b.querySelector('small').textContent = word; b.setAttribute('aria-label', word);
@@ -877,7 +887,9 @@
     var who = ini.v.join('');
     ini.on = false;
     if (ini.top) return send(who);
-    showMine(addScore(who, points(flight)), net && !net.ready() ? NO_ANSWER : '');
+    var late = net && !net.ready();
+    if (late) net.enter(who, points(flight)).catch(function () { /* it tries again later */ });
+    showMine(addScore(who, points(flight)), late ? LATER : '');
     show('scores');
   }
   // To the shared leaderboard. Whatever happens there, the score is saved in this browser too.
@@ -886,7 +898,7 @@
     b.disabled = true; b.textContent = 'Sending…';
     function keep() { return f.kept = f.kept || addScore(who, points(f)); }
     function here() { return f === flight && mode === 'over'; } // false once the player flies again
-    net.enter(who).then(function (r) {
+    net.enter(who, points(f)).then(function (r) {
       if (r.error === 'initials' && here()) { askInitials("Those initials aren't allowed. Please pick others."); return show('result'); }
       if (r.error) throw r;
       keep();
@@ -897,7 +909,7 @@
       keep();
       if (!here()) return;
       var refused = x && x.error && x.error !== 'busy' && x.error !== 'server';
-      showMine(f.kept, refused ? "The leaderboard couldn't check this flight. " + HERE : NO_ANSWER);
+      showMine(f.kept, refused ? "The leaderboard couldn't check this flight. " + HERE : LATER);
       if (!refused) { unsent = who; $('boardBtn').textContent = 'Send again'; }
       show('scores');
     });
@@ -907,6 +919,8 @@
   var mode = 'title', flight = newFlight(), keys = { l: false, r: false, u: false, d: false };
   var upClimbs = false; // false: the down arrow climbs, like pulling back on a yoke
   var want32 = true;    // the finer look, unless the player picked 16-bit
+  var tilt = window.FlyTilt, feel = ''; // flying by tilting the phone: off, or one of tilt.feels
+  var tiltBtns = document.querySelectorAll('.tiltBtn');
   var last = 0, acc = 0, msgUntil = 0, beepAt = 0;
   var CARDS = ['title', 'scores', 'result', 'paused'];
 
@@ -925,18 +939,26 @@
   function start() {
     initSound(); silence(); release();
     flight = newFlight(net && net.takeoff()); mode = 'play'; acc = 0; ini.on = false; beepAt = 0; warned = false;
-    show(null);
+    show(null); awake(true); if (feel) tilt.level(0);
     if (snd.ac) { rev(1); level(snd.engine, 0.3); level(snd.wind, 0.05); ident(); }
     say('Your airplane! Keep both needles centered.', 6);
   }
   function title() { mode = 'title'; flight = newFlight(); silence(); if (snd.ac) snd.ac.resume(); hush(); show('title'); }
   function hush() { if (snd.ac) { level(snd.engine, 0, 0.15); level(snd.wind, 0, 0.15); } }
-  function pause() { if (mode !== 'play') return; mode = 'paused'; release(); if (snd.ac) snd.ac.suspend(); show('paused'); }
-  function resume() { mode = 'play'; show(null); if (snd.ac) snd.ac.resume(); }
+  function pause() { if (mode !== 'play') return; mode = 'paused'; release(); awake(false); if (snd.ac) snd.ac.suspend(); show('paused'); }
+  function resume() { mode = 'play'; show(null); awake(true); if (feel) tilt.level(flight.bank); if (snd.ac) snd.ac.resume(); }
+
+  // Keeps a phone's screen from going dark during a flight. In full screen it also keeps the screen from turning when the phone is tilted.
+  var lit = null, turns = window.screen.orientation;
+  function awake(on) {
+    if (feel && turns && turns.lock) { if (on) turns.lock(turns.type).catch(function () { /* not in full screen */ }); else turns.unlock(); }
+    if (lit) { lit.release(); lit = null; }
+    if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (mode === 'play' && !lit) lit = l; else l.release(); }, function () { /* fine without */ });
+  }
 
   function finish() {
     var s = flight, won = s.stage === 'rollout', p = points(s);
-    mode = 'over'; hush(); release();
+    mode = 'over'; hush(); release(); awake(false);
     $('resultH').textContent = won ? (p >= 9000 ? 'Greaser!' : p >= 7500 ? 'Nice landing' : p >= 5500 ? 'You made it' : 'Rough, but down') : 'Crashed';
     if (won) {
       var off = Math.round(Math.abs(s.landed.off));
@@ -947,7 +969,7 @@
     ini.top = won && !!net && net.makes(p); ini.ready = performance.now() + 700;
     try { var me = localStorage.getItem(STORE_ME); if (/^[A-Z]{3}$/.test(me)) ini.v = me.split(''); } catch (e) { /* storage blocked */ }
     if (ini.top) askInitials('You made the top ten! Enter your initials for everyone to see.');
-    else if (won && qualifies(p)) askInitials(net ? "That's one of your ten best. Enter your initials." : 'New high score. Enter your initials.');
+    else if (won && qualifies(p)) askInitials(!net ? 'New high score. Enter your initials.' : "That's one of your ten best. Enter your initials" + (net.ready() ? '.' : ' for everyone to see.'));
     else if (won) $('resultText').textContent += toBeat();
     $('initials').hidden = $('saveBtn').hidden = !ini.on; $('againBtn').className = ini.on ? '' : 'go';
     if (won) fanfare();
@@ -955,9 +977,9 @@
   }
 
   var warned = false;
-  // Hints name the move and show the key to hold
-  function turnHint(s) { return s.loc > 0 ? 'Turn right ▶' : 'Turn left ◀'; }
-  function climbHint(s) { return s.gs > 0 ? 'Climb ' + climbKey() : 'Descend ' + sinkKey(); }
+  // Hints name the move and show the key to hold, or the way to tilt
+  function turnHint(s) { return (feel ? 'Tilt ' : 'Turn ') + (s.loc > 0 ? 'right ▶' : 'left ◀'); }
+  function climbHint(s) { return s.gs > 0 ? (feel ? 'Climb: tip toward you' : 'Climb ' + climbKey()) : (feel ? 'Descend: tip away' : 'Descend ' + sinkKey()); }
   function hud() {
     var s = flight, w = '';
     $('hudScore').textContent = points(s).toLocaleString('en-US');
@@ -994,7 +1016,12 @@
 
   function advance(secs) {
     acc += Math.min(secs, 0.25);
-    while (acc >= DT) { acc -= DT; if (net && mode === 'play') net.record(keys); step(flight, mode === 'title' ? autopilot(flight) : keys, DT); }
+    while (acc >= DT) {
+      acc -= DT;
+      var k = feel ? tilt.hold(keys, flight) : keys;
+      if (mode === 'title') k = autopilot(flight); else if (net) net.record(k);
+      step(flight, k, DT);
+    }
     events();
     if (mode === 'title') { if (flight.end > 3) flight = newFlight(); return; }
     hud();
@@ -1050,6 +1077,20 @@
     setLook(want32, true); savePrefs(); draw(flight); this.blur();
     if (want32 && !fine) { this.disabled = true; this.textContent = 'Graphics: 16-bit only'; }
   };
+  // The button goes from off through each feel and back to off. It only counts as on once the sensor works.
+  function setTilt(name) { feel = name; if (name) { tilt.setFeel(name); tilt.level(0); } else tilt.stop(); drawPrefs(); }
+  [].forEach.call(tiltBtns, function (b) {
+    b.onclick = function () {
+      var next = tilt.feels[tilt.feels.indexOf(feel) + 1] || '';
+      (feel ? Promise.resolve('') : tilt.listen()).then(function (trouble) {
+        if (trouble) b.textContent = 'Tilt: ' + trouble; else { setTilt(next); savePrefs(); }
+      });
+    };
+  });
+  // When the screen turns, everything moves and level has to be found again
+  function turned() { if (feel) { if (mode === 'play') pause(); else tilt.level(0); } }
+  if (turns && turns.addEventListener) turns.addEventListener('change', turned); else addEventListener('orientationchange', turned);
+
   var cab = $('cabinet'), goFull = cab.requestFullscreen || cab.webkitRequestFullscreen;
   if (!goFull) $('fullBtn').hidden = true;
   $('fullBtn').onclick = function () {
@@ -1066,6 +1107,11 @@
     if (pref.upClimbs === true) upClimbs = true;
     if (pref.look === 16) want32 = false;
   } catch (e) { /* storage blocked */ }
+  // Tilting is on trial: the button only shows with ?tilt at the end of the page's address
+  if (tilt && tilt.possible && /[?&]tilt\b/.test(location.search)) {
+    [].forEach.call(tiltBtns, function (b) { b.hidden = false; });
+    if (pref && tilt.feels.indexOf(pref.tilt) >= 0) tilt.allowed().then(function (ok) { return ok ? tilt.listen() : 'not allowed'; }).then(function (trouble) { if (!trouble) setTilt(pref.tilt); });
+  }
   buildPanel(); drawPrefs(); loadScores();
   $('maxPts').textContent = Flight.MAX_POINTS.toLocaleString('en-US');
   setLook(want32);
