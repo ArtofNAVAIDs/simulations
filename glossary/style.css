@@ -1,0 +1,30 @@
+/* NAVAID Glossary - Art of NAVAIDs. Same colors and header as the sims. */
+:root{--bg:#eef1f5;--panel:#ffffff;--ink:#1b2430;--muted:#5b6675;--line:#d5dbe3;--accent:#1f4e8c;--title:#1F3264}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--accent)}
+a:hover{color:var(--title)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.brandbar{background:var(--panel);border-bottom:1px solid var(--line)}
+.brandrow{max-width:920px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:18px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none}
+h1{margin:0;padding-left:18px;border-left:1px solid var(--line);font-size:1.7rem;line-height:1.1;color:var(--title)}
+main{max-width:920px;margin:0 auto;padding:20px 16px 8px}
+.lede{margin:0 0 16px;color:var(--muted);font-size:1.1rem}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.jump a{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;text-decoration:none}
+.az{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.az summary{cursor:pointer;font-weight:600;color:var(--title)}
+.az ul{columns:3 230px;margin:12px 0 4px;padding:0;list-style:none}
+.az li{padding:3px 0;break-inside:avoid}
+h2{margin:36px 0 12px;font-size:1.5rem;color:var(--title);scroll-margin-top:16px}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px;scroll-margin-top:16px}
+.term:target{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+h3{margin:0 0 4px;font-size:1.1rem;color:var(--title)}
+.term p{margin:0}
+.term .try{margin-top:8px;font-size:.92rem;color:var(--muted)}
+.foot{max-width:920px;margin:0 auto;padding:16px;color:var(--muted);font-size:.9rem}
+.homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;font-size:.95rem;text-decoration:none}
+@media (max-width:600px){h1{font-size:1.25rem;padding-left:12px}.brandrow{gap:12px}}

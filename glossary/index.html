@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVAID Glossary: ILS, VOR, TACAN and DME Terms | Art of NAVAIDs</title>
+<meta name="description" content="Plain definitions of the terms NAVAID technicians use: CSB, SBO, DDM, SDM, quadrature, capture effect, squitter, reply delay and more, each linked to a free simulation.">
+<link rel="canonical" href="https://artofnavaids.com/glossary/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Art of NAVAIDs">
+<meta property="og:title" content="NAVAID Glossary: ILS, VOR, TACAN and DME Terms">
+<meta property="og:description" content="Plain definitions of the terms NAVAID technicians use: CSB, SBO, DDM, SDM, quadrature, capture effect, squitter, reply delay and more, each linked to a free simulation.">
+<meta property="og:url" content="https://artofnavaids.com/glossary/">
+<meta property="og:image" content="https://artofnavaids.com/images/preview/glossary.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Localizer CSB and SBO radiation patterns">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="brandbar">
+  <div class="brandrow">
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <h1>NAVAID Glossary</h1>
+  </div>
+</header>
+<main>
+<p class="lede">Terms used by the technicians who maintain ground-based navigation aids: ILS localizer and glide slope, VOR, TACAN and DME. Each one links to a free simulation where you can see it work.</p>
+<nav class="jump" aria-label="Sections">
+  <a href="#ils-terms">ILS signals and measurements</a> <a href="#localizer-terms">Localizer</a> <a href="#glide-slope-terms">Glide slope</a> <a href="#vor-terms">VOR</a> <a href="#tacan-terms">TACAN</a> <a href="#dme-terms">DME</a>
+</nav>
+<details class="az">
+  <summary>All 63 terms, A to Z</summary>
+  <ul>
+    <li><a href="#agr">AGR (Automatic Gain Reduction)</a></li>
+    <li><a href="#aids">AIDS (TACAN pulse priority)</a></li>
+    <li><a href="#alford-loop">Alford loop</a></li>
+    <li><a href="#distribution">Amplitude and phase distribution</a></li>
+    <li><a href="#antenna-pair">Antenna pair</a></li>
+    <li><a href="#antenna-phaser">Antenna phaser</a></li>
+    <li><a href="#arb">ARB (Auxiliary Reference Burst)</a></li>
+    <li><a href="#azimuth-alignment">Azimuth alignment</a></li>
+    <li><a href="#capture-effect">Capture effect</a></li>
+    <li><a href="#capture-effect-glide-slope">Capture effect glide slope</a></li>
+    <li><a href="#capture-point">Capture point (CP)</a></li>
+    <li><a href="#cdi">CDI (Course Deviation Indicator)</a></li>
+    <li><a href="#clearance">Clearance signal (CLR)</a></li>
+    <li><a href="#coax-bridge">Coax bridge</a></li>
+    <li><a href="#course-width">Course width</a></li>
+    <li><a href="#csb">CSB (Carrier with Sidebands)</a></li>
+    <li><a href="#cvor">CVOR (Conventional VOR)</a></li>
+    <li><a href="#ddm">DDM (Difference in Depth of Modulation)</a></li>
+    <li><a href="#distribution-unit">Distribution unit (DU, APCU)</a></li>
+    <li><a href="#dme-def">DME (Distance Measuring Equipment)</a></li>
+    <li><a href="#dual-frequency">Dual frequency array (14/10)</a></li>
+    <li><a href="#edge-of-course">EoC (Edge of Course)</a></li>
+    <li><a href="#monitor">Executive monitor</a></li>
+    <li><a href="#far-field-phasing">Far field phasing</a></li>
+    <li><a href="#goniometer">Goniometer</a></li>
+    <li><a href="#hmi">HMI (Hazardous Misleading Information)</a></li>
+    <li><a href="#interrogator">Interrogator</a></li>
+    <li><a href="#kissing-pattern">Kissing pattern</a></li>
+    <li><a href="#limacon">Limacon</a></li>
+    <li><a href="#localizer-ident">Localizer identification</a></li>
+    <li><a href="#low-clearance-point">Low clearance point</a></li>
+    <li><a href="#modulation-balance">Modulation balance</a></li>
+    <li><a href="#nrb">NRB (North Reference Burst)</a></li>
+    <li><a href="#null-reference">Null reference glide slope</a></li>
+    <li><a href="#path-angle">Path angle</a></li>
+    <li><a href="#path-sector">Path sector width</a></li>
+    <li><a href="#path-width">Path width (path envelope)</a></li>
+    <li><a href="#pir">PIR (Portable ILS Receiver)</a></li>
+    <li><a href="#ppps">ppps (pulse pairs per second)</a></li>
+    <li><a href="#quadrature">Quadrature (in quad)</a></li>
+    <li><a href="#radial">Radial</a></li>
+    <li><a href="#range-gate">Range gate</a></li>
+    <li><a href="#reply-delay">Reply delay</a></li>
+    <li><a href="#sbo">SBO (Sidebands Only)</a></li>
+    <li><a href="#sbo-phase">SBO phase</a></li>
+    <li><a href="#structure-below-path">SBP (Structure Below Path)</a></li>
+    <li><a href="#sdm">SDM (Sum of Depth of Modulation)</a></li>
+    <li><a href="#search-track">Search and track</a></li>
+    <li><a href="#sideband-reference">Sideband reference glide slope</a></li>
+    <li><a href="#sip-sop">SIP and SOP (Signal In Phase, Signal Out of Phase)</a></li>
+    <li><a href="#slant-range">Slant range</a></li>
+    <li><a href="#space-modulation">Space modulation</a></li>
+    <li><a href="#squitter">Squitter</a></li>
+    <li><a href="#symmetry">Symmetry</a></li>
+    <li><a href="#tacan-def">TACAN (Tactical Air Navigation)</a></li>
+    <li><a href="#transponder">Transponder</a></li>
+    <li><a href="#x-y-mode">X mode and Y mode</a></li>
+    <li><a href="#12-36">12.36 µs per nautical mile</a></li>
+    <li><a href="#135-hz">135 Hz modulation (fine bearing)</a></li>
+    <li><a href="#15-hz">15 Hz modulation (coarse bearing)</a></li>
+    <li><a href="#reference-signal">30 Hz reference signal</a></li>
+    <li><a href="#variable-signal">30 Hz variable signal</a></li>
+    <li><a href="#deviation-ratio">9960 Hz deviation ratio</a></li>
+  </ul>
+</details>
+
+<section aria-labelledby="ils-terms">
+  <h2 id="ils-terms">ILS signals and measurements</h2>
+  <article class="term" id="csb">
+    <h3>CSB (Carrier with Sidebands)</h3>
+    <p>The RF carrier, amplitude modulated equally by 90 Hz and 150 Hz. It sets the carrier level and the SDM. A localizer feeds it in phase to both antennas of each pair, so it is strongest on centerline. The localizer uses 20% of each tone (40% SDM) and the glide slope 40% of each (80% SDM).</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="sbo">
+    <h3>SBO (Sidebands Only)</h3>
+    <p>The 90 Hz and 150 Hz sidebands with the carrier suppressed. SBO has a null on the localizer centerline and at the glide path angle, and its phase reverses across that null. That reversal is what makes one tone predominate on each side. SBO sets the course width of a localizer and the path width of a glide slope: more SBO makes them narrower.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="ddm">
+    <h3>DDM (Difference in Depth of Modulation)</h3>
+    <p>The 150 Hz modulation percentage minus the 90 Hz modulation percentage, divided by 100. It is a unitless index, not a percent. DDM is 0.000 on course and on path. Full scale on the CDI (150 µA) is 0.155 DDM on a localizer and 0.175 DDM on a glide slope.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="sdm">
+    <h3>SDM (Sum of Depth of Modulation)</h3>
+    <p>The 90 Hz modulation percentage plus the 150 Hz modulation percentage. It is nominally 40% on a localizer and 80% on a glide slope. With SBO phased normally, it adds to one tone exactly what it takes from the other, so SBO does not change SDM.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="modulation-balance">
+    <h3>Modulation balance</h3>
+    <p>The balance between the 90 Hz and 150 Hz modulation in the CSB itself, measured as DDM. Changing it shifts a localizer course left or right and moves a glide path angle up (more 150 Hz) or down (more 90 Hz).</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="space-modulation">
+    <h3>Space modulation</h3>
+    <p>Modulation that forms in space, where separately radiated signals combine, instead of inside the transmitter. In an ILS, CSB and SBO combine at the receiver to produce DDM. In a conventional VOR, the carrier and the rotating sideband pattern combine to produce the 30 Hz variable signal.</p>
+    <p class="try">Try it: <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a> · <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="sbo-phase">
+    <h3>SBO phase</h3>
+    <p>The RF phase of the SBO relative to the CSB. Only the part of the SBO that arrives in phase with the CSB makes DDM, so any misphase widens the course or path.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="quadrature">
+    <h3>Quadrature (in quad)</h3>
+    <p>A maintenance condition in which the SBO is shifted 90° from normal, electronically or with a 90° length of cable. In quadrature the SBO adds no DDM anywhere, so DDM reads the CSB modulation balance at every angle. Technicians use it to verify the phasing between CSB and SBO.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="pir">
+    <h3>PIR (Portable ILS Receiver)</h3>
+    <p>The field test receiver used to measure an ILS signal on the ground. It reads DDM, SDM, the depth of each tone and RF level. A plus sign and 150 mean 150 Hz predominates; a minus sign and 90 mean 90 Hz predominates. Field notation puts the tone after the value, such as 0.155/90.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="cdi">
+    <h3>CDI (Course Deviation Indicator)</h3>
+    <p>The cockpit needle that points toward the course or path. It is driven by DDM: the localizer needle moves right when 90 Hz predominates (aircraft left of course), and the glide slope needle moves up when 150 Hz predominates (aircraft below path).</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="capture-effect">
+    <h3>Capture effect</h3>
+    <p>When a receiver picks up two carriers a few kHz apart, it follows the stronger one and the weaker one has little influence. Dual frequency localizers and capture effect glide slopes use this to combine a course signal with a separate clearance signal.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="clearance">
+    <h3>Clearance signal (CLR)</h3>
+    <p>A second signal, on a carrier slightly offset from the course carrier, that gives strong guidance away from the course or path. On a localizer it covers wide angles, out to 35° each side, and is weak on centerline. On a capture effect glide slope it is modulated by 150 Hz only and gives fly-up guidance at low angles.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="capture-point">
+    <h3>Capture point (CP)</h3>
+    <p>The angle where the course and clearance carriers arrive at equal strength. On one side the receiver is captured by the course signal, on the other by the clearance signal.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="hmi">
+    <h3>HMI (Hazardous Misleading Information)</h3>
+    <p>A radiated signal that is wrong but does not produce abnormal cockpit indications. Some maintenance, such as quadrature phasing or checking modulation balance, may require radiating it on purpose. Pilots have accidentally used these signals despite NOTAMs and disabled Morse code identifiers, so technicians should keep it to the minimum possible.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="monitor">
+    <h3>Executive monitor</h3>
+    <p>Equipment that watches the radiated signal against its standards and tolerances. A prealarm is a maintenance alert that a parameter is about to reach its limit. An alarm removes the facility from service.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="kissing-pattern">
+    <h3>Kissing pattern</h3>
+    <p>The oscilloscope picture of the 90 Hz and 150 Hz tones together in the CSB. With modulation balance correct, the inner lobes just touch, or kiss, on the center line. Too much 150 Hz makes them cross over (over-kissed), and too much 90 Hz leaves a gap (under-kissed).</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+</section>
+
+<section aria-labelledby="localizer-terms">
+  <h2 id="localizer-terms">Localizer</h2>
+  <article class="term" id="course-width">
+    <h3>Course width</h3>
+    <p>The full angle between the two points where DDM reaches 0.155. Localizers use a tailored width: it is set for each runway so the course is 700 ft wide at the landing threshold. Width = 2 × atan(350 ÷ distance in feet from the localizer to the threshold). For 8,000 ft that is about 5.0°.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a></p>
+  </article>
+  <article class="term" id="edge-of-course">
+    <h3>EoC (Edge of Course)</h3>
+    <p>The azimuth where localizer DDM is 0.155 and the CDI reads full scale.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a></p>
+  </article>
+  <article class="term" id="antenna-pair">
+    <h3>Antenna pair</h3>
+    <p>Two localizer antennas the same distance either side of the array centerline, numbered outward: 1L and 1R, 2L and 2R, and so on. A 14 element array is 7 pairs, and the array pattern is the sum of all 7 pair patterns. Wider spacing gives more, narrower lobes.</p>
+    <p class="try">Try it: <a href="../localizer-pattern/">Localizer RF Pattern sim</a></p>
+  </article>
+  <article class="term" id="sip-sop">
+    <h3>SIP and SOP (Signal In Phase, Signal Out of Phase)</h3>
+    <p>The two ways an antenna pair is fed. In SIP both antennas get the same phase, so their signals add on centerline; this is how CSB is fed. In SOP they are fed 180° apart, so their signals cancel on centerline; this is how SBO is fed.</p>
+    <p class="try">Try it: <a href="../localizer-pattern/">Localizer RF Pattern sim</a></p>
+  </article>
+  <article class="term" id="distribution">
+    <h3>Amplitude and phase distribution</h3>
+    <p>The relative amplitude and phase each antenna in the array is fed for CSB and SBO. In the 14 element array modeled here, CSB is strongest in the center pairs and tapers toward the outside.</p>
+    <p class="try">Try it: <a href="../localizer-pattern/">Localizer RF Pattern sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a></p>
+  </article>
+  <article class="term" id="dual-frequency">
+    <h3>Dual frequency array (14/10)</h3>
+    <p>A localizer array that radiates two signals. All 14 antennas radiate the course signal, and 10 of them also radiate a wider clearance signal. The narrow course beam puts little energy on reflecting objects, and the clearance signal covers the wide angles.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../localizer-pattern/">Localizer RF Pattern sim</a></p>
+  </article>
+  <article class="term" id="low-clearance-point">
+    <h3>Low clearance point</h3>
+    <p>The azimuth with the lowest DDM (microamps) in sector 2, from 10° to 35° off course, on each side, as flight inspection reports it.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a></p>
+  </article>
+  <article class="term" id="localizer-ident">
+    <h3>Localizer identification</h3>
+    <p>A 1020 Hz tone keyed in Morse code on the CSB: the letter I followed by the facility’s three-letter code. It tells pilots the ILS is usable, so it is removed during maintenance that could affect the radiated signal. The glide slope does not transmit identification.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a></p>
+  </article>
+</section>
+
+<section aria-labelledby="glide-slope-terms">
+  <h2 id="glide-slope-terms">Glide slope</h2>
+  <article class="term" id="path-angle">
+    <h3>Path angle</h3>
+    <p>The elevation angle where glide slope DDM is 0.000. It is often 3.00°, but not always. Antenna heights set it, and modulation balance and SBO phase can move it.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="path-width">
+    <h3>Path width (path envelope)</h3>
+    <p>The angle between the two 75 µA points (0.0875 DDM), one below the path and one above it. The standard is 0.70°. This is what flight inspection reports as width.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="path-sector">
+    <h3>Path sector width</h3>
+    <p>The angle between full-scale fly-up and full-scale fly-down (150 µA, 0.175 DDM). It is about 1.4°, twice the path width, and flight inspection does not report it.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="symmetry">
+    <h3>Symmetry</h3>
+    <p>The lower half of the path width, from the path angle to the lower 75 µA point, as a percent of the full width. 50% means the two halves are equal.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="structure-below-path">
+    <h3>SBP (Structure Below Path)</h3>
+    <p>The highest angle below the path where the fly-up signal reaches 190 µA (0.222 DDM). It shows that aircraft below the path get a strong fly-up signal to clear obstacles.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="null-reference">
+    <h3>Null reference glide slope</h3>
+    <p>A glide slope with two antennas on the mast at a 2:1 height ratio, about 14 ft and 28 ft for a 3° path. CSB feeds the lower antenna and SBO the upper. The upper antenna height sets the SBO null, and so the path angle. It needs a long, smooth ground plane.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="sideband-reference">
+    <h3>Sideband reference glide slope</h3>
+    <p>A glide slope with two antennas at a 3:1 height ratio, about 7 ft and 21 ft. CSB feeds the lower antenna, and SBO feeds both, 180° apart. Its lower heights need a shorter ground plane, for sites where the terrain falls away.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="capture-effect-glide-slope">
+    <h3>Capture effect glide slope</h3>
+    <p>A glide slope with three antennas at a 3:2:1 height ratio, about 14, 28 and 42 ft. It puts very little course energy at low angles, so rough terrain and obstacles reflect less, and a separate clearance transmitter fills in fly-up guidance there.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="far-field-phasing">
+    <h3>Far field phasing</h3>
+    <p>A ground check of CSB to SBO phasing. A PIR sits on the extended centerline facing the mast while the SBO is in quadrature, and its DDM reading is compared with a reference set up right after flight inspection confirmed that phasing was optimum.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="antenna-phaser">
+    <h3>Antenna phaser</h3>
+    <p>A line stretcher, also called a trombone, in a glide slope antenna feedline. It advances or delays the phase of the signal to that antenna.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="distribution-unit">
+    <h3>Distribution unit (DU, APCU)</h3>
+    <p>The unit that splits the CSB and SBO from the glide slope transmitter among the antennas at set power ratios.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+</section>
+
+<section aria-labelledby="vor-terms">
+  <h2 id="vor-terms">VOR</h2>
+  <article class="term" id="cvor">
+    <h3>CVOR (Conventional VOR)</h3>
+    <p>A Very High Frequency Omnidirectional Range that produces its 30 Hz variable signal with a rotating pattern. It operates from 108.00 to 117.95 MHz and lets an aircraft find its bearing relative to the station.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="radial">
+    <h3>Radial</h3>
+    <p>The direction of an aircraft from the station, measured in degrees clockwise from magnetic north. Bearing to the station is the radial plus or minus 180°. In a VOR receiver, the radial is the number of degrees the 30 Hz variable signal lags the 30 Hz reference.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a> · <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="reference-signal">
+    <h3>30 Hz reference signal</h3>
+    <p>The VOR signal that has the same phase at every azimuth. It is carried on a 9960 Hz subcarrier, frequency modulated ±480 Hz at a 30 Hz rate, which amplitude modulates the carrier at 30%.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="variable-signal">
+    <h3>30 Hz variable signal</h3>
+    <p>The VOR signal whose phase depends on direction from the station. In a conventional VOR it is made in space by the rotating limacon. Its nominal depth is 30%.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="limacon">
+    <h3>Limacon</h3>
+    <p>The radiation pattern of a conventional VOR: the carrier circle plus the rotating sideband figure eight. It turns clockwise 30 times a second, so an aircraft sees the signal strength rise and fall at 30 Hz.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="goniometer">
+    <h3>Goniometer</h3>
+    <p>The VOR unit that makes the two sideband signals from an unmodulated carrier. The two outputs are 90° apart in audio phase, which makes the radiated figure eight rotate.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="alford-loop">
+    <h3>Alford loop</h3>
+    <p>A horizontally polarized, broadband loop antenna. A conventional VOR has four: northwest, northeast, southeast and southwest. All four radiate the carrier, and each diagonal pair radiates one sideband signal.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="coax-bridge">
+    <h3>Coax bridge</h3>
+    <p>A coaxial network with three legs of 90° and one of 270°. In a conventional VOR it routes the carrier to all four loops and a sideband to its pair, while keeping the two inputs isolated from each other.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="deviation-ratio">
+    <h3>9960 Hz deviation ratio</h3>
+    <p>The frequency swing of the VOR subcarrier divided by the 30 Hz rate. The standard is 16, which is ±480 Hz.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+</section>
+
+<section aria-labelledby="tacan-terms">
+  <h2 id="tacan-terms">TACAN</h2>
+  <article class="term" id="tacan-def">
+    <h3>TACAN (Tactical Air Navigation)</h3>
+    <p>A system that gives aircraft both azimuth and distance. Azimuth comes from 15 Hz and 135 Hz modulation of its pulses, timed from reference bursts. Distance uses DME.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="15-hz">
+    <h3>15 Hz modulation (coarse bearing)</h3>
+    <p>One large lobe that turns 15 times a second. Its phase, measured from the North Reference Burst, gives the coarse bearing, which picks the correct 40° sector.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="135-hz">
+    <h3>135 Hz modulation (fine bearing)</h3>
+    <p>Nine smaller lobes on the TACAN pattern. One full 135 Hz cycle takes a 40° sector, which makes it nine times more precise than the 15 Hz. It gives the position within the sector.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="nrb">
+    <h3>NRB (North Reference Burst)</h3>
+    <p>A coded group of pulses the TACAN transponder sends once per revolution, when the maximum of the 15 Hz pattern points east. The receiver measures the 15 Hz phase from it.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="arb">
+    <h3>ARB (Auxiliary Reference Burst)</h3>
+    <p>Coded groups of pulses the TACAN transponder sends every 40° of rotation after the NRB, eight per revolution. The receiver measures the 135 Hz phase from them.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="aids">
+    <h3>AIDS (TACAN pulse priority)</h3>
+    <p>A memory aid for the priority of the TACAN pulse train: Azimuth (the reference bursts), Identification, Distance (DME replies) and Squitter.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="azimuth-alignment">
+    <h3>Azimuth alignment</h3>
+    <p>An adjustment that rotates the whole azimuth, so every bearing or radial changes by the same amount. It is used at commissioning and when magnetic variation changes.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a> · <a href="../vor/">VOR sim</a></p>
+  </article>
+</section>
+
+<section aria-labelledby="dme-terms">
+  <h2 id="dme-terms">DME</h2>
+  <article class="term" id="dme-def">
+    <h3>DME (Distance Measuring Equipment)</h3>
+    <p>A system in which an aircraft sends pulse pairs to a ground station and times the reply to find its distance. It uses 126 channels in each of two modes, X and Y, from 962 to 1213 MHz.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="interrogator">
+    <h3>Interrogator</h3>
+    <p>The DME unit in the aircraft. It sends interrogation pulse pairs and measures the time until the reply comes back.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="transponder">
+    <h3>Transponder</h3>
+    <p>The DME or TACAN ground station equipment. For distance, it receives an aircraft’s interrogation, waits the fixed reply delay, and replies on a frequency 63 MHz higher or lower.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a> · <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="reply-delay">
+    <h3>Reply delay</h3>
+    <p>The fixed time the transponder waits before it replies: 50.0 µs in X mode and 56.0 µs in Y mode, first pulse to first pulse. The aircraft subtracts it, so each 1 µs of error gives 0.081 NM (about 490 ft) of distance error.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="slant-range">
+    <h3>Slant range</h3>
+    <p>The straight-line distance from the aircraft to the DME antenna, not the distance along the ground. Overhead the station, it equals the height of the aircraft.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="12-36">
+    <h3>12.36 µs per nautical mile</h3>
+    <p>The round-trip travel time of a radio signal for each nautical mile. DME distance = (total time − reply delay) ÷ 12.36 µs. It is also called a radar mile.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="x-y-mode">
+    <h3>X mode and Y mode</h3>
+    <p>Two pulse-coding schemes that double the DME channels from 126 to 252. In X mode, interrogation and reply pulses are both 12 µs apart. In Y mode, interrogation pulses are 36 µs apart and reply pulses 30 µs apart.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="squitter">
+    <h3>Squitter</h3>
+    <p>Filler pulse pairs a transponder sends at random times when there are not enough distance replies, to keep its pulse rate up. As more aircraft interrogate, fewer squitter pulses are sent.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a> · <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="ppps">
+    <h3>ppps (pulse pairs per second)</h3>
+    <p>The unit for DME pulse rates. An aircraft sends 120 to 150 ppps while searching and about 27 ppps while tracking.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="search-track">
+    <h3>Search and track</h3>
+    <p>The two main states of a DME interrogator. In search it looks for replies that come back at a consistent delay. Once it finds them, it drops to a lower pulse rate and tracks them.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="range-gate">
+    <h3>Range gate</h3>
+    <p>The short time window in which the aircraft listens for its own DME reply. It moves outward during search and locks onto the reply in track.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+  <article class="term" id="agr">
+    <h3>AGR (Automatic Gain Reduction)</h3>
+    <p>When too many aircraft interrogate a DME, it reduces its receiver sensitivity so that it replies to the closest ones. AGR also protects the DME from being jammed by a continuous signal from a faulty interrogator.</p>
+    <p class="try">Try it: <a href="../dme/">DME sim</a></p>
+  </article>
+</section>
+
+</main>
+<footer class="foot">
+  <p>For public educational use. This is not official FAA or DoD guidance. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>
+  <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
+  <p><a class="homebtn" href="../">← Back to Home</a></p>
+</footer>
+</body>
+</html>
