@@ -37,7 +37,7 @@ body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-
 .hud .score{right:2.6cqw}
 .hud .dist{left:2.6cqw}
 .hud .hot{color:var(--sun)}
-.hud .msg,.hud .warn{left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.3em .8em;background:var(--plate);text-align:center;line-height:1.35}
+.hud .msg,.hud .warn{z-index:1;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.3em .8em;background:var(--plate);text-align:center;line-height:1.35}
 .hud .msg:empty,.hud .warn:empty{display:none}
 .hud .msg{top:6.6cqw;font:var(--wt) calc(max(17px,3cqw)*var(--fs))/1.15 var(--face)}
 .hud .warn{top:max(12.2cqw,calc(6.6cqw + 34px));padding:.15em .7em;font:var(--wt) calc(max(19px,3.4cqw)*var(--fs))/1.2 var(--face);background:var(--sun);color:var(--plate)}
@@ -58,6 +58,7 @@ body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-
 .how canvas{width:max(76px,12.1cqw);image-rendering:pixelated}
 .fine .how canvas{image-rendering:auto}
 .haskeys{white-space:nowrap}
+.tilting .bykeys,.cabinet:not(.tilting) .bytilt{display:none}
 .card .max{margin:0;color:var(--sun)}
 @media (min-width:741px){ /* the pixel type is taller, so its title card gets smaller gaps */
   .cabinet:not(.fine) #title{padding-block:1.4cqw}
@@ -125,7 +126,11 @@ button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--cr
   .pads div:last-child{flex-direction:column}
   .pads button{width:60px;height:60px}
   .card{width:98%;padding:8px 12px;font-size:calc(18px*var(--fs))}
-  .card h2{font-size:calc(18px*var(--hs));margin-bottom:8px}
+  .card h2{font-size:calc(18px*var(--hs));margin-bottom:6px}
+  .card:not(#title) p,.board{margin-bottom:.3em}
+  .card:not(#title) p.acts{margin:.4em 0 0}
+  .board li{line-height:1.15}
+  .slots button{min-height:28px}
   #title{width:98%}
   #title>p:first-of-type{display:none}
   .how{margin-bottom:6px}

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (location.protocol === 'http:' && /(^|\.)artofnavaids\.com$/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script> <!-- the leaderboard and the tilt sensor need https -->
 <title>Fly the ILS | Art of Navaids</title>
 <meta name="description" content="A just-for-fun retro cockpit game: fly the needles down through the clouds and land.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Jersey+15&family=Poppins:wght@300;800&family=Press+Start+2P&family=Russo+One&family=Saira+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="brandbar">
@@ -39,14 +40,15 @@
         <h2 id="titleH">Fly the ILS</h2>
         <p>Follow the needles down to the runway. Halfway there, the clouds roll in and the needles are all you have.</p>
         <ul class="how">
-          <li><canvas id="how1" width="58" height="58" aria-hidden="true"></canvas><span>Needle right?<br>Hold <kbd>▶</kbd> to turn right.</span></li>
-          <li><canvas id="how2" width="58" height="58" aria-hidden="true"></canvas><span>Needle high?<br>Hold <kbd id="climbKey">▼</kbd> to climb.</span></li>
-          <li><canvas id="how3" width="58" height="58" aria-hidden="true"></canvas><span>Both centered?<br>Let go. You're on path.</span></li>
+          <li><canvas id="how1" width="58" height="58" aria-hidden="true"></canvas><span>Needle right?<br><span class="bykeys">Hold <kbd>▶</kbd> to turn right.</span><span class="bytilt">Tilt right to turn right.</span></span></li>
+          <li><canvas id="how2" width="58" height="58" aria-hidden="true"></canvas><span>Needle high?<br><span class="bykeys">Hold <kbd id="climbKey">▼</kbd> to climb.</span><span class="bytilt">Tip it toward you to climb.</span></span></li>
+          <li><canvas id="how3" width="58" height="58" aria-hidden="true"></canvas><span>Both centered?<br><span class="bykeys">Let go.</span><span class="bytilt">Hold it level.</span> You're on path.</span></li>
         </ul>
         <p class="keys"><span id="keysHow">The arrows work like a yoke: ▼ pulls back to climb, ▲ pushes forward to descend.</span> <span class="haskeys"><kbd>P</kbd> pauses, <kbd>R</kbd> restarts.</span> Power, flaps and flare are automatic. Leave a needle against the edge for five seconds and you crash.</p>
         <p class="max">Max points: <span id="maxPts">10,000</span>. Good luck!</p>
         <p class="acts"><button type="button" class="go" id="startBtn">Start approach</button>
-        <button type="button" id="scoresBtn">High scores</button></p>
+        <button type="button" id="scoresBtn">High scores</button>
+        <button type="button" class="tiltBtn" hidden>Tilt: Off</button></p>
       </section>
 
       <section class="card" id="scores" aria-labelledby="scoresH" hidden>
@@ -81,7 +83,8 @@
         <h2 id="pausedH">Paused</h2>
         <p class="acts"><button type="button" class="go" id="resumeBtn">Resume</button>
         <button type="button" id="pausedRestart">Restart</button>
-        <button type="button" id="quitBtn">Quit</button></p>
+        <button type="button" id="quitBtn">Quit</button>
+        <button type="button" class="tiltBtn" hidden>Tilt: Off</button></p>
       </section>
     </div>
 
@@ -108,7 +111,8 @@
 </footer>
 <script src="flight.js?v=1"></script>
 <script src="look32.js?v=1"></script>
-<script src="leaderboard.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="leaderboard.js?v=2"></script>
+<script src="tilt.js?v=1"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
