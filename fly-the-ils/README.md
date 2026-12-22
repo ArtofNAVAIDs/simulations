@@ -8,7 +8,6 @@ A just-for-fun retro cockpit game with a 32-bit and a 16-bit look. The player fl
 - `flight.js` the flight itself: airplane, wind, needles and points. The leaderboard server runs this file too
 - `look32.js` the finer 32-bit look
 - `leaderboard.js` talks to the leaderboard server
-- `tilt.js` flying by tilting a phone or tablet
 - `app.js` the game: sound, controls, cards and the 16-bit look. Loaded last
 - `leaderboard-server/` the server for the shared leaderboard, with its own README. The page doesn't load it
 
@@ -23,15 +22,13 @@ Open `index.html` in any modern browser to play.
 - P or Esc pauses. The game also pauses when the window loses focus.
 - R or the Restart button starts a new approach at any time.
 - Phones and tablets get on-screen arrows.
-- Phones and tablets can also be flown by tilting them. This is on trial: the "Tilt" button only shows with `?tilt` at the end of the page's address. To offer it to everyone, take that check out near the end of `app.js`.
 
-## Tilting
-- Tilt right or left to turn. Tip the top toward you to climb and away to descend. The arrows still work and win over the tilt.
-- The "Tilt" button goes from Off to On, Quick (small movements), Gentle (large movements) and back to Off. The choice is remembered.
-- Level for climbing is how the phone was held just before Start or Resume was tapped, so it works lying back too. Level for turning is always true level.
-- Tilting presses the same keys as the arrows, in quick pulses for a small tilt. The picture shows the bank without the pulses.
-- It works with the screen upright or sideways. When the screen turns, the game pauses. In full screen it keeps the screen from turning.
-- iPhones ask before a page may use the motion sensor, and other phones may too. The sensor only works on a secure (https) page.
+## Phones and tablets
+- In flight the cockpit fills the window. On a phone held sideways the arrows sit beside the picture, otherwise under it. Only the Pause button shows with them. Sound, Climb key, Graphics and Full screen are on the other cards.
+- On a phone, Start and Resume go to full screen and hold the screen sideways, so it can't flip when the phone turns. The flight waits until the screen has turned.
+- Quit leaves the full screen that Start made. Leaving it with the phone's own back gesture pauses the flight, and Resume goes back to it. After "Exit full screen" the game stays in the page until "Full screen" is tapped.
+- iPhones don't let a page do either. There the game fills the window as it is, and the title card says to turn the phone.
+- Everything for phones is at the end of `style.css`. The widths and heights that count as a phone are also in `app.js` (`PHONE`), and must stay the same in both.
 
 ## How it works
 - Both looks show the same flight through the same camera, laid out on a 480 x 300 screen.
@@ -58,7 +55,7 @@ Open `index.html` in any modern browser to play.
 - When the server can't be reached the game says so and saves the score in the browser. It keeps the flight too, and sends it the next time the page opens or a flight starts and the server answers. Up to five flights wait, the best ones.
 
 ## Tuning
-All tunable numbers are at the top of `flight.js` (the flight and the points), `app.js` (the picture and the hints) and `tilt.js` (how far to tilt), with units. After a change in `flight.js`, raise `VERSION` there and update the leaderboard server.
+All tunable numbers are at the top of `flight.js` (the flight and the points) and `app.js` (the picture and the hints), with units. After a change in `flight.js`, raise `VERSION` there and update the leaderboard server.
 
 ## Testing
 On a local copy, the browser console has a small `FlyILS` object: `newFlight()`, `step(flight, keys, seconds)`, `autopilot(flight)` and `draw(flight)`.
