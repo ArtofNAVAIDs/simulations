@@ -19,11 +19,11 @@
   var EDGE_DDM = 0.155;        // DDM for full scale CDI (150 uA)
   var FULL_SCALE_UA = 150;
   var FLAG_SDM = 0.35;         // NAV flag below this SDM
-  var GC_FT = 1984;            // centerline ground check distance (20 x the 99.2 ft aperture, JO 6750.49 Table 5-3a)
+  var GC_FT = 1984;            // centerline ground check distance (20 x the 99.2 ft aperture)
   var NULL_MAX_IN = 240;       // Shift RF Null range, inches at GC_FT
   var ANGLE_MAX = 35;          // observation range +/- deg (covers sector 2)
   // CSB RF level vs azimuth: 0 dB on centerline, -6 dB at 6 deg, -21 dB at 35 deg.
-  // CSB and SBO field strength vs azimuth (dB), traced from FAA JO 6750.49 Fig 2-6
+  // CSB and SBO field strength vs azimuth (dB)
   // (14 element single frequency array, BW 9.0, CW 4.5). Symmetric about centerline.
   var RF_CURVE = [[0, 0], [1, -0.2], [2, -0.8], [2.5, -1.2], [3, -1.7], [4, -3.0], [5, -4.6], [6, -6.2], [7, -7.8],
                   [8, -9.3], [9, -10.8], [10, -12.2], [11, -13.2], [12, -13.7], [13, -13.7], [14, -13.5], [15, -13.2],
@@ -34,19 +34,19 @@
                    [14, -15.0], [15, -14.2], [16, -13.9], [17, -13.9], [18, -14.3], [19, -15.2], [20, -16.4], [22, -18.6],
                    [24, -19.8], [25, -19.9], [26, -19.6], [28, -19.1], [29, -19.0], [30, -19.2], [32, -20.3], [35, -22.6],
                    [38, -25.0], [40, -26.3], [45, -31], [50, -36]];
-  var SBO_WIDTH_OFFSET_DB = 20 * Math.log10(4.5 / 5);  // figure is a 4.5 deg course; ours is 5 deg, so less SBO
-  // Nominal DDM vs azimuth (mirrored for the 150 Hz side), traced from FAA JO 6750.49 Fig 2-7
-  // (same array; plot units are DDM x 1000) and scaled to put 0.155 at our 2.5 deg EoC.
+  var SBO_WIDTH_OFFSET_DB = 20 * Math.log10(4.5 / 5);  // curve is for a 4.5 deg course; ours is 5 deg, so less SBO
+  // Nominal DDM vs azimuth (mirrored for the 150 Hz side)
+  // (same array; units are DDM x 1000) and scaled to put 0.155 at our 2.5 deg EoC.
   // Peaks near 7, 17 and 29 deg; low points near 12 and 23.5 deg.
-  var FIG27 = [[0, 0], [1, 69], [2, 138], [2.5, 172], [3, 205], [4, 262], [5, 308], [6, 338], [7, 352], [8, 345],
+  var DDM_NOM = [[0, 0], [1, 69], [2, 138], [2.5, 172], [3, 205], [4, 262], [5, 308], [6, 338], [7, 352], [8, 345],
                [9, 322], [10, 297], [11, 277], [12, 268], [13, 276], [14, 300], [15, 330], [16, 352], [17, 362],
                [18, 357], [19, 340], [20, 316], [21, 295], [22, 279], [23, 271], [23.5, 270], [24, 272], [25, 284],
                [26, 307], [27, 333], [28, 354], [29, 366], [30, 364], [31, 350], [32, 330], [33, 309], [34, 290],
                [35, 277], [36, 272], [37, 280], [38, 304], [40, 368], [50, 368]];
-  var DDM_CURVE = FIG27.map(function (p) { return [p[0], p[1] / 1000 * (EDGE_DDM / 0.172)]; });
-  // ---- Dual frequency (capture effect) 14/10 element array, traced from FAA JO 6750.49 Fig 2-8 / 2-9
+  var DDM_CURVE = DDM_NOM.map(function (p) { return [p[0], p[1] / 1000 * (EDGE_DDM / 0.172)]; });
+  // ---- Dual frequency (capture effect) 14/10 element array
   // (BW 9.0, CW 3.0). Field strength in dB relative to the course CSB peak. Symmetric about centerline.
-  var CP = 8;                  // capture point (deg): CRS and CLR carriers equal (8.3 deg in the figure, rounded)
+  var CP = 8;                  // capture point (deg): CRS and CLR carriers equal (8.3 deg, rounded)
   var DF_CRS_CSB = [[0, 0], [1, -0.15], [2, -0.6], [3, -1.4], [4, -2.5], [5, -3.9], [6, -5.6], [7, -7.9], [8, -10.4],
                     [8.5, -11.8], [9, -13.2], [10, -16.5], [11, -21.5], [12, -28], [12.7, -40], [14, -50], [50, -50]];
   var DF_CRS_SBO = [[0, -60], [0.3, -35], [0.7, -25], [1, -20], [1.5, -14.5], [2, -10.5], [2.5, -8], [3, -6], [3.5, -4.5],
@@ -58,9 +58,9 @@
   var DF_CLR_SBO = [[0, -60], [0.5, -40], [1, -33], [2, -26], [3, -22], [4, -19], [6, -15.5], [8, -13.3], [10, -12.4],
                     [12, -13], [14, -14.5], [16, -16.5], [18, -18.6], [20, -20], [22, -20.4], [25, -20.4], [28, -21],
                     [30, -21.8], [33, -23], [35, -24], [38, -26.5], [40, -28.5], [45, -33], [50, -38]];
-  // DDM of each transmitter on its own. The course part follows Fig 2-9, whose course is 3.0 deg wide;
+  // DDM of each transmitter on its own. The course part is for a 3.0 deg wide course;
   // its azimuths are stretched x5/3 for our assumed 5 deg course (0.155 DDM at the 2.5 deg EoC).
-  // The clearance part keeps the ~0.30 DDM of Fig 2-9.
+  // The clearance part keeps its ~0.30 DDM.
   var DF_CRS_STRETCH = (2 * EOC) / 3.0;
   var DF_CRS_DDM = [[0, 0], [1, 0.105], [1.5, 0.155], [2, 0.2], [2.5, 0.245], [3, 0.29], [3.5, 0.33], [4, 0.37], [4.4, 0.395],
                     [5, 0.39], [5.7, 0.375], [6.5, 0.4], [7.2, 0.42], [8, 0.43], [9, 0.44], [10, 0.45], [50, 0.45]]
@@ -162,7 +162,7 @@
   function withPred(v) { var t = predOf(v); return t ? '/' + t : ''; }
   function dB(pct) { var d = 10 * Math.log10(pct / 100); return '(' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' dB)'; }
 
-  // Course transmitter adjustments, in Mark 20 order and naming
+  // Course transmitter adjustments, in typical transmitter order and naming
   var CONTROLS = [
     { key: 'sdm', name: 'SDM', tip: 'c_sdm', sub: 'Sum of 90 + 150 Hz modulation', min: 20, max: 60, step: 0.5, nominal: 40,
       fmt: function (v) { return v.toFixed(1) + ' %'; } },
@@ -732,7 +732,7 @@
 
   // ---- Seven segment digits for the PIR LCD ------------------------------
   var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' };
-  // Thales 7010 PIR LCD, simplified from the manual figure per Gary's mockup: LOC/DDM, MODE/FREQ/FCTN
+  // PIR LCD, simplified: LOC/DDM, MODE/FREQ/FCTN
   // window with the predominating tone, and a sign plus five large digits.
   var PIR_INK = '#1c2118', PIR_GHOST = 'rgba(28,33,24,0.07)';
   function segDigit(ch, x, y, w, h, t, skew) {
@@ -747,7 +747,7 @@
     });
     return out.join('');
   }
-  // PIR functions, cycled with the FCTN key (Thales 7010 style). LOC mode only shows the
+  // PIR functions, cycled with the FCTN key (typical PIR style). LOC mode only shows the
   // functions that apply: DDM, SDM, MOD at 90 Hz, MOD at 150 Hz, and RF level.
   var PIR_FCTN = [
     { id: 'ddm', lbl: 'DDM', name: 'DDM' },

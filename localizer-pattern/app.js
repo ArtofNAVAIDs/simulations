@@ -21,19 +21,15 @@
   // Shared by two pages: data-mode="rf" (RF Pattern Development: CSB / SBO RF only) and
   // data-mode="mod" (Space Modulation: CSB + SBO with 90/150 Hz modulation).
   var MODE = document.body.getAttribute('data-mode') === 'mod' ? 'mod' : 'rf';
-  // Public site: no FAA order references. For the FAA SCORM build set <body data-build="faa">.
-  var FAA = document.body.getAttribute('data-build') === 'faa';
-  var REF = 'JO 6750.49B Fig. 2-11';   // shown only when FAA; the public build names no chart
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ref]'), function (el) { el.textContent = REF; });
 
   // ---- Fixed values ------------------------------------------------------
   var FREQ_MHZ = 110.0;                                   // carrier used for all spacings
   var LAMBDA_IN = 299792458 / (FREQ_MHZ * 1e6) / 0.0254;  // wavelength in inches (about 107.3)
   var ANGLE_MAX = 90;                                     // plot covers +/-90 deg
-  var ELEMENT_EXP = 4;                                    // element pattern cos(theta)^n; 4 fits the JO 6750.49B Fig 2-11 chart (LPDA elements are directive)
+  var ELEMENT_EXP = 4;                                    // element pattern cos(theta)^n; 4 (LPDA elements are directive)
   var SBO_LEVEL = 0.5;                                    // SBO field relative to CSB in CSB + SBO mode (drawing only)
 
-  // Distance of each antenna from centerline, inches (14 element LPDA array figure).
+  // Distance of each antenna from centerline, inches (14 element LPDA array).
   // [whole, numerator, denominator]
   var HALF = [[32, 7, 32], [112, 11, 16], [193, 5, 32], [273, 5, 8], [354, 3, 32], [434, 9, 16], [515, 1, 32]];
   // Distribution (pair n uses index n-1; L and R amplitudes are equal)
@@ -205,7 +201,7 @@
   function fullOf(kind) { return isAll() ? 1 : level(kind, state.pair); }
   var DB_MIN = -30, DB_AZ = 40;
   function toDb(v) { return v <= 0 ? DB_MIN : Math.max(DB_MIN, 20 * Math.log10(v)); }
-  // dB view: a rectangular chart like JO 6750.49B Fig 2-11, +/-40 deg, 0 to -30 dB
+  // dB view: a rectangular chart, +/-40 deg, 0 to -30 dB
   function drawPatternDb() {
     var ctx = pat.ctx, W = pat.w, H = pat.h;
     var x0 = 46, x1 = W - 16, y0 = 30, y1 = H - 36;
@@ -853,14 +849,14 @@
     freq: '<b>Carrier frequency.</b> Fixed at 110.00 MHz, a wavelength (λ) of about 107.3 in. At this frequency the single frequency pairs are 0.6, 2.1, 3.6, 5.1, 6.6, 8.1 and 9.6 λ apart: each pair is 1.5 λ wider than the one inside it. The 14/10 dual frequency array is wider: 0.6, 2.2, 3.9, 5.7, 7.5, 9.2 and 11.1 λ. Its course and clearance carriers are only a few kHz apart, so both use the same wavelength here.',
     dualfreq: '<b>Single frequency or 14/10 dual frequency.</b> <b>Single frequency</b>: one transmitter feeds the 14 antennas. <b>14/10 dual frequency</b>: two transmitters a few kHz apart share the same 14 antennas, each with its own distribution. The <b>course</b> carrier forms the narrow, accurate course. The <b>clearance</b> carrier fills the wide sector beyond it (to about ±35°) and is weak on centerline. Why 14/10: all 14 antennas radiate the course, but only the inner 10 (pairs 1 to 5) radiate the clearance. Clearance patterns and phasors are drawn red (CSB) and violet (SBO). The lessons use the single frequency array; 14/10 is modeled for anyone who wants to explore it.',
     syssel: '<b>Carrier.</b> In a 14/10 dual frequency array the antennas radiate two signals, each with its own distribution. <b>Course</b>: a narrow CSB beam with the SBO peaks close in. <b>Clearance</b>: a broad CSB that is weak on centerline (the outer pairs are fed 180° to cut it there) and strongest about 10° to 30° out, with a wide SBO. To see how a receiver combines the two, use Course + Clearance in Localizer Space Modulation.',
-    spacing: '<b>Spacing.</b> From the 14 element LPDA array figure: each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
+    spacing: '<b>Spacing.</b> Each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
     lambda: '<b>Spacing in wavelengths.</b> Pair spacing divided by the wavelength (about 107.3 in at 110 MHz). The pattern depends only on this ratio: the larger it is, the more lobes the pair produces.',
     lobes: '<b>Lobes.</b> The number of lobes this pair produces between 90° left and 90° right. A pair about n wavelengths apart has roughly 2n lobes across the front.',
     dist: '<b>Distribution.</b> The relative amplitude and phase each antenna is fed for CSB and SBO. CSB is strongest in the center pairs and tapered toward the outside. Every SBO pair is fed 0° left and 180° right.',
     ampscale: '<b>Scale by distribution amplitude.</b> Off: every pair is drawn full size so its shape is easy to see. On: the pattern and signals are scaled by the pair’s amplitude from the distribution table, so the outer CSB pairs become small (0.060 for pairs 6 and 7). With All pairs the distribution is always used.',
     animate: '<b>Animate RF signals.</b> Moves the carrier waves in the observation point panels, slowed far below the real 110 MHz so you can follow the peaks.',
-    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly (with All pairs, the CSB on course). Switch to <b>dB</b> for a rectangular chart' + (FAA ? ' like ' + REF : '') + ': relative field in decibels from 40° left to 40° right, down to −30 dB.',
-    scale: '<b>Polar or Rectangular.</b> <b>Polar</b>: the field strength around the array as seen from above, on a linear scale (the rings are 25%, 50%, 75% and 100%). <b>Rectangular</b>: the same field plotted against azimuth in decibels (dB), 0 dB at the top' + (FAA ? ', the way ' + REF + ' shows the 14 element array' : '') + '. Small sidelobes and the narrow composite course are easier to read there. You can drag A or B on either view.',
+    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly (with All pairs, the CSB on course). Switch to <b>dB</b> for a rectangular chart: relative field in decibels from 40° left to 40° right, down to −30 dB.',
+    scale: '<b>Polar or Rectangular.</b> <b>Polar</b>: the field strength around the array as seen from above, on a linear scale (the rings are 25%, 50%, 75% and 100%). <b>Rectangular</b>: the same field plotted against azimuth in decibels (dB), 0 dB at the top. Small sidelobes and the narrow composite course are easier to read there. You can drag A or B on either view.',
     lobephase: '<b>Lobe phase.</b> Next to each null the field reverses phase by 180°. Solid lobes are in phase with the main CSB lobe (or the right SBO lobe); dashed lobes are reversed. For SBO the two lobes beside centerline are opposite in phase, which is what tells the receiver which side it is on once modulation is added.',
     obsA: '<b>Observation point A.</b> A receiver far from the array. Drag A on the pattern or step it with ◀ ▶ (drag moves in 0.5° steps).',
     addb: 'Add a second observation point (B) to compare two azimuths side by side. Remove it to go back to one larger point.',

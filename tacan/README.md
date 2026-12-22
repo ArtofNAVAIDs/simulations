@@ -4,7 +4,7 @@ Four files, no build step, no libraries. Same structure as the Localizer and Gli
 
 - Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop. The old Flash page (Ruffle) is `index_backup.html`; `TACAN.swf` and `ruffle/` can be deleted once this is final.
+- Publish: commit and push in GitHub Desktop.
 
 Model (simplified): the pattern rotates clockwise; field toward compass direction psi is
 `1 + m15 cos(psi - rho + e15) + m135 cos(9 (psi - rho + e135))`, rho = direction of the 15 Hz maximum.

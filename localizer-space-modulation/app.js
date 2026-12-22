@@ -21,19 +21,15 @@
   // Shared by two pages: data-mode="rf" (RF Pattern Development: CSB / SBO RF only) and
   // data-mode="mod" (Space Modulation: CSB + SBO with 90/150 Hz modulation).
   var MODE = document.body.getAttribute('data-mode') === 'mod' ? 'mod' : 'rf';
-  // Public site: no FAA order references. For the FAA SCORM build set <body data-build="faa">.
-  var FAA = document.body.getAttribute('data-build') === 'faa';
-  var REF = 'JO 6750.49B Fig. 2-11';   // shown only when FAA; the public build names no chart
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ref]'), function (el) { el.textContent = REF; });
 
   // ---- Fixed values ------------------------------------------------------
   var FREQ_MHZ = 110.0;                                   // carrier used for all spacings
   var LAMBDA_IN = 299792458 / (FREQ_MHZ * 1e6) / 0.0254;  // wavelength in inches (about 107.3)
   var ANGLE_MAX = 90;                                     // plot covers +/-90 deg
-  var ELEMENT_EXP = 4;                                    // element pattern cos(theta)^n; n = 4 fits the JO 6750.49B Fig. 2-11 roll-off (same as the RF page)
+  var ELEMENT_EXP = 4;                                    // element pattern cos(theta)^n; n = 4 (same as the RF page)
   var SBO_LEVEL = 0.5;                                    // SBO field relative to CSB in CSB + SBO mode (drawing only)
 
-  // Distance of each antenna from centerline, inches (14 element LPDA array figure).
+  // Distance of each antenna from centerline, inches (14 element LPDA array).
   // [whole, numerator, denominator]
   var HALF = [[32, 7, 32], [112, 11, 16], [193, 5, 32], [273, 5, 8], [354, 3, 32], [434, 9, 16], [515, 1, 32]];
   // Distribution (pair n uses index n-1; L and R amplitudes are equal)
@@ -83,7 +79,7 @@
   var BOTH_SCALE = 1;   // clearance field on the course scale (course + clearance view)
 
   // ---- State -------------------------------------------------------------
-  // Space modulation always shows the whole array (Gary, Dec 15): no single pair selection on that page
+  // Space modulation always shows the whole array (by design): no single pair selection on that page
   var DEFAULTS = { feed: MODE === 'mod' ? 'both' : 'csb', pair: MODE === 'mod' ? ALL : 1, obs: [0, 25], ampScale: false, quad: true, phaObs: 0, showB: false, view: 'polar', dual: false, sys: 'course' };
   var state = { feed: DEFAULTS.feed, pair: DEFAULTS.pair, obs: DEFAULTS.obs.slice(), ampScale: false, animate: true, quad: true, phaObs: 0, showB: false, view: DEFAULTS.view, dual: false, sys: 'course' };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -223,7 +219,7 @@
       n.sbo = pk > 0 ? fieldAll(pa, 'csb').res / pk : 1;
       var d = Math.abs(modAtSys(2).ddmRaw); n.g = d > 1e-9 ? 0.155 / d : 1;   // clearance too: DDM 0.155 at 2 deg on its own
     });
-    // Gary: clearance shown 10 dB below the course (clearance CSB peak at -10 dB re the course CSB peak).
+    // Clearance shown 10 dB below the course (clearance CSB peak at -10 dB re the course CSB peak).
     // Course + Clearance (receiver capture) is still in the code but has no button; with it the figure scale was CL_LEVEL * NORM.course.csb / NORM.clear.csb.
     BOTH_SCALE = CL_DB_DOWN;
     state.pair = sp; state.quad = sq; state.feed = sf; state.dual = sd; state.sys = ss;
@@ -261,7 +257,7 @@
 
   // ---- Radiation pattern -------------------------------------------------
   var geom = null;
-  // dB chart (like JO 6750.49B Fig. 2-11): signal strength in dB vs azimuth
+  // dB chart: signal strength in dB vs azimuth
   function drawPatternDb() {
     var ctx = pat.ctx, W = pat.w, H = pat.h; clear(pat);
     var AZ = isAll() ? 40 : 90, DBMIN = -30, L = 46, Rx = W - 14, T = 34, B = H - 38;
@@ -785,7 +781,7 @@
     });
     if (both2()) lg += '<span><i class="sw" style="border-top:3px dotted ' + CLR.csb + ';height:0;width:22px"></i><span data-tip="syssel">Clearance CSB</span></span>' +
                        '<span><i class="sw" style="border-top:3px dotted ' + CLR.sbo + ';height:0;width:22px"></i><span data-tip="syssel">Clearance SBO</span></span>';
-    var sboNote = isAll() ? ' SBO scaled so its peak meets the CSB' + (FAA ? ', as in ' + REF : '') + '.' : ' Patterns are the RF of each; SBO drawn at 50% of CSB.';
+    var sboNote = isAll() ? ' SBO scaled so its peak meets the CSB.' : ' Patterns are the RF of each; SBO drawn at 50% of CSB.';
     if (state.view === 'db') lg = '<span><i class="sw" style="border-top:3px solid ' + COLORS.csb + ';height:0;width:22px"></i>' + (both2() ? 'Course CSB' : 'CSB') + '</span>' +
                                   '<span><i class="sw" style="border-top:3px dashed ' + COLORS.sbo + ';height:0;width:22px"></i>' + (both2() ? 'Course SBO' : 'SBO') + '</span>' +
                                   (both2() ? '<span><i class="sw" style="border-top:3px dotted ' + CLR.csb + ';height:0;width:22px"></i>Clearance CSB</span>' +
@@ -804,7 +800,7 @@
   function setPair(p) {
     p = Math.max(1, Math.min(ALL, p));
     if (p !== ALL && state.sys === 'both') state.sys = 'course';   // course + clearance is shown with the whole array
-    // (no automatic switch of the pattern view: both sims open on Polar, Gary Dec 15)
+    // (no automatic switch of the pattern view: both sims open on Polar)
     state.pair = p; render();
   }
   function setObs(i, a) { a = Math.max(-ANGLE_MAX, Math.min(ANGLE_MAX, Math.round(a * 2) / 2)); if (a !== state.obs[i]) { state.obs[i] = a; render(); } }
@@ -895,7 +891,7 @@
     syssel: '<b>Carrier.</b> In a 14/10 dual frequency array the antennas radiate two signals. <b>Course</b>: a narrow CSB beam with the SBO peaks close in. <b>Clearance</b>: a broad signal that is weak on centerline and strongest about 10° to 30° out, drawn here 10 dB below the course (its CSB peak at −10 dB) in red (CSB) and violet (SBO). The receiver follows whichever carrier is stronger: the course near centerline, the clearance farther out.',
     ddmcc: '<b>DDM of each carrier on its own</b>, course / clearance, before the receiver combines them.',
     capture: '<b>Clearance vs course.</b> How strong the clearance carrier is compared with the course carrier at this point, in dB. The receiver detects both, and the stronger one captures it: its DDM comes through almost unchanged while the weaker carrier only pulls the reading a little. This is why the clearance is kept well below the course near centerline.',
-    spacing: '<b>Spacing.</b> From the 14 element LPDA array figure: each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
+    spacing: '<b>Spacing.</b> Each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
     lambda: '<b>Spacing in wavelengths.</b> Pair spacing divided by the wavelength (about 107.3 in at 110 MHz). The pattern depends only on this ratio: the larger it is, the more lobes the pair produces.',
     lobes: '<b>Lobes.</b> The number of lobes this pair produces between 90° left and 90° right. A pair about n wavelengths apart has roughly 2n lobes across the front.',
     dist: '<b>Pair distribution.</b> The relative amplitude and phase the active pair is fed for CSB and SBO, from the 14 element LPDA array (single frequency). Left and right get the same amplitude. CSB is strongest in the center pairs and tapered toward the outside.',
@@ -909,7 +905,7 @@
     addb: 'Add a second observation point (B) to compare two azimuths side by side. Remove it to go back to one larger point.',
     obsB: '<b>Observation point B.</b> A second receiver so you can compare two azimuths. Drag B on the pattern or step it with ◀ ▶.',
     phaaz: '<b>Azimuth.</b> Swing the observation point shown in the phasors (A, or B when selected) without scrolling up to its tile. Same as dragging the point on the plot. Arrow keys step 0.5°; click the readout to return to centerline.',
-    patview: '<b>Polar or Rectangular.</b> <b>Polar</b>: the field strength around the array as seen from above, on a linear scale (the rings are 25%, 50%, 75% and 100%). <b>Rectangular</b>: the same field plotted against azimuth in decibels (dB), 0 dB at the top' + (FAA ? ', the way ' + REF + ' shows the 14 element array' : '') + '. Small sidelobes and the narrow composite course are easier to read there. You can drag A or B on either view.',
+    patview: '<b>Polar or Rectangular.</b> <b>Polar</b>: the field strength around the array as seen from above, on a linear scale (the rings are 25%, 50%, 75% and 100%). <b>Rectangular</b>: the same field plotted against azimuth in decibels (dB), 0 dB at the top. Small sidelobes and the narrow composite course are easier to read there. You can drag A or B on either view.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     pathdiff: '<b>Path difference.</b> How much closer one antenna is to the observation point than the other: spacing × sin(azimuth). One wavelength of path difference is a 360° phase shift.',
     phasediff: '<b>Phase R vs L.</b> How far the right antenna’s signal leads (+) or lags (−) the left antenna’s signal at the observation point: the path difference in degrees plus the feed phase difference (0° CSB, 180° SBO). Near 0° the signals add; near ±180° they cancel.',

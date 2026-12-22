@@ -9,8 +9,8 @@ Four files, no build step, no libraries.
 Defaults: single frequency 14 element array, observation point ±35° (1° steps plus the ±2.5° EoC), EoC 2.5°.
 Colors: CSB #1A9940, SBO #1A52AD, resultant #007A81. Clearance (dual frequency): CSB #E3171F, SBO #8000FF, resultant #AD409F.
 
-Dual frequency 14/10: patterns and DDM traced from FAA JO 6750.49 Fig 2-8 / 2-9 (`DF_*` arrays), capture point `CP` = 8°.
-The receiver blends the two transmitters by their share of carrier power (capture effect). The course part of Fig 2-9 (3.0° course) is stretched ×5/3 in azimuth (`DF_CRS_STRETCH`) for a 5° course.
+Dual frequency 14/10: patterns and DDM in the `DF_*` arrays, capture point `CP` = 8°.
+The receiver blends the two transmitters by their share of carrier power (capture effect). The course DDM curve (for a 3.0° course) is stretched ×5/3 in azimuth (`DF_CRS_STRETCH`) for a 5° course.
 
 Tuning (top of `app.js`): `EOC`, `EDGE_DDM`, `ANGLE_MAX`, `RF_CURVE` (RF level vs azimuth), `DDM_CURVE` (nominal DDM vs azimuth), `VEC_DB_SCALE` (vector shrink), `DB_RANGE` (polar dB scale), `EXAG` (polar drawing), `FLAG_SDM`.
 Control ranges and steps are in `CONTROLS`; tooltip definitions are in `TIPS`.

@@ -1,4 +1,4 @@
-/* Guided lessons for the Glide Slope Simulation (DRAFT wording for Gary to edit).
+/* Guided lessons for the Glide Slope Simulation (DRAFT wording).
  * A slim panel, one step at a time. Each step points at (highlights) one part of the page.
  * Lessons never change the simulation by themselves; the student makes every adjustment.
  * The only exception is the "Reset to nominal" button that the student presses.

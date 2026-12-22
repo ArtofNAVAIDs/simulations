@@ -4,7 +4,7 @@ Four files, no build step, no libraries. Same structure as the localizer sim.
 
 - Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop. The old Flash page (Ruffle) is in the git history; `Glide_Slope.swf` and `ruffle/` can be deleted once this is final.
+- Publish: commit and push in GitHub Desktop.
 
 Model: image arrays above a flat, perfectly reflecting ground plane. Each antenna radiates sin(k h sin(theta)).
 - Null reference: CSB lower (h), SBO upper (2h).
