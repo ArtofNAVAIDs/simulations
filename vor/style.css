@@ -185,3 +185,16 @@ body.notips .tiphint{display:none}
 .tip table.ssv th{color:#9fe3e7;font-weight:700}
 .legend[hidden],.patwrap[hidden],.blkwrap[hidden]{display:none}
 .blknote{margin:6px 2px 0;font-size:.85rem;color:var(--muted);background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+/* graph views and the "what to watch for" boxes */
+.grhead{align-items:center}
+.grwrap[hidden]{display:none}
+.sw.wide{height:10px}.sw.env{background:rgba(0,122,129,.35)}.sw.sub{background:rgba(26,153,64,.35)}
+.story{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:.88rem;cursor:help}
+.story li{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:6px 10px;background:#f7f9fc;transition:background .12s,box-shadow .12s}
+.story li b{display:block;color:var(--c)}
+.story .st-ref{--c:var(--s15)}.story .st-lag{--c:var(--hi)}.story .st-var{--c:var(--s135)}
+.story .st-ref.lit{background:#dff3e5;box-shadow:0 0 0 2px var(--c)}.story .st-lag.lit{background:#fdeee6}.story .st-var.lit{background:#dfe9f8;box-shadow:0 0 0 2px var(--c)}
+.story .bar{display:block;height:5px;margin-top:5px;border-radius:3px;background:#e3d5cd;overflow:hidden}
+.story .bar i{display:block;height:100%;width:0;background:var(--hi)}
+.story .st-flag{--c:#C62828;grid-column:1/-1}
+@media (max-width:720px){.story{grid-template-columns:1fr}.grwrap{overflow-x:auto}.grwrap canvas{min-width:680px}}
