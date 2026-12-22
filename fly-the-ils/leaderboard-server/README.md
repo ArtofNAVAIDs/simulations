@@ -8,6 +8,13 @@ It runs on Cloudflare's free plan, which can't run up a bill. If a daily limit i
 - `worker.js` the server. It also runs `../flight.js`, the same file the game flies with
 - `schema.sql` the database tables
 - `wrangler.jsonc` settings, for Cloudflare's `wrangler` tool
+- `address.js` gives the server its address under artofnavaids.com
+
+## Its address
+The game uses https://scores.artofnavaids.com/. The server's own address ends in `workers.dev`, and some networks block those.
+
+- The domain's DNS has one record for it: CNAME, name `scores`, pointing to `fly-the-ils.pages.dev`.
+- That is a Cloudflare Pages project, also called `fly-the-ils`. Its only file is `address.js`, uploaded as `_worker.js`. It has a service binding called `GAME` to the Worker `fly-the-ils`.
 
 ## What it stores
 Three initials, the points, the date (US Central time), and a random flight number so a flight counts once. Nothing else. Cloudflare counts requests per internet address for a minute to slow down rapid entries, and that isn't stored here.
@@ -41,4 +48,4 @@ To switch the leaderboard off, take `data-leaderboard` off the `#cabinet` elemen
 2. `npx wrangler d1 execute fly-the-ils --remote --file schema.sql`, then add the initials to block.
 3. `npx wrangler deploy`
 4. `npx wrangler secret put SECRET` with a long random text. It signs the starting times.
-5. Put the address it prints in `data-leaderboard` in `../index.html`.
+5. Put the address it prints in `data-leaderboard` in `../index.html`. To use an address under artofnavaids.com instead, make the Pages project described above, add the address there under Custom domains, and then add the DNS record.
