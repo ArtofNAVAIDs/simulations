@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Jersey+15&family=Poppins:wght@300;800&family=Press+Start+2P&family=Russo+One&family=Saira+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="brandbar">
@@ -52,8 +52,9 @@
       <section class="card" id="scores" aria-labelledby="scoresH" hidden>
         <h2 id="scoresH">High scores</h2>
         <ol class="board" id="board"></ol>
-        <p class="small">Saved in this browser only.</p>
+        <p class="small" id="boardNote" role="status"></p>
         <p class="acts"><button type="button" class="go" id="scoresPlay">Start approach</button>
+        <button type="button" id="boardBtn" hidden>My scores</button>
         <button type="button" id="scoresBack">Back</button></p>
       </section>
 
@@ -69,7 +70,7 @@
           </dl>
         </div>
         <div id="initials" role="group" aria-label="Enter your initials. Type three letters, then press Enter.">
-          <p class="small">New high score. Enter your initials.</p>
+          <p class="small" id="iniMsg" role="status"></p>
           <div class="slots" id="slots"></div>
         </div>
         <p class="acts"><button type="button" class="go" id="saveBtn">Save score</button>
@@ -84,7 +85,7 @@
       </section>
     </div>
 
-    <div class="pads" id="pads" aria-label="Flight controls">
+    <div class="pads" id="pads" role="group" aria-label="Flight controls">
       <div><button type="button" data-dir="left" aria-label="Turn left">◀<small>Left</small></button><button type="button" data-dir="right" aria-label="Turn right">▶<small>Right</small></button></div>
       <div><button type="button" data-dir="up" aria-label="Descend">▲<small>Descend</small></button><button type="button" data-dir="down" aria-label="Climb">▼<small>Climb</small></button></div>
     </div>
@@ -105,7 +106,9 @@
   <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
+<script src="flight.js?v=1"></script>
 <script src="look32.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="leaderboard.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

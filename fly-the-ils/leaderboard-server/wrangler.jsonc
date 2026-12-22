@@ -1,0 +1,10 @@
+{
+  "name": "fly-the-ils",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "fly-the-ils", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "durable_objects": { "bindings": [{ "name": "REFEREE", "class_name": "Referee" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Referee"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 30, "period": 60 } }],
+  "vars": { "SITES": "https://artofnavaids.com https://www.artofnavaids.com" }
+}

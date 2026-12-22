@@ -1,155 +1,27 @@
 /* Fly the ILS: a just-for-fun approach game.
-   World axes: X = feet past the runway threshold (negative = still on approach),
-   Y = feet right of centerline, H = feet above the runway.
-   Needles point toward the course: right of course, the course needle sits left. */
+   This file has the picture (the 16-bit look), the sound, the controls and the cards. The flight is in flight.js. */
 (function () {
   'use strict';
 
-  // ---- Tunable numbers ------------------------------------------------------
-  var SPEED = 152;             // ground speed, ft/s (90 knots)
-  var PATH_DEG = 3;            // glide path angle, degrees
-  var AIM_X = 1000;            // glide path origin, ft past the threshold
-  var START_X = -11400;        // starting point, ft
+  // The flight itself is in flight.js
+  var Flight = window.FlightModel, newFlight = Flight.newFlight, needles = Flight.needles, quality = Flight.quality, step = Flight.step, points = Flight.points;
+  var SPEED = Flight.SPEED, AIM_X = Flight.AIM_X, TAN_PATH = Flight.TAN_PATH, CLOUD_TOP = Flight.CLOUD_TOP, CLOUD_BASE = Flight.CLOUD_BASE;
+  var FULL_SCALE_LIMIT = Flight.FULL_SCALE_LIMIT, MARKER_X = Flight.MARKER_X, MARKER_HALF = Flight.MARKER_HALF;
+  var DT = Flight.DT, RAD = Flight.RAD, clamp = Flight.clamp;
+
+  // ---- Tunable numbers for the picture and the hints -------------------------
   var RUNWAY_LEN = 5000;       // ft
   var RUNWAY_HALF = 75;        // half the runway width, ft
-  var LOC_X = 6000;            // localizer antenna, ft past the threshold
-  var LOC_FULL = 3;            // course needle full scale, degrees off course
-  var GS_FULL = 0.7;           // glide path needle full scale, degrees off path
-  var CLOUD_TOP = 360;         // ft above the runway
-  var CLOUD_BASE = 110;        // ft above the runway
   var CLOUD_ROLL_IN = [12, 27]; // seconds: clouds start to arrive, fully closed in
-  var FULL_SCALE_LIMIT = 5;    // seconds at full scale before the approach fails
-  var FULL_POINTS = 0.04, NO_POINTS = 0.65; // needle deflection that earns full points, and none
   var WARN_AT = 0.5;           // needle deflection (1 = full scale) that shows a hint
-  var BANK_MAX = 18;           // degrees of bank while a turn key is held
-  var CLIMB_MAX = 3.2;         // degrees of path change while up or down is held
-  var HEADING_HELP = 9;        // seconds for heading to ease back to runway heading
-  var WIND_STEADY = 7;         // largest steady crosswind, ft/s
-  var MARKER_X = -2900;        // middle marker, ft (glide path is about 200 ft high here)
-  var MARKER_HALF = 450;       // how far each side of it the marker sounds, ft
-  var FLARE_H = 28;            // height where the automatic flare starts, ft
-  var LAND_HALF = 68;          // farthest off centerline that still lands, ft
-  var LAND_MAX_X = 3600;       // farthest down the runway that still lands, ft
   var FIELD_ELEV = 700;        // ft, shown on the altimeter
   var RUNWAY_HDG = 270;        // degrees
-  var PTS_CLEAR = 2000, PTS_CLOUD = 5000, PTS_LAND = 3000;
   var STORE = 'aon-fly-the-ils-scores', STORE_ME = 'aon-fly-the-ils-initials', STORE_PREF = 'aon-fly-the-ils-settings';
 
   var W = 480, H = 300, VIEW = 184, HZ = 74, FOCAL = 560;
-  var RAD = Math.PI / 180, TAN_PATH = Math.tan(PATH_DEG * RAD);
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function $(id) { return document.getElementById(id); }
-  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-
-  // ---- Flight model ---------------------------------------------------------
-  function newFlight() {
-    var side = Math.random() < 0.5 ? -1 : 1, p = [];
-    for (var i = 0; i < 6; i++) p.push(Math.random() * 6.283);
-    return {
-      t: 0, x: START_X, y: side * (90 + Math.random() * 110),
-      h: (AIM_X - START_X) * TAN_PATH + (Math.random() * 50 - 25),
-      hdg: 0, bank: 0, climb: 0, pitch: 0, speed: SPEED,
-      wind: (Math.random() < 0.5 ? -1 : 1) * WIND_STEADY * (0.55 + Math.random() * 0.45), ph: p,
-      loc: 0, gs: 0, full: 0, stage: 'clear', // clear, cloud, visual, then rollout, or lost and crashed
-      pClear: 0, pCloud: 0, pLand: 0, end: 0, why: '', fall: 0, landed: null, marker: false, props: [], events: []
-    };
-  }
-
-  function needles(s) {
-    s.loc = clamp(-Math.atan2(s.y, LOC_X - s.x) / RAD / LOC_FULL, -1, 1);
-    var d = AIM_X - s.x;
-    s.gs = d > 60 ? clamp((PATH_DEG - Math.atan2(s.h, d) / RAD) / GS_FULL, -1, 1) : s.gs;
-  }
-
-  function quality(s) {
-    function q(v) { return clamp(1 - (Math.abs(v) - FULL_POINTS) / (NO_POINTS - FULL_POINTS), 0, 1); }
-    return (q(s.loc) + q(s.gs)) / 2;
-  }
-
-  // Clear and cloud stages, in ft flown, on a perfect approach
-  var CLEAR_FT = AIM_X - START_X - CLOUD_TOP / TAN_PATH, CLOUD_FT = (CLOUD_TOP - CLOUD_BASE) / TAN_PATH;
-
-  function crash(s, why) { s.stage = 'crashed'; s.why = why; s.end = 0; s.events.push('crash'); }
-  // Too far off for too long: the airplane goes down on its own, then crashes
-  function lose(s, why, into) {
-    s.stage = 'lost'; s.why = why; s.end = 0; s.fall = Math.max(70, s.h / 1.7); s.events.push('lost');
-    var x = s.x + SPEED * s.h / s.fall, i;
-    if (into === 'silo') s.props = [{ k: 'silo', x: x + 135, y: s.y - 6, z: 0 }, { k: 'silo', x: x + 150, y: s.y + 30, z: 0 }, { k: 'barn', x: x + 215, y: s.y - 70, z: 0 }];
-    if (into === 'corn') for (i = 0; i < 48; i++) s.props.push({ k: 'corn', x: x + 48 + (i % 3) * 22, y: s.y + (i / 3 | 0) * 9 - 70 + (i % 3) * 3, z: 0 });
-  }
-
-  // One step of dt seconds. keys: {l, r, u, d} booleans, u = nose up.
-  function step(s, k, dt) {
-    s.t += dt;
-    if (s.stage === 'crashed') { s.end += dt; return; }
-    var g = s.ph, gust = clamp(s.t / 5, 0, 1);
-    var turn = (k.r ? 1 : 0) - (k.l ? 1 : 0), vert = (k.u ? 1 : 0) - (k.d ? 1 : 0);
-
-    if (s.stage === 'lost') {
-      s.end += dt;
-      var late = s.h < s.fall * 0.5; // the nose comes up just before impact, too late
-      s.bank += ((s.loc > 0 ? -1 : 1) * (late ? 5 : 26) - s.bank) * dt * (late ? 5 : 2.2); s.pitch += ((late ? -1 : -13) - s.pitch) * dt * (late ? 5 : 2.6);
-      s.x += SPEED * dt; s.h -= s.fall * dt; needles(s);
-      if (s.h <= 0) { s.h = 0; crash(s, s.why); }
-      return;
-    }
-    if (s.stage === 'rollout') {
-      s.end += dt;
-      s.speed = Math.max(0, s.speed - 26 * dt);
-      s.bank *= Math.exp(-dt * 6); s.hdg *= Math.exp(-dt * 1.5); s.pitch *= Math.exp(-dt * 2);
-      s.x += s.speed * dt;
-      s.y += s.speed * Math.sin(s.hdg * RAD) * dt;
-      needles(s);
-      return;
-    }
-
-    s.bank += (turn * BANK_MAX - s.bank) * (1 - Math.exp(-dt / 0.3));
-    s.hdg += Math.tan(s.bank * RAD) * 32.2 / SPEED / RAD * dt;
-    if (!turn) s.hdg -= s.hdg * dt / HEADING_HELP;
-    s.climb += (vert * CLIMB_MAX - s.climb) * (1 - Math.exp(-dt / 0.45));
-
-    var wy = gust * (s.wind + 3 * Math.sin(s.t * 0.31 + g[0]) + 2 * Math.sin(s.t * 0.83 + g[1]));
-    var wz = gust * (2.4 * Math.sin(s.t * 0.23 + g[2]) + 1.8 * Math.sin(s.t * 0.61 + g[3]));
-    if (s.h < CLOUD_BASE) { wy *= 0.6; wz *= 0.4; }
-    var sink = SPEED * Math.sin((s.climb - PATH_DEG) * RAD) + wz;
-    var flaring = s.h < FLARE_H && s.x > -150;
-    if (flaring) {
-      sink = Math.min(sink, -2.2 - 6 * clamp(s.h / FLARE_H, 0, 1));
-      sink = Math.max(sink, -3 - 6 * clamp(s.h / FLARE_H, 0, 1));
-    }
-    s.pitch += ((flaring ? 3.5 : s.climb) - s.pitch) * (1 - Math.exp(-dt / 0.5));
-    var ft = SPEED * Math.cos(s.hdg * RAD) * dt;
-    s.x += ft;
-    s.y += (SPEED * Math.sin(s.hdg * RAD) + wy) * dt;
-    s.h += sink * dt;
-    needles(s);
-
-    if (!s.marker && Math.abs(s.x - MARKER_X) < MARKER_HALF) { s.marker = true; s.events.push('marker'); }
-    if (s.stage === 'clear' && s.h < CLOUD_TOP) { s.stage = 'cloud'; s.events.push('cloud'); }
-    if (s.stage === 'cloud' && s.h < CLOUD_BASE) { s.stage = 'visual'; s.full = 0; s.events.push('visual'); }
-    if (s.stage === 'clear') s.pClear = Math.min(PTS_CLEAR, s.pClear + quality(s) * PTS_CLEAR * ft / CLEAR_FT);
-    if (s.stage === 'cloud') s.pCloud = Math.min(PTS_CLOUD, s.pCloud + quality(s) * PTS_CLOUD * ft / CLOUD_FT);
-    if (s.stage !== 'visual') {
-      if (Math.abs(s.loc) >= 1 || Math.abs(s.gs) >= 1) s.full += dt; else s.full = Math.max(0, s.full - dt * 2);
-      if (s.full >= FULL_SCALE_LIMIT) {
-        if (Math.abs(s.loc) >= 1) return lose(s, 'You drifted full scale off course and found a grain silo.', 'silo');
-        return lose(s, s.gs < 0 ? 'You stayed full scale high. Gravity took care of the rest.' : 'You sank full scale below the glide path. The corn got you.', 'corn');
-      }
-    }
-    if (s.x > LAND_MAX_X && s.h > 0) return lose(s, 'You floated past the landing zone and ran out of runway.');
-    if (s.h <= 0) {
-      s.h = 0;
-      if (s.x < 0) return crash(s, 'You came down short of the runway. The corn got you.');
-      if (Math.abs(s.y) > LAND_HALF) return crash(s, 'You missed the runway to the ' + (s.y < 0 ? 'left' : 'right') + '.');
-      var center = clamp(1 - (Math.abs(s.y) - 6) / LAND_HALF, 0, 1), zone = clamp(1 - (Math.abs(s.x - 1700) - 500) / 1500, 0, 1);
-      s.pLand = PTS_LAND * (center * 0.6 + zone * 0.4);
-      s.landed = { off: s.y };
-      s.stage = 'rollout'; s.end = 0; s.events.push('touchdown');
-    }
-  }
-
-  function points(s) { return Math.round((s.pClear + s.pCloud + s.pLand) / 10) * 10; }
 
   // Middle marker keying: alternating dash and dot. Returns true while the lamp is lit.
   var MARK = [[0, 0.38], [0.5, 0.62]], MARK_LEN = 0.74;
@@ -899,7 +771,8 @@
   function fanfare() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.12, i === 3 ? 0.4 : 0.11, 0.14, 'square'); }); }
 
   // ---- High scores ----------------------------------------------------------
-  var memory = [];
+  // The ten best saved in this browser. The shared leaderboard, if there is one, is net (leaderboard.js).
+  var net = window.FlyBoard, memory = [];
   function loadScores() {
     try {
       var v = JSON.parse(localStorage.getItem(STORE) || '[]');
@@ -914,14 +787,45 @@
     try { localStorage.setItem(STORE, JSON.stringify(memory)); localStorage.setItem(STORE_ME, who); } catch (x) { /* see above */ }
     return e;
   }
-  function drawBoard(mine) {
-    var ol = $('board'); ol.textContent = '';
-    if (!memory.length) { var li = document.createElement('li'); li.className = 'none'; li.textContent = 'No scores yet. Be the first.'; ol.appendChild(li); }
-    memory.forEach(function (e, i) {
-      var li = document.createElement('li'); if (e === mine) li.className = 'new';
-      [i + 1, e.who.slice(0, 3), Number(e.pts).toLocaleString('en-US')].forEach(function (t) { var s = document.createElement('span'); s.textContent = t; li.appendChild(s); });
+  function comma(n) { return Number(n).toLocaleString('en-US'); }
+  function shortDay(day) { // "Dec 22", or "Dec 2025" once the year is over
+    var d = new Date(day + 'T00:00:00Z'), now = d.getUTCFullYear() === new Date().getUTCFullYear();
+    return d.toLocaleDateString('en-US', now ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  // The card shows one list at a time: everyone's, or the one saved here
+  var all = false, unsent = '', HERE = 'Saved in this browser only.', NO_ANSWER = "Couldn't reach the leaderboard. " + HERE;
+  function drawBoard(list, mark, empty) { // list: rows of text. mark: which row to light up
+    var ol = $('board'); ol.textContent = ''; ol.className = all ? 'board dated' : 'board';
+    if (!list.length) { var li = document.createElement('li'); li.className = 'none'; li.textContent = empty || 'No scores yet. Be the first.'; ol.appendChild(li); }
+    list.forEach(function (row, i) {
+      var li = document.createElement('li'); if (i === mark) li.className = 'new';
+      [i + 1].concat(row).forEach(function (t) { var s = document.createElement('span'); s.textContent = t; li.appendChild(s); });
       ol.appendChild(li);
     });
+  }
+  function drawCard(isAll, head, note, button) {
+    all = isAll; $('scoresH').textContent = head; $('boardNote').textContent = note;
+    $('boardBtn').hidden = !net; $('boardBtn').disabled = false; $('boardBtn').textContent = button;
+  }
+  function toBeat() { return net && net.board && net.board.length === 10 ? " Everyone's top ten starts at " + comma(net.board[9].points) + '.' : ''; }
+  function showMine(mine, note) {
+    unsent = '';
+    drawCard(false, net ? 'My scores' : 'High scores', note || HERE + toBeat(), "Everyone's scores");
+    drawBoard(memory.map(function (e) { return [e.who.slice(0, 3), comma(e.pts)]; }), memory.indexOf(mine));
+  }
+  function showAll(place) {
+    unsent = '';
+    drawCard(true, 'High scores', "Everyone's ten best flights.", 'My scores');
+    drawBoard((net.board || []).map(function (e) { return [e.who, comma(e.points), shortDay(e.day)]; }), place - 1, net.board ? '' : 'Loading…');
+  }
+  function openScores() {
+    loadScores();
+    if (!net) showMine(); else {
+      showAll();
+      net.load().then(function () { if (all) showAll(); }, function () { if (all && !net.board) showMine(null, NO_ANSWER); });
+    }
+    show('scores');
   }
 
   function savePrefs() { try { localStorage.setItem(STORE_PREF, JSON.stringify({ sound: snd.on, upClimbs: upClimbs, look: want32 ? 32 : 16 })); } catch (e) { /* storage blocked */ } }
@@ -939,7 +843,7 @@
   }
 
   // Initials: type, or use the arrows
-  var ini = { on: false, at: 0, v: ['A', 'A', 'A'], ready: 0 };
+  var ini = { on: false, top: false, at: 0, v: ['A', 'A', 'A'], ready: 0 };
   function drawSlots() {
     [].forEach.call($('slots').children, function (d, i) { d.className = i === ini.at ? 'on' : ''; d.children[1].textContent = ini.v[i]; });
   }
@@ -953,6 +857,10 @@
     });
     $('slots').appendChild(d);
   });
+  function askInitials(text) {
+    ini.on = true; ini.at = 0; $('iniMsg').textContent = text;
+    $('saveBtn').disabled = false; $('saveBtn').textContent = 'Save score'; drawSlots();
+  }
   function initialsKey(e) {
     if (performance.now() < ini.ready || e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key, onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
@@ -966,9 +874,33 @@
     e.preventDefault();
   }
   function save() {
+    var who = ini.v.join('');
     ini.on = false;
-    var e = addScore(ini.v.join(''), points(flight));
-    drawBoard(e); show('scores');
+    if (ini.top) return send(who);
+    showMine(addScore(who, points(flight)), net && !net.ready() ? NO_ANSWER : '');
+    show('scores');
+  }
+  // To the shared leaderboard. Whatever happens there, the score is saved in this browser too.
+  function send(who) {
+    var f = flight, b = unsent ? $('boardBtn') : $('saveBtn');
+    b.disabled = true; b.textContent = 'Sending…';
+    function keep() { return f.kept = f.kept || addScore(who, points(f)); }
+    function here() { return f === flight && mode === 'over'; } // false once the player flies again
+    net.enter(who).then(function (r) {
+      if (r.error === 'initials' && here()) { askInitials("Those initials aren't allowed. Please pick others."); return show('result'); }
+      if (r.error) throw r;
+      keep();
+      if (!here()) return;
+      if (r.place) showAll(r.place); else showMine(f.kept, 'Someone else took that place first. ' + HERE);
+      show('scores');
+    }).catch(function (x) {
+      keep();
+      if (!here()) return;
+      var refused = x && x.error && x.error !== 'busy' && x.error !== 'server';
+      showMine(f.kept, refused ? "The leaderboard couldn't check this flight. " + HERE : NO_ANSWER);
+      if (!refused) { unsent = who; $('boardBtn').textContent = 'Send again'; }
+      show('scores');
+    });
   }
 
   // ---- Game flow --------------------------------------------------------------
@@ -992,7 +924,7 @@
 
   function start() {
     initSound(); silence(); release();
-    flight = newFlight(); mode = 'play'; acc = 0; ini.on = false; beepAt = 0; warned = false;
+    flight = newFlight(net && net.takeoff()); mode = 'play'; acc = 0; ini.on = false; beepAt = 0; warned = false;
     show(null);
     if (snd.ac) { rev(1); level(snd.engine, 0.3); level(snd.wind, 0.05); ident(); }
     say('Your airplane! Keep both needles centered.', 6);
@@ -1012,9 +944,12 @@
     } else $('resultText').textContent = s.why + ' No points this time. Try again.';
     $('resultPoints').hidden = !won;
     [['ptTotal', p], ['ptClear', s.pClear], ['ptCloud', s.pCloud], ['ptLand', s.pLand]].forEach(function (e) { $(e[0]).textContent = Math.round(e[1]).toLocaleString('en-US'); });
-    ini.on = won && qualifies(p); ini.at = 0; ini.ready = performance.now() + 700;
+    ini.top = won && !!net && net.makes(p); ini.ready = performance.now() + 700;
     try { var me = localStorage.getItem(STORE_ME); if (/^[A-Z]{3}$/.test(me)) ini.v = me.split(''); } catch (e) { /* storage blocked */ }
-    $('initials').hidden = $('saveBtn').hidden = !ini.on; $('againBtn').className = ini.on ? '' : 'go'; drawSlots();
+    if (ini.top) askInitials('You made the top ten! Enter your initials for everyone to see.');
+    else if (won && qualifies(p)) askInitials(net ? "That's one of your ten best. Enter your initials." : 'New high score. Enter your initials.');
+    else if (won) $('resultText').textContent += toBeat();
+    $('initials').hidden = $('saveBtn').hidden = !ini.on; $('againBtn').className = ini.on ? '' : 'go';
     if (won) fanfare();
     show('result');
   }
@@ -1057,10 +992,9 @@
     });
   }
 
-  var DT = 1 / 60;
   function advance(secs) {
     acc += Math.min(secs, 0.25);
-    while (acc >= DT) { acc -= DT; step(flight, mode === 'title' ? autopilot(flight) : keys, DT); }
+    while (acc >= DT) { acc -= DT; if (net && mode === 'play') net.record(keys); step(flight, mode === 'title' ? autopilot(flight) : keys, DT); }
     events();
     if (mode === 'title') { if (flight.end > 3) flight = newFlight(); return; }
     hud();
@@ -1100,7 +1034,8 @@
   });
 
   $('startBtn').onclick = $('scoresPlay').onclick = $('againBtn').onclick = $('restartBtn').onclick = $('pausedRestart').onclick = start;
-  $('scoresBtn').onclick = function () { loadScores(); drawBoard(); show('scores'); };
+  $('scoresBtn').onclick = openScores;
+  $('boardBtn').onclick = function () { if (unsent) send(unsent); else if (all) showMine(); else openScores(); };
   $('scoresBack').onclick = $('quitBtn').onclick = title;
   $('saveBtn').onclick = save;
   $('resumeBtn').onclick = resume; $('pauseBtn').onclick = pause;
@@ -1132,7 +1067,7 @@
     if (pref.look === 16) want32 = false;
   } catch (e) { /* storage blocked */ }
   buildPanel(); drawPrefs(); loadScores();
-  $('maxPts').textContent = (PTS_CLEAR + PTS_CLOUD + PTS_LAND).toLocaleString('en-US');
+  $('maxPts').textContent = Flight.MAX_POINTS.toLocaleString('en-US');
   setLook(want32);
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 12px B612'), document.fonts.load('700 12px B612')]).then(function () { if (look32) { look32.repaint(); draw(flight); } }, function () { /* keeps the fallback lettering */ });
   if (window.ResizeObserver) new ResizeObserver(sizeCanvas).observe(canvas); else addEventListener('resize', sizeCanvas);
@@ -1140,8 +1075,8 @@
   show('title'); draw(flight); sizeCanvas();
   requestAnimationFrame(function (t) { last = t; frame(t); });
 
-  // For testing from the console
-  window.FlyILS = { newFlight: newFlight, step: step, points: points, autopilot: autopilot, draw: draw, start: start,
+  // For testing from the console, on a local copy. On the public site it would make scores too easy to fake.
+  if (!net || /^(localhost)?$/.test(location.hostname)) window.FlyILS = { newFlight: newFlight, step: step, points: points, autopilot: autopilot, draw: draw, start: start,
     get look() { return fine; }, setLook: setLook,
     get flight() { return flight; }, set flight(f) { flight = f; }, get mode() { return mode; }, get keys() { return keys; }, needles: needles,
     sounds: { init: initSound, state: snd, ident: ident, screech: screech, boom: boom, fanfare: fanfare, marker: marker, whistle: whistle }, advance: function (n) { while (n > 0 && mode === 'play') { advance(0.05); n -= 0.05; } draw(flight); } };
