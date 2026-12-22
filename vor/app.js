@@ -25,8 +25,12 @@
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the VOR
   var IDENT_CODE = 'TST';             // example three-letter identifier
   var ID_EVERY = 7500;                // ident keyed about every 7.5 s (4 times every 30 s)
-  var FLAG_MOD = 3;
-  var EXAG = 2;                       // pattern drawing only: sideband pattern and limacon depth drawn 2x so they are easy to see                   // below this modulation (%) the receiver has no usable signal: flag
+  var FLAG_MOD = 3;                   // below this modulation (%) the receiver has no usable signal: flag
+  var EXAG = 2;                       // pattern drawing only: sideband pattern and limacon depth drawn 2x so they are easy to see
+  var SUB_CYCLES = 48;                // signal path drawing only: 9960 Hz cycles drawn in one 30 Hz cycle (332 in reality)
+  var SUB_SWING = 0.6;                // signal path drawing only: fraction the drawn subcarrier frequency swings at the standard deviation (0.048 in reality)
+  var RF_CYCLES = 170;                // signal path drawing only: RF cycles drawn in one 30 Hz cycle (millions in reality)
+  var PEAK_WIN = 15;                  // degrees either side of a 30 Hz peak in which the peak markers light up
   var COLORS = { ref: '#1A9940', vari: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', gold: '#B8860B', ident: '#7C3AED',
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae', warn: '#b35c00' };
 
@@ -72,7 +76,7 @@
     c_quad: '<b>90° Quad Piece.</b> A 90° length of line inserted in the carrier feed for the quadrature check. The sidebands now arrive 90° from the carrier, so when they are properly phased, the opposite loops radiate equal magnitudes and the 30 Hz space modulation is 0%. Any sideband misphasing makes the magnitudes unequal and the modulation returns. Normally OFF (not inserted).',
     c_sb1: '<b>SB1 feed On / Off.</b> OFF = sideband 1 dummy loaded (not radiated). Used during the quadrature check so the NW-SE pair can be checked on its own. With only one sideband on, the variable is not a clean rotation.',
     c_sb2: '<b>SB2 feed On / Off.</b> OFF = sideband 2 dummy loaded (not radiated). Used during the quadrature check so the NE-SW pair can be checked on its own. With only one sideband on, the variable is not a clean rotation.',
-    pattern: '<b>Radiation pattern</b>, seen from above with north at the top. The four Alford loops are in the middle. Dashed green circle: the carrier (same in every direction). Blue: the sideband figure eight, + lobe in phase with the carrier, − lobe 180° out of phase. Teal: the resultant limacon. The sideband pattern and the depth of the limacon are drawn twice as deep as they really are, so they are easy to see. It turns clockwise 30 times a second; it is slowed down here. Drag the aircraft to any of 360 degrees around the VOR.',
+    pattern: '<b>Radiation pattern</b>, seen from above with north at the top. The four Alford loops are in the middle. Dashed green circle: the carrier (same in every direction). Blue: the sideband figure eight, + lobe in phase with the carrier, − lobe 180° out of phase. Teal: the resultant limacon. The sideband pattern and the depth of the limacon are drawn twice as deep as they really are, so they are easy to see. It turns clockwise 30 times a second; it is slowed down here. The teal arrow marks the pattern maximum. The outer ring glows green at the reference peak, and a blue ring appears where the signal reaches the aircraft at the variable peak. Drag the aircraft to any of 360 degrees around the VOR.',
     blockdiag: '<b>Block diagram and RF phasors.</b> The CVOR signal path from the transmitter and goniometer, through the stubs and coax bridges, to the four Alford loops. Beside each loop, its RF phasors: carrier (green), sideband (blue) tip to tail, and the resultant (teal). These are RF phasors only: they show how carrier and sideband energy combine in space, not audio phase or azimuth. Counterclockwise is positive (advanced), clockwise negative (delayed).',
     viewpat: '<b>Radiation pattern view.</b> The rotating limacon seen from above, with the aircraft.',
     viewblk: '<b>Block diagram view.</b> The signal path with the coax bridges, stubs, baluns and crossover straps, and live RF phasors at each antenna for the quadrature check.',
@@ -86,7 +90,7 @@
     crsauto: '<b>AUTO course.</b> On by default in this sim: the course follows the bearing to the VOR, so the deviation bar stays centered with TO. Normally the pilot selects the course with the OBS knob. Press AUTO to switch it off, or step the course with ◀ ▶ (which also switches AUTO off); ↺ turns AUTO back on.',
     hdgctl: '<b>Heading.</b> Turns the aircraft. The compass card turns with it, but the bearing pointer keeps pointing at the VOR, and the CDI does not change: VOR information is heading insensitive. ↺ points the nose back at the VOR (the default).',
     crsctl: '<b>Course (OBS, Omni Bearing Selector).</b> Selects a course. The phase comparator checks the measured radial against it: the deviation bar shows how far off the aircraft is, and TO/FROM whether the course leads toward or away from the VOR. Stepping it switches AUTO off; ↺ turns AUTO back on.',
-    audiophasors: '<b>Audio phasors at the aircraft.</b> The reference 30 Hz (green) is the 0° phasor. Each sideband pair adds a 30 Hz variable component: NE at −45°, SE at −135°, SW at −225° and NW at −315°, its length set by how far the aircraft is toward that loop. Their sum is the <b>resultant variable</b> (teal); it lags the reference by the radial. Counterclockwise is positive, clockwise is lag.',
+    audiophasors: '<b>Audio phasors at the aircraft.</b> The reference 30 Hz (green) is the 0° phasor. Each sideband pair adds a 30 Hz variable component: NE at −45°, SE at −135°, SW at −225° and NW at −315°, its length set by how far the aircraft is toward that loop. Their sum is the <b>resultant variable</b> (teal); it lags the reference by the radial. The phasors show what the receiver measures, so alignment, sideband level, sideband phase and the quad piece all change them. Counterclockwise is positive, clockwise is lag.',
     readouts: 'What the receiver measures at the aircraft. The VOR omnicourse is the number of degrees that the detected variable 30 Hz signal lags the detected reference 30 Hz signal. Orange values are outside their monitor alarm limits.',
     radial: '<b>Aircraft position.</b> The radial: the azimuth of the aircraft, its direction from the VOR measured in degrees clockwise from magnetic north. The VOR transmits 360 radials, one for each degree of azimuth.',
     refph: '<b>Reference 30 Hz phase.</b> The 0° reference for the measurement: the 30 Hz detected from the 9960 Hz FM subcarrier. It is the same at every azimuth.',
@@ -96,9 +100,17 @@
     rdvarmod: '<b>30 Hz (variable) modulation</b> as received: the 30 Hz component of the space modulation. Standard 30%, monitor alarm ±2% (orange outside 28 to 32%).',
     rdrefmod: '<b>9960 Hz (reference) modulation.</b> Standard 30%, monitor alarm ±2% (orange outside 28 to 32%).',
     rddev: '<b>9960 Hz deviation ratio.</b> Standard 16 (±480 Hz). Monitor alarm below 15 or above 17 (orange).',
-    graph: 'The detected 30 Hz signals at the aircraft over one 30 Hz cycle (360°, 33.3 ms), starting at the positive crossover of the reference. Green: the reference (from the 9960 Hz FM subcarrier). Blue: the variable (from the limacon amplitude). The orange bracket is how far the variable lags: the radial. The trace builds up as the pattern turns; the vertical line is the present moment.',
-    envelope: '<b>AM (amplitude modulation) envelope.</b> The raw carrier strength at the aircraft before the 30 Hz filter: what the AM detector sees as the limacon sweeps past. Normally it matches the variable. In the quadrature check it shows mostly 60 Hz (two peaks per cycle), which the 30 Hz filter rejects, so the variable reads 0%.',
-    subfreq: '<b>9960 Hz subcarrier frequency</b> (right axis). The subcarrier swings 9480 to 10440 Hz (±480 Hz) at a 30 Hz rate; the receiver FM detector turns that swing into the reference. Highest at the reference positive peak.',
+    graph: 'The detected 30 Hz signals at the aircraft over one 30 Hz cycle (360°, 33.3 ms), starting at the positive crossover of the reference. Green: the reference (from the 9960 Hz FM subcarrier). Blue: the variable (from the limacon amplitude). The orange bracket is how far the variable lags: the radial. The trace builds up as the pattern turns; the vertical line is the present moment. Switch to <b>Signal path</b> to see how the two waves are made.',
+    grdet: '<b>Detected 30 Hz view.</b> Only the end of the story: the two 30 Hz waves the receiver compares.',
+    grstk: '<b>Signal path view.</b> The same 30 Hz cycle, followed from the VOR to the receiver. The carrier and the sidebands are separate feeds that combine in space. Every row shares one time scale, so the vertical line crosses all of them at the same instant.',
+    s_sub: '<b>Carrier (transmitter).</b> The 9960 Hz FM subcarrier amplitude modulates the carrier in the transmitter. The goniometer supplies the sidebands separately. The carrier feeds the top of both coax bridges and carries the reference. The 30 Hz reference tone changes the subcarrier frequency, not its height: the cycles bunch together when the reference is positive (up to 10440 Hz) and spread apart when it is negative (down to 9480 Hz). The real subcarrier has 332 cycles in this time and the frequency changes by only about 5%; here there are fewer cycles and a larger swing so you can see it.',
+    s_gon: '<b>Sidebands (goniometer).</b> SB1 (sin ρ) feeds the bottom of coax bridge A and SB2 (−cos ρ) the bottom of bridge B, separate from the carrier. The bridges keep the two feeds isolated, and carrier and sidebands combine in space. The thin lines inside the lobes are the RF. In a + lobe the RF is in phase with the carrier; in a − lobe it is 180° out of phase. One sideband is at its largest when the other is zero.',
+    s_air: '<b>Signal at the aircraft.</b> The carrier as it would look on an oscilloscope. The slow swell (teal line) is the 30 Hz variable, made in space by the turning pattern. The fine ripple on top is the 9960 Hz subcarrier. Ident and voice are not drawn, and only a few of the RF and subcarrier cycles are.',
+    s_det: '<b>After detection.</b> The receiver separates the two 30 Hz signals. The AM detector and 30 Hz filter recover the variable (blue); the FM detector recovers the reference (green) from the subcarrier. The lag between them is the radial.',
+    story: '<b>What to watch for.</b> Each box lights up as it happens. The bar in the middle box fills from the reference peak to the variable peak: that delay, in degrees of the 30 Hz cycle, is the radial.',
+    maxarrow: '<b>Pattern maximum.</b> The teal arrow shows where the strong side of the limacon points.',
+    envelope: '<b>AM (amplitude modulation) envelope.</b> The raw carrier strength at the aircraft before the 30 Hz filter: what the AM detector sees as the limacon sweeps past. It is drawn as a wide teal band. Normally the blue variable runs right down the middle of it, because the envelope is a clean 30 Hz wave. In the quadrature check it shows mostly 60 Hz (two peaks per cycle), which the 30 Hz filter rejects, so the variable reads 0%.',
+    subfreq: '<b>9960 Hz subcarrier frequency</b> (right axis), drawn as a wide green band. At the standard settings the green reference runs down the middle of it, because the reference is that frequency swing. The subcarrier swings 9480 to 10440 Hz (±480 Hz) at a 30 Hz rate; the receiver FM detector turns that swing into the reference. Highest at the reference positive peak.',
     crossover: '<b>Positive crossovers.</b> Where each 30 Hz signal crosses zero going up. Green ring: reference (always at 0°). Blue ring: variable. The distance between them is the radial.',
     resetall: '<b>Reset all adjustments.</b> Returns every transmitter and antenna setting to nominal, switches the ident and both sideband feeds back on and the quad piece out, returns the rotation speed, heading and course AUTO to their defaults, moves the aircraft back to 090°, and restarts the rotation. It is highlighted whenever anything is off nominal, and greyed out when everything is nominal.',
     b_tx: '<b>RF transmitter.</b> Produces the carrier, amplitude modulated by the 9960 Hz ±480 Hz FM subcarrier (30%), the 1020 Hz ident (5%) and voice (30%). It also sends a low-level unmodulated carrier through the phase adjuster to the goniometer.',
@@ -131,7 +143,7 @@
   }
   var tx = makeTx();
   var state = { hdg: null, crs: 270, crsAuto: true, radial: DEFAULT_RADIAL, rot: 0, running: true, speed: SPEED_NOM,
-    view: 'pat', showCar: true, showSb: true, env: false, sub: false };
+    view: 'pat', showCar: true, showSb: true, env: false, sub: false, gview: 'det' };
 
   // ---- Model -------------------------------------------------------------
   function C() { return Math.sqrt(Math.max(0, tx.pwr) / 100); }          // carrier field amplitude
@@ -176,6 +188,16 @@
     return r;
   }
 
+  // Position in the 30 Hz cycle, in degrees from the reference positive crossover. Every clock on the page uses this.
+  function cyclePos(r) { return mod(state.rot - r.refPeak + 90, 360); }
+  function angDiff(a, b) { return Math.abs(mod(a - b + 180, 360) - 180); }
+  // Azimuth of the limacon maximum at rotation t, or null when the pattern is not a clean rotating limacon
+  function maxAz(t) {
+    var k = Math.cos(d2r(tx.phi));
+    if (tx.quad || tx.bal || !tx.sb1 || !tx.sb2 || tx.pwr <= 0 || tx.varMod * Math.abs(k) < FLAG_MOD) return null;
+    return mod(k > 0 ? t : t + 180, 360);
+  }
+
   // ---- Canvas helpers ----------------------------------------------------
   var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   function setup(id) {
@@ -198,10 +220,10 @@
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a) * h * 0.8, y1 - Math.sin(a) * h * 0.8); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(a - 0.45), y1 - h * Math.sin(a - 0.45)); ctx.lineTo(x1 - h * Math.cos(a + 0.45), y1 - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
   }
-  var pat = setup('patternCanvas'), ind = setup('indCanvas'), gr = setup('graphCanvas'), aph = setup('aphCanvas');
+  var pat = setup('patternCanvas'), ind = setup('indCanvas'), gr = setup('graphCanvas'), aph = setup('aphCanvas'), stk = setup('stackCanvas');
 
   // ---- Radiation pattern -------------------------------------------------
-  var PC = { x: 280, y: 225, R: 215 };        // ring radius is R x 0.86; aircraft sits just outside it
+  var PC = { x: 280, y: 280, R: 258 };        // ring radius is R x 0.86; aircraft sits just outside it
   function polar(psi, r) { return [PC.x + r * Math.sin(d2r(psi)), PC.y - r * Math.cos(d2r(psi))]; }
   var LOOPS = [{ n: 'NW', a: 315 }, { n: 'NE', a: 45 }, { n: 'SE', a: 135 }, { n: 'SW', a: 225 }];
   function loopSign(name, t) {    // sign of the sideband energy radiated by a loop at rotation t (after its strap)
@@ -215,6 +237,12 @@
     // compass ring
     ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(PC.x, PC.y, PC.R * 0.86, 0, 2 * Math.PI); ctx.stroke();
+    // the reference peak: the whole ring glows, because every azimuth gets it at the same instant
+    var cur = cyclePos(r), refNear = r.refA > 0 ? 1 - angDiff(cur, 90) / PEAK_WIN : 0;
+    if (refNear > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, refNear * 2); ctx.strokeStyle = COLORS.ref; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(PC.x, PC.y, PC.R * 0.86, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+    }
     for (i = 0; i < 360; i += 10) {
       var a = polar(i, PC.R * 0.86), b = polar(i, PC.R * 0.86 - (i % 30 ? 5 : 10));
       ctx.strokeStyle = '#aab4c0'; ctx.lineWidth = i % 90 ? 1 : 2;
@@ -223,7 +251,7 @@
     var LBL = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
     for (i = 0; i < 360; i += 30) {
       p = polar(i, PC.R * 0.86 - 22);
-      text(ctx, LBL[i] || String(i), p[0], p[1], { align: 'center', base: 'middle', size: LBL[i] ? 14 : 11, bold: !!LBL[i], color: LBL[i] ? COLORS.navy : COLORS.muted });
+      text(ctx, LBL[i] || String(i), p[0], p[1], { align: 'center', base: 'middle', size: LBL[i] ? 15 : 12, bold: !!LBL[i], color: LBL[i] ? COLORS.navy : COLORS.muted });
     }
     // magnetic north marker
     p = polar(0, PC.R * 0.86 + 4);
@@ -261,30 +289,43 @@
     for (i = 0; i <= 720; i++) { var ps = i / 2; p = polar(ps, drawMag(ps, t) * scale); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
     ctx.closePath(); ctx.fillStyle = 'rgba(0,122,129,.16)'; ctx.fill();
     ctx.strokeStyle = COLORS.res; ctx.lineWidth = 2.5; ctx.stroke();
+    // arrow to the pattern maximum
+    var mz = maxAz(t);
+    if (mz !== null) {
+      var m0 = polar(mz, 96), m1 = polar(mz, drawMag(mz, t) * scale - 3);
+      if (drawMag(mz, t) * scale > 112) arrow(ctx, m0[0], m0[1], m1[0], m1[1], COLORS.res, 2.5);
+    }
     // line from the antennas to the aircraft, and the field reaching the aircraft
     p = polar(state.radial, drawMag(state.radial, t) * scale);
     var q2 = polar(state.radial, PC.R * 0.86 - 2);
     ctx.strokeStyle = 'rgba(120,53,15,.5)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(PC.x, PC.y); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = COLORS.obs; ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = COLORS.obs; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 2 * Math.PI); ctx.fill();
+    var varNear = r.ind !== null ? 1 - angDiff(cur, 90 + r.lag) / PEAK_WIN : 0;
+    if (varNear > 0) {     // the variable peak at the aircraft
+      ctx.save(); ctx.globalAlpha = Math.min(1, varNear * 2); ctx.strokeStyle = COLORS.vari; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+    }
     // four Alford loops (drawn much larger than to scale)
+    function halo(str, x, y, size, col) {
+      ctx.font = '700 ' + size + 'px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y);
+      ctx.fillStyle = col; ctx.fillText(str, x, y);
+    }
     LOOPS.forEach(function (L) {
-      var c = polar(L.a, 19), s = 10;
+      var c = polar(L.a, 20), s = 10;
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#6b7480'; ctx.lineWidth = 1.6;
       ctx.fillRect(c[0] - s / 2, c[1] - s / 2, s, s); ctx.strokeRect(c[0] - s / 2, c[1] - s / 2, s, s);
-      var lp = polar(L.a, 36);
-      text(ctx, L.n, lp[0], lp[1], { align: 'center', base: 'middle', size: 10, bold: true, color: COLORS.muted });
-      var sg = loopSign(L.n, t);
-      if (Math.abs(sg) > 0.15 && tx.varMod > 0) {
-        var sp = polar(L.a, 50);
-        text(ctx, sg > 0 ? '+' : '−', sp[0], sp[1], { align: 'center', base: 'middle', size: 13, bold: true, color: COLORS.vari });
-      }
+      // name and sideband sign together, outside the sideband lobes, with a white outline so nothing hides them
+      var lp = polar(L.a, 84), sg = loopSign(L.n, t), show = Math.abs(sg) > 0.15 && tx.varMod > 0;
+      halo(L.n, lp[0] - (show ? 7 : 0), lp[1], 12, COLORS.muted);
+      if (show) halo(sg > 0 ? '+' : '−', lp[0] + 13, lp[1], 16, COLORS.vari);
     });
     // aircraft
     drawAircraft(ctx, polar(state.radial, PC.R * 0.86 + 30), hdgEff(r));
     // rotation readout
-    text(ctx, 'ρ (goniometer) = ' + pad3(t + 135) + '°', 8, 18, { size: 12, color: COLORS.muted });
-    text(ctx, 'Time: ' + (t / 360 * CYCLE_MS).toFixed(1) + ' of ' + CYCLE_MS.toFixed(1) + ' ms', 8, 34, { size: 12, color: COLORS.muted });
+    text(ctx, 'ρ (goniometer) = ' + pad3(t + 135) + '°', 8, 18, { size: 13, color: COLORS.muted });
+    text(ctx, 'Time: ' + (cur / 360 * CYCLE_MS).toFixed(1) + ' of ' + CYCLE_MS.toFixed(1) + ' ms', 8, 35, { size: 13, color: COLORS.muted });
     if (tx.quad) text(ctx, 'QUADRATURE CHECK', pat.w - 8, 18, { align: 'right', size: 12, bold: true, color: COLORS.hi });
   }
   // F-16 style planform seen from above, nose up (rotated to the heading)
@@ -417,29 +458,29 @@
   }
 
   // ---- Graph: detected 30 Hz signals over one cycle -------------------------
-  var GM = { l: 46, r: 58, t: 34, b: 40 };
+  var GM = { l: 46, r: 62, t: 34, b: 42 };
   function drawGraph(r) {
     var ctx = gr.ctx, W = gr.w, H = gr.h, i, x; clear(gr);
     var x0 = GM.l, x1 = W - GM.r, yb = H - GM.b, yt = GM.t, ym = (yt + yb) / 2, amp = (yb - yt) / 2 / 1.45;
     function X(ph) { return x0 + (x1 - x0) * ph / 360; }
     function Y(v) { return ym - v * amp; }
-    var cur = mod(state.rot - r.refPeak + 90, 360);   // graph starts at the reference positive crossover
+    var cur = cyclePos(r);   // graph starts at the reference positive crossover
     ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1; ctx.strokeRect(x0, yt, x1 - x0, yb - yt);
     for (i = 0; i <= 360; i += 45) {
       x = X(i); ctx.strokeStyle = '#e3e8ee'; ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke();
-      text(ctx, i + '°', x, yb + 14, { align: 'center', size: 11, color: COLORS.muted });
+      text(ctx, i + '°', x, yb + 14, { align: 'center', size: 12, color: COLORS.muted });
     }
-    text(ctx, '0 ms', x0, yb + 28, { align: 'center', size: 10, color: COLORS.muted });
-    text(ctx, (CYCLE_MS / 2).toFixed(1) + ' ms', X(180), yb + 28, { align: 'center', size: 10, color: COLORS.muted });
-    text(ctx, CYCLE_MS.toFixed(1) + ' ms', x1, yb + 28, { align: 'center', size: 10, color: COLORS.muted });
-    text(ctx, 'degrees of the 30 Hz cycle from the reference positive crossover', X(100), yb + 28, { align: 'center', size: 10, color: COLORS.muted });
+    text(ctx, '0 ms', x0, yb + 31, { align: 'center', size: 12, color: COLORS.muted });
+    text(ctx, (CYCLE_MS / 2).toFixed(1) + ' ms', X(180), yb + 31, { align: 'center', size: 12, color: COLORS.muted });
+    text(ctx, CYCLE_MS.toFixed(1) + ' ms', x1, yb + 31, { align: 'center', size: 12, color: COLORS.muted });
+    text(ctx, 'degrees of the 30 Hz cycle from the reference positive crossover', X(90), yb + 31, { align: 'center', size: 12, color: COLORS.muted });
     ctx.strokeStyle = '#8a94a3'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x0, ym); ctx.lineTo(x1, ym); ctx.stroke(); ctx.setLineDash([]);
     ctx.save(); ctx.translate(14, ym); ctx.rotate(-Math.PI / 2);
-    text(ctx, 'Detected level', 0, 0, { align: 'center', base: 'middle', size: 11, color: COLORS.muted }); ctx.restore();
+    text(ctx, 'Detected level', 0, 0, { align: 'center', base: 'middle', size: 12, color: COLORS.muted }); ctx.restore();
     if (state.sub) {
       ctx.save(); ctx.translate(W - 10, ym); ctx.rotate(Math.PI / 2);
-      text(ctx, 'Subcarrier (Hz)', 0, 0, { align: 'center', base: 'middle', size: 11, color: COLORS.ref }); ctx.restore();
-      [[10440, 1], [9960, 0], [9480, -1]].forEach(function (f) { text(ctx, String(f[0]), x1 + 4, Y(f[1]) + 4, { size: 10, color: COLORS.ref }); });
+      text(ctx, 'Subcarrier (Hz)', 0, 0, { align: 'center', base: 'middle', size: 12, color: COLORS.ref }); ctx.restore();
+      [[10440, 1], [9960, 0], [9480, -1]].forEach(function (f) { text(ctx, String(f[0]), x1 + 4, Y(f[1]) + 4, { size: 12, color: COLORS.ref }); });
     }
     function pass(fn) {
       ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, X(cur) - x0, H); ctx.clip(); fn(); ctx.restore();
@@ -451,8 +492,8 @@
       ctx.stroke(); ctx.setLineDash([]);
     }
     pass(function () {
-      if (state.sub && r.refMod > 0) curve(function (ph) { return (tx.dev / 16) * Math.sin(d2r(ph)); }, 'rgba(26,153,64,.55)', 1.5, [2, 3]);
-      if (state.env && r.dc > 0) curve(function (ph) { return (fieldMag(state.radial, ph + r.refPeak - 90) / r.dc - 1) / 0.30; }, COLORS.res, 1.5);
+      if (state.sub && r.refMod > 0) curve(function (ph) { return (tx.dev / 16) * Math.sin(d2r(ph)); }, 'rgba(26,153,64,.28)', 13);
+      if (state.env && r.dc > 0) curve(function (ph) { return (fieldMag(state.radial, ph + r.refPeak - 90) / r.dc - 1) / 0.30; }, 'rgba(0,122,129,.30)', 13);
       curve(function (ph) { return r.refA * Math.sin(d2r(ph)); }, COLORS.ref, 3);
       curve(function (ph) { return r.varA * Math.sin(d2r(ph - r.lag)); }, COLORS.vari, 3);
     });
@@ -466,7 +507,7 @@
         ctx.strokeStyle = COLORS.hi; ctx.fillStyle = COLORS.hi; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x - 2, yy); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x - 8, yy - 4); ctx.lineTo(x - 8, yy + 4); ctx.closePath(); ctx.fill();
-        var lbl = 'Variable lags ' + r.lag.toFixed(0) + '° = radial ' + deg3(r.lag), tw = 190, lx = Math.min(Math.max(x0 + tw / 2, (x0 + x) / 2), x1 - tw / 2);
+        var lbl = 'Variable lags ' + r.lag.toFixed(0) + '° = radial ' + deg3(r.lag), tw = 200, lx = r.lag < 180 ? x + tw / 2 + 4 : (x0 + x) / 2;   // beside a short arrow, on a long one
         ctx.fillStyle = '#fff'; ctx.fillRect(lx - tw / 2, yy - 8, tw, 15);
         text(ctx, lbl, lx, yy + 4, { align: 'center', size: 12, bold: true, color: COLORS.hi });
       }
@@ -476,41 +517,216 @@
     var idk = identState(performance.now());
     if (idk) {
       ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x1 - 128, yt + 3, 125, 17);
-      text(ctx, 'IDENT ' + IDENT_CODE + ' (1020 Hz)', x1 - 6, yt + 16, { align: 'right', size: 11, bold: true, color: idk === 2 ? COLORS.ident : 'rgba(124,58,237,.4)' });
+      text(ctx, 'IDENT ' + IDENT_CODE + ' (1020 Hz)', x1 - 6, yt + 16, { align: 'right', size: 12, bold: true, color: idk === 2 ? COLORS.ident : 'rgba(124,58,237,.4)' });
     }
     x = X(cur); ctx.strokeStyle = COLORS.obs; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x, yt); ctx.lineTo(x, yb); ctx.stroke();
+    if (r.refA > 0) dot(ctx, x, Y(r.refA * Math.sin(d2r(cur))), COLORS.ref, angDiff(cur, 90) <= PEAK_WIN);
+    if (r.dc > 0) dot(ctx, x, Y(r.varA * Math.sin(d2r(cur - r.lag))), COLORS.vari, r.ind !== null && angDiff(cur, 90 + r.lag) <= PEAK_WIN);
+  }
+
+  // marker where the present-moment line crosses a trace; it gains a ring at the peak
+  function dot(ctx, x, y, col, big) {
+    ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (big) { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI); ctx.stroke(); }
+  }
+
+  // ---- Graph: signal path view, one 30 Hz cycle from the two feeds (carrier, sidebands) to the receiver ----
+  // Every row shares the time scale of the detected view. The rows change only with the adjustments and the
+  // aircraft position, so they are drawn once into two buffers (background, traces) and reused while the pattern turns.
+  var SM = { l: 196, r: 62 };
+  var ROW = {   // y of the middle and half height available to each row
+    ref: { y: 50, h: 24 }, sub: { y: 119, h: 22 }, sb1: { y: 189, h: 25 }, sb2: { y: 244, h: 25 }, air: { y: 356, h: 70 }, det: { y: 511, h: 44 } };
+  var stkBg = document.createElement('canvas'), stkTr = document.createElement('canvas'), stkKey = '';
+  stkBg.width = stkTr.width = stk.c.width; stkBg.height = stkTr.height = stk.c.height;
+  function sX(ph) { return SM.l + (stk.w - SM.l - SM.r) * ph / 360; }
+  function rhoAt(ph, r) { return ph + r.refPeak + 45; }                   // goniometer angle at cycle position ph
+  function sbLevel(n, ph, r) {                                             // sideband level, 1 = nominal peak
+    var g = gon(rhoAt(ph, r)); return C() * tx.varMod / 30 * (n === 1 ? g.g1 : g.g2);
+  }
+  function subWave(ph) {                                                   // subcarrier with exaggerated frequency swing
+    return Math.sin(2 * Math.PI * SUB_CYCLES * ph / 360 + SUB_CYCLES * SUB_SWING * (tx.dev / 16) * (1 - Math.cos(d2r(ph))));
+  }
+  function buildStack(r) {
+    var ctx = stkBg.getContext('2d'), x0 = sX(0), x1 = sX(360), yT = 24, yB = 560, i, R0;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, stk.w, stk.h);
+    // bands that group the rows by where the signal is
+    [[24, 152, 'CARRIER', '(transmitter)'], [160, 272, 'SIDEBANDS', '(goniometer)'], [280, 432, 'IN SPACE'], [440, 560, 'RECEIVER']].forEach(function (b) {
+      ctx.fillStyle = '#f7f9fc'; ctx.fillRect(4, b[0], x1 - 4, b[1] - b[0]);
+      ctx.fillStyle = COLORS.navy; ctx.fillRect(4, b[0], 34, b[1] - b[0]);
+      ctx.save(); ctx.translate(21.5, (b[0] + b[1]) / 2); ctx.rotate(-Math.PI / 2);
+      text(ctx, b[2], 0, b[3] ? -7 : 0, { align: 'center', base: 'middle', size: 12, bold: true, color: '#ffffff' });
+      if (b[3]) text(ctx, b[3], 0, 8, { align: 'center', base: 'middle', size: 12, color: '#ffffff' }); ctx.restore();
+    });
+    for (i = 0; i <= 360; i += 45) {
+      ctx.strokeStyle = '#dde3ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sX(i), yT); ctx.lineTo(sX(i), yB); ctx.stroke();
+      text(ctx, i + '°', sX(i), yB + 15, { align: 'center', size: 12, color: COLORS.muted });
+    }
+    ctx.strokeStyle = '#aab4c0'; ctx.setLineDash([4, 4]);
+    Object.keys(ROW).forEach(function (k) { ctx.beginPath(); ctx.moveTo(x0, ROW[k].y); ctx.lineTo(x1, ROW[k].y); ctx.stroke(); });
+    ctx.setLineDash([]);
+    [[0, '0 ms'], [180, (CYCLE_MS / 2).toFixed(1) + ' ms'], [360, CYCLE_MS.toFixed(1) + ' ms']].forEach(function (m) {
+      text(ctx, m[1], sX(m[0]), yB + 31, { align: 'center', size: 12, color: COLORS.muted }); });
+    text(ctx, 'degrees from the reference positive crossover', sX(90), yB + 31, { align: 'center', size: 12, color: COLORS.muted });
+    function label(k, t1, t2, t3, col) {
+      R0 = ROW[k]; text(ctx, t1, 46, R0.y - (t3 ? 11 : 4), { size: 13, bold: true, color: col });
+      text(ctx, t2, 46, R0.y + (t3 ? 5 : 12), { size: 12, color: COLORS.muted });
+      if (t3) text(ctx, t3, 46, R0.y + 20, { size: 12, color: COLORS.muted });
+    }
+    label('ref', '30 Hz reference tone', 'same for every aircraft', '', COLORS.ref);
+    label('sb1', 'Sideband 1: sin ρ', tx.sb1 ? 'NW-SE pair' : 'OFF: dummy loaded', '', COLORS.vari);
+    label('sb2', 'Sideband 2: −cos ρ', tx.sb2 ? 'NE-SW pair' : 'OFF: dummy loaded', '', COLORS.vari);
+    label('sub', '9960 Hz subcarrier', 'frequency follows the', 'reference tone', COLORS.ref);
+    label('air', 'Signal at the aircraft', 'swell = 30 Hz variable', 'ripple = subcarrier', COLORS.res);
+    label('det', 'Detected 30 Hz', 'green: reference', 'blue: variable', COLORS.ink);
+
+    ctx = stkTr.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, stk.w, stk.h); ctx.lineJoin = 'round';
+    function curve(k, f, col, w, n, dash) {
+      var y = ROW[k].y, h = ROW[k].h; n = n || 360;
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
+      for (var j = 0; j <= n; j++) { var ph = 360 * j / n, yy = y - h * f(ph); if (j) ctx.lineTo(sX(ph), yy); else ctx.moveTo(sX(ph), yy); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    function rf(ph) { return Math.cos(2 * Math.PI * RF_CYCLES * ph / 360); }
+    if (tx.pwr <= 0) return;
+    if (tx.dev > 0) curve('ref', function (ph) { return 0.8 * (tx.dev / 16) * Math.sin(d2r(ph)); }, COLORS.ref, 2.5);
+    [1, 2].forEach(function (n) {
+      var k = 'sb' + n, f = function (ph) { return 0.62 * sbLevel(n, ph, r); };
+      if (!tx['sb' + n] || tx.varMod <= 0) return;
+      curve(k, function (ph) { return f(ph) * rf(ph); }, 'rgba(26,82,173,.38)', 1, 3400);
+      curve(k, f, COLORS.vari, 2.2); curve(k, function (ph) { return -f(ph); }, COLORS.vari, 1.3, 360, [4, 3]);
+      for (var q = 0; q < 360; q += 1) {     // + / − at the middle of each lobe
+        var a = Math.abs(f(q)), b = Math.abs(f(mod(q - 1, 360))), c = Math.abs(f(mod(q + 1, 360)));
+        if (a >= b && a > c && a * ROW[k].h > 7) {
+          var lx = Math.min(Math.max(sX(q), sX(0) + 9), sX(360) - 9);
+          ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(lx, ROW[k].y, 8, 0, 2 * Math.PI); ctx.fill();
+          text(ctx, f(q) > 0 ? '+' : '−', lx, ROW[k].y, { align: 'center', base: 'middle', size: 16, bold: true, color: COLORS.vari });
+        }
+      }
+    });
+    if (tx.refMod > 0) {
+      curve('sub', function (ph) { return 0.72 * tx.refMod / 30 * subWave(ph); }, COLORS.ref, 1.5, 3400);
+      [[0, 0], [90, 1], [180, 0], [270, -1]].forEach(function (f) {
+        var lbl = Math.round(9960 + f[1] * tx.dev * 30) + ' Hz', cx = Math.max(sX(f[0]), sX(0) + 32);
+        ctx.fillStyle = '#f7f9fc'; ctx.fillRect(cx - 32, ROW.sub.y + 18, 64, 12);
+        text(ctx, lbl, cx, ROW.sub.y + 28, { align: 'center', size: 12, bold: f[1] !== 0, color: COLORS.ref });
+      });
+    }
+    var m = tx.refMod / 100, K = 1 / 2.05;     // K keeps the tallest signal inside its row
+    function envl(ph) { return fieldMag(state.radial, ph + r.refPeak - 90); }
+    function comp(ph) { return Math.max(0, envl(ph) + C() * m * subWave(ph)) * K; }
+    curve('air', function (ph) { return comp(ph) * rf(ph); }, 'rgba(0,122,129,.55)', 1, 3400);
+    curve('air', comp, 'rgba(0,122,129,.75)', 1, 1700); curve('air', function (ph) { return -comp(ph); }, 'rgba(0,122,129,.75)', 1, 1700);
+    curve('air', function (ph) { return envl(ph) * K; }, COLORS.res, 2.8);
+    curve('det', function (ph) { return 0.68 * r.refA * Math.sin(d2r(ph)); }, COLORS.ref, 3);
+    curve('det', function (ph) { return 0.68 * r.varA * Math.sin(d2r(ph - r.lag)); }, COLORS.vari, 3);
+  }
+  function drawStack(r) {
+    var key = JSON.stringify(tx) + state.radial, ctx = stk.ctx, W = stk.w, H = stk.h, cur = cyclePos(r), x = sX(cur), xp = Math.round(x * dpr);
+    if (key !== stkKey) { buildStack(r); stkKey = key; }
+    clear(stk);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(stkBg, 0, 0);
+    if (xp > 0) ctx.drawImage(stkTr, 0, 0, xp, stk.c.height, 0, 0, xp, stk.c.height);
+    ctx.globalAlpha = 0.28; ctx.drawImage(stkTr, xp, 0, stk.c.width - xp, stk.c.height, xp, 0, stk.c.width - xp, stk.c.height);
+    ctx.restore();
+    // the lag, on the detected row
+    var y = ROW.det.y, yy = 452;
+    if (r.ind !== null) {
+      ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.ref; ctx.beginPath(); ctx.arc(sX(0) + 1, y, 7.5, 0, 2 * Math.PI); ctx.stroke();
+      if (cur >= r.lag) {
+        var xl = sX(r.lag), tw = 200, lx = r.lag < 180 ? xl + tw / 2 + 4 : (sX(0) + xl) / 2;   // beside a short arrow, on a long one
+        ctx.strokeStyle = COLORS.vari; ctx.beginPath(); ctx.arc(xl, y, 7.5, 0, 2 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = COLORS.hi; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sX(0), yy); ctx.lineTo(xl, yy); ctx.stroke();
+        ctx.fillStyle = COLORS.hi; ctx.beginPath(); ctx.moveTo(xl, yy); ctx.lineTo(xl - 8, yy - 4); ctx.lineTo(xl - 8, yy + 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f7f9fc'; ctx.fillRect(lx - tw / 2, yy - 8, tw, 15);
+        text(ctx, 'Variable lags ' + r.lag.toFixed(0) + '° = radial ' + deg3(r.lag), lx, yy + 4, { align: 'center', size: 12, bold: true, color: COLORS.hi });
+      }
+    } else text(ctx, 'FLAG: ' + r.why, sX(180), yy + 4, { align: 'center', size: 13, bold: true, color: '#C62828' });
+    // one present-moment line through every row
+    ctx.strokeStyle = COLORS.obs; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, 560); ctx.stroke();
+    text(ctx, 'ρ ' + pad3(state.rot + 135) + '°, ' + (cur / 360 * CYCLE_MS).toFixed(1) + ' ms', Math.min(Math.max(x, sX(0) + 48), sX(360) - 30), 14, { align: 'center', size: 13, bold: true, color: COLORS.obs });
+    if (tx.pwr <= 0) return;
+    var atRef = angDiff(cur, 90) <= PEAK_WIN, atVar = r.ind !== null && angDiff(cur, 90 + r.lag) <= PEAK_WIN;
+    if (tx.dev > 0) dot(ctx, x, ROW.ref.y - ROW.ref.h * 0.8 * (tx.dev / 16) * Math.sin(d2r(cur)), COLORS.ref, false);
+    [1, 2].forEach(function (n) { if (tx['sb' + n] && tx.varMod > 0) dot(ctx, x, ROW['sb' + n].y - ROW['sb' + n].h * 0.62 * sbLevel(n, cur, r), COLORS.vari, false); });
+    dot(ctx, x, ROW.air.y - ROW.air.h * fieldMag(state.radial, state.rot) / 2.05, COLORS.obs, false);
+    if (r.refA > 0) dot(ctx, x, y - ROW.det.h * 0.68 * r.refA * Math.sin(d2r(cur)), COLORS.ref, atRef);
+    dot(ctx, x, y - ROW.det.h * 0.68 * r.varA * Math.sin(d2r(cur - r.lag)), COLORS.vari, atVar);
+  }
+
+  // ---- What to watch for: three boxes that light up as they happen ----
+  var storyHtml = '';
+  function drawStory(r) {
+    var h, cur = cyclePos(r), box = el('story');
+    if (r.ind === null) {
+      h = '<li class="st-flag"><b>No radial: ' + r.why + '.</b> ' + (r.why === 'no signal' ? 'Nothing is being radiated, so the receiver has nothing to compare.' :
+        r.why === 'no reference' ? 'The variable is still there, but without the reference the receiver has no starting point to measure from.' :
+        tx.quad && tx.varMod >= FLAG_MOD && (tx.sb1 || tx.sb2) ? 'The quad piece holds the sidebands 90° from the carrier, so the signal does not swell and shrink at 30 Hz.' + (tx.phi === 0 ? ' That is what a good quadrature check looks like.' : '') :
+        'The strength at the aircraft no longer swells and shrinks at 30 Hz, so there is nothing to compare with the reference.') + '</li>';
+    } else {
+      var az = maxAz(r.refPeak), d = +r.lag.toFixed(1), none = d < 0.05 || d > 359.95;
+      h = '<li class="st-ref"><b>1. Reference peaks</b> Every aircraft gets it at the same instant' +
+        (az === null ? '.' : angDiff(az, 0) < 0.25 ? ', as the pattern maximum passes magnetic north.' : '. The pattern maximum points to ' + deg3(az) + ' here, not magnetic north.') + '</li>' +
+        '<li class="st-lag"><b>2. The delay</b> ' + (none ? 'None: both peak together. That is the 000° radial.' :
+          d + '° of the cycle (' + (r.lag / 360 * CYCLE_MS).toFixed(1) + ' ms). That is the ' + deg3(r.lag) + ' radial.') + '<i class="bar" aria-hidden="true"><i id="stBar"></i></i></li>' +
+        '<li class="st-var"><b>3. Variable peaks</b> ' + (az === null ? 'The 30 Hz variable at the aircraft is at its strongest.' : 'The pattern maximum is pointing at the aircraft, so the signal there is strongest.') + '</li>';
+    }
+    if (h !== storyHtml) { box.innerHTML = h; storyHtml = h; }
+    if (r.ind === null) return;
+    var since = mod(cur - 90, 360), li = box.children;
+    li[0].classList.toggle('lit', angDiff(cur, 90) <= PEAK_WIN);
+    li[1].classList.toggle('lit', since < r.lag);
+    li[2].classList.toggle('lit', angDiff(cur, 90 + r.lag) <= PEAK_WIN);
+    el('stBar').style.width = (r.lag > 0.05 ? Math.min(1, since / r.lag) * 100 : 100).toFixed(1) + '%';
   }
 
   // ---- Audio phasors at the aircraft -----------------------------------------
+  // The resultant is what the receiver measures (r.lag, r.varA). SB1 (NW-SE) and SB2 (NE-SW) are 90 deg apart in audio
+  // phase, so its parts along those two axes are the contributions of the pairs. Azimuth alignment turns both axes.
   function drawAudio(r) {
     var ctx = aph.ctx, W = aph.w, H = aph.h; clear(aph);
-    var ox = W / 2 - 10, oy = H / 2 + 4, L = 62, th = state.radial, b = tx.bal / 100;
+    var ox = W / 2 - 8, oy = H / 2, L = 62, th = state.radial;
     ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(ox, oy, L, 0, 2 * Math.PI); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ox - L - 6, oy); ctx.lineTo(ox + L + 6, oy); ctx.moveTo(ox, oy - L - 6); ctx.lineTo(ox, oy + L + 6); ctx.stroke();
     function P(a, len) { return [ox + len * L * Math.cos(d2r(a)), oy - len * L * Math.sin(d2r(a))]; }
-    // reference at 0 degrees
-    var pr = P(0, r.refA > 0 ? 1 : 0);
-    arrow(ctx, ox, oy, pr[0], pr[1], COLORS.ref, 2.5);
-    text(ctx, 'REF 0°', pr[0] + 4, pr[1] - 6, { size: 10, bold: true, color: COLORS.ref });
-    // sideband pair contributions (sign picks the loop the aircraft is toward)
-    var k1 = tx.sb1 ? Math.cos(d2r(th - 315)) * (1 - b) : 0, k2 = tx.sb2 ? Math.cos(d2r(th - 45)) * (1 + b) : 0;
-    var a1 = k1 >= 0 ? -315 : -135, a2 = k2 >= 0 ? -45 : -225;
-    var n1 = k1 >= 0 ? 'NW' : 'SE', n2 = k2 >= 0 ? 'NE' : 'SW';
-    var p1 = P(a1, Math.abs(k1)), p2 = P(a2, Math.abs(k2));
+    function neg(a) { a = Math.round(a); return (a ? '−' : '') + a + '°'; }
+    if (r.refA > 0) {
+      var pr = P(0, Math.min(1.15, r.refA));
+      arrow(ctx, ox, oy, pr[0], pr[1], COLORS.ref, 2.5);
+      text(ctx, 'REF 0°', W - 2, oy - 8, { size: 12, bold: true, align: 'right', color: COLORS.ref });
+    }
+    if (r.ind === null) {
+      text(ctx, 'VAR: ' + r.why, W - 4, H - 6, { size: 12, bold: true, align: 'right', color: COLORS.res });
+      return;
+    }
+    // each pair: its share of the resultant, named after the loop the aircraft is toward
+    var parts = [];
+    [[tx.sb1, 315, 'NW', 'SE'], [tx.sb2, 45, 'NE', 'SW']].forEach(function (q) {
+      var axis = q[1] + (tx.align), v = r.varA * Math.cos(d2r(r.lag - axis));
+      if (!q[0] || Math.abs(v) < 0.02) return;
+      var lagA = mod(v >= 0 ? axis : axis + 180, 360);
+      parts.push({ p: P(-lagA, Math.abs(v)), t: P(-lagA, Math.abs(v) + 0.2), v: Math.abs(v), l: (Math.cos(d2r(th - q[1])) >= 0 ? q[2] : q[3]) + ' ' + neg(lagA) });
+    });
     ctx.globalAlpha = 0.8;
-    arrow(ctx, ox, oy, p1[0], p1[1], COLORS.vari, 2); arrow(ctx, ox, oy, p2[0], p2[1], COLORS.vari, 2);
+    parts.forEach(function (q) { arrow(ctx, ox, oy, q.p[0], q.p[1], COLORS.vari, 2); });
     ctx.globalAlpha = 1;
-    if (Math.abs(k1) > 0.12) text(ctx, n1 + ' ' + String(a1).replace('-', '−') + '°', p1[0], p1[1] + (p1[1] > oy ? 12 : -5), { size: 9.5, align: 'center', color: COLORS.vari });
-    if (Math.abs(k2) > 0.12) text(ctx, n2 + ' ' + String(a2).replace('-', '−') + '°', p2[0], p2[1] + (p2[1] > oy ? 12 : -5), { size: 9.5, align: 'center', color: COLORS.vari });
-    // resultant variable (teal), dashed parallelogram sides
-    var rx = p1[0] + p2[0] - ox, ry = p1[1] + p2[1] - oy;
-    ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(26,82,173,.45)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(rx, ry); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); ctx.setLineDash([]);
-    arrow(ctx, ox, oy, rx, ry, COLORS.res, 3);
-    var ra = r2d(Math.atan2(oy - ry, rx - ox)); if (ra > 0.5) ra -= 360;
-    text(ctx, 'VAR ' + (Math.hypot(rx - ox, ry - oy) > 2 ? String(Math.round(ra)).replace('-', '−') + '°' : '—'), W - 4, H - 6, { size: 10, bold: true, align: 'right', color: COLORS.res });
+    var res = P(-r.lag, r.varA);
+    if (parts.length === 2) {
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(26,82,173,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(parts[0].p[0], parts[0].p[1]); ctx.lineTo(res[0], res[1]); ctx.lineTo(parts[1].p[0], parts[1].p[1]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    arrow(ctx, ox, oy, res[0], res[1], COLORS.res, 3);
+    parts.forEach(function (q) {
+      if (q.v < 0.25) return;
+      var left = q.t[0] < ox; ctx.font = '12px Arial, Helvetica, sans-serif';
+      var w = ctx.measureText(q.l).width, x = left ? Math.max(w + 2, q.t[0]) : Math.min(W - w - 2, q.t[0]), y = q.t[1] + (q.t[1] > oy ? 8 : 0);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(left ? x - w - 1 : x - 1, y - 10, w + 2, 13);
+      text(ctx, q.l, x, y, { size: 12, align: left ? 'right' : 'left', color: COLORS.vari });
+    });
+    text(ctx, 'VAR ' + neg(r.lag), W - 4, H - 6, { size: 13, bold: true, align: 'right', color: COLORS.res });
   }
 
   // ---- Aircraft indicator ------------------------------------------------
@@ -532,6 +748,7 @@
   function sw(cls) { return '<i class="sw ' + cls + '"></i>'; }
   el('patLegend').innerHTML =
     '<span tabindex="0" data-tip="limacon">' + sw('res') + 'Resultant (limacon)</span>' +
+    '<span tabindex="0" data-tip="maxarrow"><b style="color:#007A81">➔</b> Pattern maximum</span>' +
     '<label class="chk"><input type="checkbox" id="carChk" checked> <span data-tip="carrier">' + sw('car') + 'Carrier</span></label>' +
     '<label class="chk"><input type="checkbox" id="sbChk" checked> <span data-tip="sbpat">' + sw('sbp') + 'Sidebands (+ / −)</span></label>' +
     '<span tabindex="0" data-tip="antennas">' + sw('ant') + 'Alford loops</span>' +
@@ -548,8 +765,17 @@
     '<span tabindex="0" data-tip="variable">' + sw('var30') + 'Variable 30 Hz (from the AM)</span>' +
     '<span tabindex="0" data-tip="crossover"><i class="sw" style="width:9px;height:9px;border-radius:50%;background:none;border:2.5px solid #1A52AD;box-sizing:border-box"></i>Positive crossovers</span>' +
     '<span tabindex="0" data-tip="measrad">' + sw('hi') + 'Phase lag = radial</span>' +
-    '<span tabindex="0" data-tip="envelope">' + sw('res') + 'AM envelope (option)</span>' +
-    '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>';
+    '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>' +
+    '<label class="chk"><input type="checkbox" id="envChk"> <span data-tip="envelope"><i class="sw wide env"></i>Show AM envelope</span></label>' +
+    '<label class="chk"><input type="checkbox" id="subChk"> <span data-tip="subfreq"><i class="sw wide sub"></i>Show 9960 Hz subcarrier frequency</span></label>';
+
+  el('skLegend').innerHTML =
+    '<span tabindex="0" data-tip="s_sub">' + sw('ref30') + 'Carrier (transmitter)</span>' +
+    '<span tabindex="0" data-tip="s_gon">' + sw('var30') + 'Sidebands (goniometer)</span>' +
+    '<span tabindex="0" data-tip="s_air">' + sw('res') + 'Signal at the aircraft</span>' +
+    '<span tabindex="0" data-tip="s_det">' + sw('hi') + 'After detection</span>' +
+    '<span tabindex="0" data-tip="graph">' + sw('obs') + 'Present moment</span>' +
+    '<span class="muted">Not to scale: far fewer RF and subcarrier cycles are drawn than there really are, and the subcarrier swing is exaggerated.</span>';
 
   // ---- Readouts ----------------------------------------------------------
   var DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -745,6 +971,17 @@
   el('viewPat').addEventListener('click', function () { setView('pat'); });
   el('viewBlk').addEventListener('click', function () { setView('blk'); });
 
+  function setGraphView(v) {
+    var det = v === 'det'; state.gview = v;
+    el('grDetWrap').hidden = el('grLegend').hidden = !det;
+    el('grStkWrap').hidden = el('skLegend').hidden = det;
+    el('viewDet').setAttribute('aria-pressed', String(det)); el('viewStk').setAttribute('aria-pressed', String(!det));
+    var t = el('grTitle'); t.textContent = det ? 'Detected 30 Hz signals at the aircraft' : 'Signal path: VOR to receiver'; t.setAttribute('data-tip', det ? 'graph' : 'grstk');
+    render();
+  }
+  el('viewDet').addEventListener('click', function () { setGraphView('det'); });
+  el('viewStk').addEventListener('click', function () { setGraphView('stk'); });
+
   // ---- Render ------------------------------------------------------------
   function render() {
     var r = compute();
@@ -765,7 +1002,8 @@
       state.running !== !reduced || !state.crsAuto || state.hdg !== null || state.speed !== SPEED_NOM;
     var rb = el('resetAllBtn'); rb.disabled = !moved; rb.classList.toggle('active', moved);
     if (state.view === 'pat') drawPattern(r); else drawBlock();
-    drawGraph(r);
+    if (state.gview === 'det') drawGraph(r); else drawStack(r);
+    drawStory(r);
     drawAudio(r);
     drawIndicator(r);
     el('hdgVal').textContent = deg3(hdgEff(r));
@@ -867,7 +1105,7 @@
   }
   el('resetAllBtn').addEventListener('click', resetAll);
 
-  window.VorSim = { resetAll: resetAll, state: state, tx: tx, compute: compute, render: render, setView: setView };
+  window.VorSim = { resetAll: resetAll, state: state, tx: tx, compute: compute, render: render, setView: setView, setGraphView: setGraphView };
   render();
   requestAnimationFrame(tick);
 })();

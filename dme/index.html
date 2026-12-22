@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261214a">
+<link rel="stylesheet" href="style.css?v=20261222e">
 </head>
 <body>
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
@@ -64,7 +64,15 @@
       <button type="button" class="step" id="distUp" aria-label="Move the aircraft farther away">▶</button>
     </div>
     <div class="patwrap">
-      <canvas id="viewCanvas" width="560" height="450" role="img" aria-label="Side view of the DME antenna and the aircraft, with interrogation and reply pulse pairs travelling between them"></canvas>
+      <canvas id="viewCanvas" width="560" height="424" role="img" aria-label="Side view of the DME antenna and the aircraft, with interrogation and reply pulse pairs travelling between them"></canvas>
+    </div>
+    <div class="steps">
+      <div class="stepbar">
+        <div class="stepchips" id="stepChips" role="group" aria-label="Steps of one distance measurement"></div>
+        <div class="stepchips" id="stateChips" role="group" aria-label="Search and track states" hidden></div>
+        <button type="button" class="nextevt" id="nextEvt">Next event ▶</button>
+      </div>
+      <p class="steptext" id="stepText"></p>
     </div>
     <div class="legend" id="viewLegend"></div>
   </section>
@@ -92,6 +100,7 @@
     <section class="panel rates" aria-labelledby="rt-h">
       <h2 id="rt-h"><span data-tip="rates">Transponder output</span></h2>
       <table class="nums" aria-live="polite">
+        <tr><th><span data-tip="rIdent">Identification</span></th><td id="rtId"></td></tr>
         <tr><th><span data-tip="rReplies">Distance replies</span></th><td id="rtRep"></td></tr>
         <tr><th><span data-tip="squitter">Squitter</span></th><td id="rtSq"></td></tr>
         <tr class="big"><th><span data-tip="rTotal">Total pulse pairs</span></th><td id="rtTot"></td></tr>
@@ -104,8 +113,11 @@
   <section class="panel graph" aria-labelledby="gr-h">
     <div class="grhead">
       <h2 id="gr-h"><span data-tip="graph">Pulse timeline</span></h2>
-      <label class="chk"><input type="checkbox" id="persistChk" checked> <span data-tip="persist">Keep earlier sweeps</span></label>
-      <label class="chk"><input type="checkbox" id="zoomChk" checked> <span data-tip="zoom">Show reply pulse pair (zoomed)</span></label>
+      <span class="seg viewseg" role="group" aria-label="Timeline view"><button type="button" id="vSweep" data-tip="viewsel" aria-pressed="true">One sweep</button><button type="button" id="vSearch" data-tip="viewsel" aria-pressed="false">Search and track</button></span>
+      <button type="button" class="nextevt" id="againBtn" data-tip="again" hidden>New search</button>
+      <label class="chk" id="persistLbl"><input type="checkbox" id="persistChk" checked> <span data-tip="persist">Keep earlier sweeps</span></label>
+      <span class="zoomsel" id="zoomSel"><span data-tip="zoomsel" id="zoomLbl">Close-up</span>
+        <span class="seg" role="group" aria-labelledby="zoomLbl"><button type="button" id="zDelay" data-tip="zoomdelay" aria-pressed="true">Reply delay</button><button type="button" id="zPulse" data-tip="zoom" aria-pressed="false">Reply pulses</button><button type="button" id="zOff" aria-pressed="false">Off</button></span></span>
     </div>
     <canvas id="graphCanvas" width="980" height="290" role="img" aria-label="Pulse timeline: interrogation sent by the aircraft, received and answered by the DME after the reply delay, and the reply received by the aircraft"></canvas>
     <div class="legend" id="grLegend"></div>
@@ -114,6 +126,7 @@
 
 <footer class="foot">
   <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal. The pulses are slowed down a great deal so you can follow them.</p>
+  <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
@@ -131,7 +144,8 @@
 </aside>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="../common/sim-fit.js?v=4"></script>
-<script src="app.js?v=20261214a"></script>
-<script src="lessons.js?v=20261214a"></script>
+<script src="app.js?v=20261222e"></script>
+<script src="../common/zonebox.js?v=1"></script>
+<script src="lessons.js?v=20261222e"></script>
 </body>
 </html>

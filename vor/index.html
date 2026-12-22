@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261214a">
+<link rel="stylesheet" href="style.css?v=20261222b">
 </head>
 <body>
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
@@ -63,7 +63,7 @@
       <button type="button" class="step" id="angUp" aria-label="Move the aircraft clockwise">▶</button>
     </div>
     <div class="patwrap" id="patWrap">
-      <canvas id="patternCanvas" width="560" height="450" role="img" aria-label="Rotating CVOR radiation pattern seen from above, with the aircraft"></canvas>
+      <canvas id="patternCanvas" width="560" height="560" role="img" aria-label="Rotating CVOR radiation pattern seen from above, with the aircraft"></canvas>
     </div>
     <div class="blkwrap" id="blkWrap" hidden></div>
     <div class="legend" id="patLegend"></div>
@@ -78,7 +78,7 @@
     </section>
     <section class="panel aph" aria-labelledby="aph-h">
       <h2 id="aph-h"><span data-tip="audiophasors">Audio phasors at the aircraft</span></h2>
-      <canvas id="aphCanvas" width="250" height="170" role="img" aria-label="Audio phasors: reference, sideband 1 and sideband 2 contributions, and the resultant variable" data-tip="audiophasors"></canvas>
+      <canvas id="aphCanvas" width="250" height="190" role="img" aria-label="Audio phasors: reference, sideband 1 and sideband 2 contributions, and the resultant variable" data-tip="audiophasors"></canvas>
     </section>
     <section class="panel readouts" aria-labelledby="rd-h">
       <h2 id="rd-h"><span data-tip="readouts">Radial measurement</span></h2>
@@ -97,17 +97,23 @@
 
   <section class="panel graph" aria-labelledby="gr-h">
     <div class="grhead">
-      <h2 id="gr-h"><span data-tip="graph">Detected 30 Hz signals at the aircraft</span></h2>
-      <label class="chk"><input type="checkbox" id="envChk"> <span data-tip="envelope">Show AM envelope</span></label>
-      <label class="chk"><input type="checkbox" id="subChk"> <span data-tip="subfreq">Show 9960 Hz subcarrier frequency</span></label>
+      <h2 id="gr-h"><span data-tip="graph" id="grTitle">Detected 30 Hz signals at the aircraft</span></h2>
+      <div class="viewsw" id="grSwitch" role="group" aria-label="Graph view">
+        <button type="button" id="viewDet" aria-pressed="true" data-tip="grdet">Detected 30 Hz</button>
+        <button type="button" id="viewStk" aria-pressed="false" data-tip="grstk">Signal path</button>
+      </div>
     </div>
-    <canvas id="graphCanvas" width="980" height="250" role="img" aria-label="Detected 30 Hz reference and variable signals over one 30 Hz cycle, with the phase lag marked"></canvas>
+    <ol class="story" id="story" data-tip="story" aria-label="What to watch for in each 30 Hz cycle"></ol>
+    <div class="grwrap" id="grDetWrap"><canvas id="graphCanvas" width="980" height="250" role="img" aria-label="Detected 30 Hz reference and variable signals over one 30 Hz cycle, with the phase lag marked"></canvas></div>
+    <div class="grwrap" id="grStkWrap" hidden><canvas id="stackCanvas" width="980" height="596" role="img" aria-label="Signal path over one 30 Hz cycle, top to bottom: the carrier feed (30 Hz reference tone and 9960 Hz subcarrier), the sideband feed (sideband 1 and sideband 2), the signal at the aircraft, and the detected reference and variable with the phase lag marked"></canvas></div>
     <div class="legend" id="grLegend"></div>
+    <div class="legend" id="skLegend" hidden></div>
   </section>
 </main>
 
 <footer class="foot">
   <p>Teaching model only. Adjustments are equipment agnostic and relative to nominal. The pattern rotation is slowed down so you can follow it.</p>
+  <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
 
@@ -125,8 +131,8 @@
 </aside>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="../common/sim-fit.js?v=4"></script>
-<script src="hsi.js?v=20261214a"></script>
-<script src="app.js?v=20261214a"></script>
-<script src="lessons.js?v=20261214a"></script>
+<script src="hsi.js?v=20261222b"></script>
+<script src="app.js?v=20261222b"></script>
+<script src="lessons.js?v=20261222b"></script>
 </body>
 </html>

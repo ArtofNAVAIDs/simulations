@@ -133,9 +133,9 @@ body.notips .tiphint{display:none}
 .lesson-body button{font-size:.8rem;padding:3px 8px}
 .lesson-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
 .lesson-foot span{font-size:.8rem;color:var(--muted)}
-.lesson-hl{outline:3px solid #F28C28 !important;outline-offset:3px;border-radius:8px;animation:hlpulse 1.6s ease-in-out infinite}
-@keyframes hlpulse{50%{outline-color:rgba(242,140,40,.35)}}
-@media (prefers-reduced-motion:reduce){.lesson-hl{animation:none}}
+.lesson-hlbox{position:absolute;z-index:39;pointer-events:none;border:3px solid #F28C28;border-radius:8px;box-sizing:border-box;animation:hlboxpulse 1.6s ease-in-out infinite}
+@keyframes hlboxpulse{50%{border-color:rgba(242,140,40,.35)}}
+@media (prefers-reduced-motion:reduce){.lesson-hlbox{animation:none}}
 @media (max-width:720px){.lesson{left:8px;right:8px;bottom:8px;width:auto;max-width:none}.lesson.left{left:8px}.lesson-body{max-height:30vh}}
 /* lesson complete */
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
@@ -177,3 +177,21 @@ table.nums td.ok{color:#15803A}
 .sw.st{background:#1F3264;width:10px;height:10px;border-radius:2px}
 #viewCanvas{cursor:grab;touch-action:pan-y}
 #viewCanvas.dragging{cursor:grabbing}
+/* step by step: numbered steps, "Next event" and the caption */
+.steps{margin-top:8px}
+.stepbar{display:flex;gap:8px;align-items:stretch}
+.stepchips{display:flex;flex:1;gap:4px;min-width:0}
+.stepchip{flex:1 1 0;min-width:0;font-size:.78rem;line-height:1.2;padding:5px 4px;color:var(--muted)}
+.stepchip.on{background:var(--title);border-color:var(--title);color:#fff}
+.nextevt{flex:none;font-size:.85rem;font-weight:700;color:var(--title);background:#eaf0fa;border-color:#b9c7de;cursor:pointer !important}
+.steptext{margin:6px 0 0;min-height:2.8em;font-size:.98rem;font-weight:600;color:var(--ink)}
+.steptext.bad{color:#C62828}
+.zoomsel{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600}
+.stepchips span.stepchip{border:1px solid var(--line);border-radius:7px;background:#f4f6f9;text-align:center;font-weight:600;padding:7px 4px}
+.stepchips span.stepchip.on{background:var(--title);border-color:var(--title);color:#fff}
+.sw.gate{background:rgba(31,50,100,.2);height:10px;border:1px solid #1F3264}.sw.gate.hit{background:rgba(26,153,64,.3)}
+[hidden]{display:none !important}
+.viewseg button{font-size:.8rem;padding:4px 10px}
+.zoomsel .seg button{font-size:.8rem;padding:3px 10px}
+table.nums td.idn{color:var(--ident);font-weight:700}
+@media (max-width:720px){.stepbar{flex-wrap:wrap}.stepchips{flex-basis:100%;flex-wrap:wrap}.stepchip{flex-basis:30%}.nextevt{flex:1}}

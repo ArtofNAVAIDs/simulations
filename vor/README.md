@@ -2,7 +2,7 @@
 
 Four files plus the shared indicator, no build step, no libraries. Same structure as the TACAN Azimuth sim.
 
-- Files: `index.html`, `style.css`, `app.js` (simulation), `hsi.js` (generic aircraft indicator, same as `tacan/hsi.js`) and `lessons.js` (guided lessons, placeholder for now).
+- Files: `index.html`, `style.css`, `app.js` (simulation), `hsi.js` (generic aircraft indicator, same as `tacan/hsi.js`) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
 - Publish: commit and push in GitHub Desktop.
 
@@ -15,6 +15,10 @@ peaks when the limacon maximum points to magnetic north. The lag is the radial.
 
 Center tile: radiation pattern (default) or block diagram with live RF phasors at each loop (quadrature check).
 The pattern drawing exaggerates the sideband pattern and limacon depth 2x (`EXAG`); the numbers are not exaggerated.
+
+Graph tile: detected 30 Hz view (default) or signal path view (carrier feed, sideband feed, signal at the aircraft, detection).
+Both views, the pattern clock and the boxes above the graph use `cyclePos()`: degrees from the reference positive crossover.
+The signal path view draws fewer RF and subcarrier cycles than reality and a larger frequency swing (`SUB_CYCLES`, `SUB_SWING`, `RF_CYCLES`).
 
 Tuning (top of `app.js`): `SPEEDS`, `DEFAULT_RADIAL`, `ID_EVERY` (ident keying, 7.5 s), `FLAG_MOD`, `EXAG`.
 Control ranges and steps are in `CONTROLS`; tooltip definitions are in `TIPS`.
