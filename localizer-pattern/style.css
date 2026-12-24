@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7aa7e6;outline-offse
 .lessonbtn[aria-pressed="true"]{background:var(--title);color:#fff}
 .resetbtn{font-weight:600}
 .resetbtn:disabled{opacity:.45;cursor:default}
-.resetbtn.active{background:#fff3e3;color:#b35c00;border-color:#e0a25a}
+.resetbtn.active{background:#fff3e3;color:#a05200;border-color:#e0a25a}
 .resetbtn.active:hover{background:#ffe6c4}
 
 /* CSB | SBO feed switch (same look as the CRS | CLR switch) */

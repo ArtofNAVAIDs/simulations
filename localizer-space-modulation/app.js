@@ -708,14 +708,14 @@
       var lines = ['90 Hz ' + (md.m90 * 100).toFixed(1) + '%   150 Hz ' + (md.m150 * 100).toFixed(1) + '%', 'DDM ' + fmtDdm(md.ddm, md.sat) + ' · ' + pred, 'SDM ' + (md.sdm * 100).toFixed(1) + '%'];
       if (rx) lines[2] = 'Receiver, both carriers: DDM ' + (rx.noCar ? '—' : fmtDdm(rx.ddm, rx.sat));
       lines.forEach(function (l, j) { text(ctx, l, cw * 3 + 12, 262 + j * 18, { size: 12, bold: j === 1, color: COLORS.ink }); });
-      if (md.C[0] < 0 && state.quad) text(ctx, 'Carrier is in a reversed (−) CSB lobe here,', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: '#b35c00' }),
-        text(ctx, 'so the predominant tone flips.', cw * 3 + 12, 262 + 4 * 18 - 4, { size: 11, color: '#b35c00' });
-      else if (Math.abs(md.q90) > 0.005) text(ctx, state.quad ? 'The tilt (quadrature part) is not detected.' : 'Tilted, but both land on the same spot: DDM 0.', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: state.quad ? COLORS.muted : '#b35c00', bold: !state.quad });
+      if (md.C[0] < 0 && state.quad) text(ctx, 'Carrier is in a reversed (−) CSB lobe here,', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: '#a05200' }),
+        text(ctx, 'so the predominant tone flips.', cw * 3 + 12, 262 + 4 * 18 - 4, { size: 11, color: '#a05200' });
+      else if (Math.abs(md.q90) > 0.005) text(ctx, state.quad ? 'The tilt (quadrature part) is not detected.' : 'Tilted, but both land on the same spot: DDM 0.', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: state.quad ? COLORS.muted : '#a05200', bold: !state.quad });
       if (md.low) text(ctx, '⚑ Low signal (' + (20 * Math.log10(Math.max(md.car, 1e-4))).toFixed(0) + ' dB): receiver flags', cw * 3 + 12, 262 + 5 * 18 - 4, { size: 11, bold: true, color: '#B91C1C' });
-      else if (md.sat) text(ctx, 'DDM indication stops at 0.400 (real ' + Math.abs(md.ddmRaw).toFixed(3) + ')', cw * 3 + 12, 262 + 5 * 18 - 4, { size: 11, bold: true, color: '#b35c00' });
+      else if (md.sat) text(ctx, 'DDM indication stops at 0.400 (real ' + Math.abs(md.ddmRaw).toFixed(3) + ')', cw * 3 + 12, 262 + 5 * 18 - 4, { size: 11, bold: true, color: '#a05200' });
     }
     (state.quad ? ['Normal: SBO fed ±90°. Off course each SBO tilts', 'toward the carrier, so their sum lands in line with it.'] : ['Quadrature: SBO stays 90° off the carrier.']).forEach(function (l, j, all) {
-      text(ctx, l, cw * 3 + 12, H - 16 - (all.length - 1 - j) * 14, { size: 11, bold: true, color: state.quad ? COLORS.csb : '#b35c00' });
+      text(ctx, l, cw * 3 + 12, H - 16 - (all.length - 1 - j) * 14, { size: 11, bold: true, color: state.quad ? COLORS.csb : '#a05200' });
     });
   }
 

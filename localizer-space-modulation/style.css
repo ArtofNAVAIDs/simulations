@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7aa7e6;outline-offse
 .lessonbtn[aria-pressed="true"]{background:var(--title);color:#fff}
 .resetbtn{font-weight:600}
 .resetbtn:disabled{opacity:.45;cursor:default}
-.resetbtn.active{background:#fff3e3;color:#b35c00;border-color:#e0a25a}
+.resetbtn.active{background:#fff3e3;color:#a05200;border-color:#e0a25a}
 .resetbtn.active:hover{background:#ffe6c4}
 
 /* CSB | SBO feed switch (same look as the CRS | CLR switch) */
@@ -105,7 +105,7 @@ table.nums td{text-align:right;font-family:ui-monospace,Consolas,monospace;font-
 table.dnums th{padding-left:8px}
 table.dnums tr.csbr th{border-left:3px solid var(--csb)}
 table.dnums tr.sbor th{border-left:3px solid var(--sbo)}
-.rx-ok{color:#1A9940}.rx-warn{color:#b35c00;font-weight:700}.rx-flag{color:#B91C1C;font-weight:700}
+.rx-ok{color:#1A9940}.rx-warn{color:#a05200;font-weight:700}.rx-flag{color:#B91C1C;font-weight:700}
 
 .foot{max-width:1320px;margin:0 auto;padding:6px 16px 24px;color:var(--muted);font-size:.85rem}
 .homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent) !important;font-weight:600;font-size:.95rem;text-decoration:none}

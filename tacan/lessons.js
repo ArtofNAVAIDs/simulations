@@ -92,7 +92,7 @@
     if (step === 0) html += '<p class="ref">' + REF + '</p>';
     if (s.reset) html += '<p><button type="button" id="lessonReset">Reset sim to nominal</button></p>';
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
-    body.innerHTML = html;
+    body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.TacanSim) window.TacanSim.resetAll(); });
     el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
     el('lessonBack').disabled = step === 0;

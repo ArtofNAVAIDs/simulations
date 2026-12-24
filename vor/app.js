@@ -32,7 +32,7 @@
   var RF_CYCLES = 170;                // signal path drawing only: RF cycles drawn in one 30 Hz cycle (millions in reality)
   var PEAK_WIN = 15;                  // degrees either side of a 30 Hz peak in which the peak markers light up
   var COLORS = { ref: '#1A9940', vari: '#1A52AD', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', gold: '#B8860B', ident: '#7C3AED',
-    muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae', warn: '#b35c00' };
+    muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae', warn: '#a05200' };
 
   var el = function (id) { return document.getElementById(id); };
   function mod(a, n) { return ((a % n) + n) % n; }

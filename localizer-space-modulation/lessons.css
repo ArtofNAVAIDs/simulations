@@ -10,6 +10,7 @@
 .lesson-title{flex:1;min-width:0;align-self:center;padding-left:4px;font-weight:700;color:var(--title);line-height:1.25}
 .lesson-x{padding:4px 9px}
 .lesson-body{padding:4px 14px 8px;line-height:1.4;max-height:40vh;overflow:auto}
+.lesson-body:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
 .lesson-body p{margin:0 0 6px}
 .lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}

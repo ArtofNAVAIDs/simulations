@@ -49,7 +49,7 @@
   // one lesson: a plain title; more than one: a dropdown to pick from
   panel.innerHTML = '<div class="lesson-head">' + (LESSONS.length > 1 ? '<select id="lessonSel" aria-label="Choose a lesson"></select>' : '<span class="lesson-title" id="lessonTitle"></span>') +
     '<button type="button" class="lesson-x" id="lessonClose" aria-label="Close lesson">✕</button></div>' +
-    '<div class="lesson-body" id="lessonBody" aria-live="polite"></div>' +
+    '<div class="lesson-body" id="lessonBody" tabindex="0" role="group" aria-label="Lesson text" aria-live="polite"></div>' +
     '<div class="lesson-foot"><button type="button" id="lessonBack">◀ Back</button><span id="lessonCount"></span>' +
     '<button type="button" id="lessonNext">Next ▶</button></div>';
   document.body.appendChild(panel);
@@ -105,7 +105,7 @@
     var html = '';
     if (step === 0) html += '<p class="do">This lesson uses the <b>Single frequency</b> array.' + (dualOn() ? ' <button type="button" id="lessonSf">Use single frequency</button>' : '') + '</p>';
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
-    body.innerHTML = html;
+    body.innerHTML = html; body.scrollTop = 0;
     if (el('lessonSf')) el('lessonSf').addEventListener('click', function () { el('arr-1').click(); show(); });
     el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
     el('lessonBack').disabled = step === 0;

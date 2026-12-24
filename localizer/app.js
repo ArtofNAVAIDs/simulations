@@ -1211,7 +1211,7 @@
     pnl.setAttribute('aria-label', 'Troubleshoot');
     pnl.innerHTML = '<div class="lesson-head"><strong class="tr-title">Troubleshoot</strong>' +
       '<button type="button" class="lesson-x" id="trClose" aria-label="End troubleshooting">✕</button></div>' +
-      '<div class="lesson-body" id="trBody" aria-live="polite"></div>' +
+      '<div class="lesson-body" id="trBody" tabindex="0" role="group" aria-label="Troubleshooting text" aria-live="polite"></div>' +
       '<div class="lesson-foot"><button type="button" id="trCheck">Check my fix</button>' +
       '<button type="button" id="trReveal">Reveal</button><button type="button" id="trNew">New fault</button></div>';
     document.body.appendChild(pnl);

@@ -1244,6 +1244,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target && e.target.tagName; if (t === 'SELECT' || t === 'INPUT') return;
+    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
     if (e.key === 'ArrowDown') { stepAngle(-1); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { stepAngle(1); e.preventDefault(); }
   });
@@ -1310,7 +1311,7 @@
     pnl.setAttribute('aria-label', 'Troubleshoot');
     pnl.innerHTML = '<div class="lesson-head"><strong class="tr-title">Troubleshoot</strong>' +
       '<button type="button" class="lesson-x" id="trClose" aria-label="End troubleshooting">✕</button></div>' +
-      '<div class="lesson-body" id="trBody" aria-live="polite"></div>' +
+      '<div class="lesson-body" id="trBody" tabindex="0" role="group" aria-label="Troubleshooting text" aria-live="polite"></div>' +
       '<div class="lesson-foot"><button type="button" id="trCheck">Check my fix</button>' +
       '<button type="button" id="trReveal">Reveal</button><button type="button" id="trNew">New fault</button></div>';
     document.body.appendChild(pnl);
