@@ -666,12 +666,12 @@
       var pred = Math.abs(md.ddm) < 0.0005 ? 'No tone predominant' : (md.ddm < 0 ? '90 Hz predominant' : '150 Hz predominant');
       var lines = ['90 Hz ' + (md.m90 * 100).toFixed(1) + '%   150 Hz ' + (md.m150 * 100).toFixed(1) + '%', 'DDM ' + fmtDdm(md.ddm) + ' · ' + pred, 'SDM ' + (md.sdm * 100).toFixed(1) + '%'];
       lines.forEach(function (l, j) { text(ctx, l, cw * 3 + 12, 262 + j * 18, { size: 12, bold: j === 1, color: COLORS.ink }); });
-      if (md.C[0] < 0 && state.quad) text(ctx, 'Carrier is in a reversed (−) CSB lobe here,', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: '#b35c00' }),
-        text(ctx, 'so the predominant tone flips.', cw * 3 + 12, 262 + 4 * 18 - 4, { size: 11, color: '#b35c00' });
+      if (md.C[0] < 0 && state.quad) text(ctx, 'Carrier is in a reversed (−) CSB lobe here,', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: '#a05200' }),
+        text(ctx, 'so the predominant tone flips.', cw * 3 + 12, 262 + 4 * 18 - 4, { size: 11, color: '#a05200' });
       else if (Math.abs(md.q90) > 0.005) text(ctx, 'Grey dashed: quadrature part, not detected.', cw * 3 + 12, 262 + 3 * 18, { size: 11, color: COLORS.muted });
     }
     text(ctx, state.quad ? 'Normal: SBO fed 90° from CSB, space adds 90°.' : 'Quadrature: SBO stays 90° off the carrier.', cw * 3 + 12, H - 16,
-         { size: 11, bold: true, color: state.quad ? COLORS.csb : '#b35c00' });
+         { size: 11, bold: true, color: state.quad ? COLORS.csb : '#a05200' });
   }
 
   // ---- Distribution table -----------------------------------------------

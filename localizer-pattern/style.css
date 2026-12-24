@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7aa7e6;outline-offse
 .lessonbtn[aria-pressed="true"]{background:var(--title);color:#fff}
 .resetbtn{font-weight:600}
 .resetbtn:disabled{opacity:.45;cursor:default}
-.resetbtn.active{background:#fff3e3;color:#b35c00;border-color:#e0a25a}
+.resetbtn.active{background:#fff3e3;color:#a05200;border-color:#e0a25a}
 .resetbtn.active:hover{background:#ffe6c4}
 
 /* CSB | SBO feed switch (same look as the CRS | CLR switch) */
@@ -51,11 +51,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #7aa7e6;outline-offse
 .txsw button{flex:1;border:0;border-radius:0;background:#f7f9fc;font-weight:700;padding:9px 6px;color:var(--muted);font-size:1.02rem}
 .txsw button+button{border-left:1px solid #b9c3d0}
 .txsw button small{font-weight:400;font-size:.76em;margin-left:3px}
-.txsw #feed-csb.on{background:var(--csb);color:#fff}
+.txsw #feed-csb.on{background:#15803A;color:#fff}
+body.clr .txsw #feed-csb.on{background:var(--csb)}
 .txsw #feed-sbo.on{background:var(--sbo);color:#fff}
 .txsw #feed-both.on{background:var(--res);color:#fff}
 .txsw.feedsw button{padding:6px 3px;font-size:.95rem;line-height:1.15}
-.txsw.feedsw button small{display:block;margin:2px 0 0;font-size:.7em;font-weight:600;opacity:.85}
+.txsw.feedsw button small{display:block;margin:2px 0 0;font-size:.7em;font-weight:600}
 .quadrow{margin:-4px 0 12px}
 .quadrow[hidden]{display:none}
 .quadrow .name{display:block;font-weight:600;margin-bottom:4px}
@@ -106,11 +107,11 @@ table.disttab{width:100%;border-collapse:collapse;font-size:.85rem;font-family:u
 table.disttab th,table.disttab td{border:1px solid var(--line);padding:4px 6px;text-align:center}
 table.disttab th.rowh{text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muted);font-weight:600;white-space:nowrap}
 table.disttab thead th{color:var(--title);cursor:pointer;background:#f7f9fc}
-table.disttab td{cursor:pointer;color:#8a94a3}
+table.disttab td{cursor:pointer;color:var(--muted)}
 table.disttab tr.feedrow td{color:var(--ink)}
 table.disttab .col-on{background:#fff3e3}
 table.disttab tr.feedrow td.col-on{font-weight:700;color:#8a4b00}
-table.disttab thead th.col-on{background:var(--array);color:#fff}
+table.disttab thead th.col-on{background:var(--array);color:var(--title)}
 table.disttab tr.grp th{background:#eef1f5;color:var(--title);text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 table.disttab tr.grp.csbg th{border-left:4px solid var(--csb)}
 table.disttab tr.grp.sbog th{border-left:4px solid var(--sbo)}

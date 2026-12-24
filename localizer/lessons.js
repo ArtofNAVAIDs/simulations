@@ -114,7 +114,7 @@
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
     var needDf = s.df && !document.querySelector('input[name="array"][value="df"]').checked;
     if (needDf) html += '<p><button type="button" id="lessonDf">Use dual frequency</button></p>';
-    body.innerHTML = html;
+    body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.LocalizerSim) window.LocalizerSim.resetAll(); });
     if (needDf) el('lessonDf').addEventListener('click', function () { document.querySelector('input[name="array"][value="df"]').click(); show(); });
     if (needSf) el('lessonSf').addEventListener('click', function () { document.querySelector('input[name="array"][value="sf"]').click(); show(); });

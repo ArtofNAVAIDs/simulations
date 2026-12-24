@@ -41,7 +41,7 @@
   var MAX_TRAFFIC = 250;              // sim: most other aircraft you can add
   var DEF = { gd: 20, alt: 10000, traffic: 10, ch: 17, mode: 'X' };
   var COLORS = { int: '#1A52AD', rep: '#1A9940', res: '#007A81', obs: '#78350F', hi: '#C2410C', ink: '#1b2430', ident: '#7C3AED',
-    muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', oth: '#7fb0b4', warn: '#b35c00', alarm: '#C62828' };
+    muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', oth: '#7fb0b4', warn: '#a05200', alarm: '#C62828' };
 
   var el = function (id) { return document.getElementById(id); };
   function d2r(d) { return d * Math.PI / 180; }

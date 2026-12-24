@@ -179,7 +179,7 @@
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
     var needDf = s.ce && !document.querySelector('input[name="array"][value="ce"]').checked;
     if (needDf) html += '<p><button type="button" id="lessonDf">Use capture effect</button></p>';
-    body.innerHTML = html;
+    body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.GlideSlopeSim) window.GlideSlopeSim.resetAll(); });
     if (needDf) el('lessonDf').addEventListener('click', function () { document.querySelector('input[name="array"][value="ce"]').click(); show(); });
     if (needSf) el('lessonSf').addEventListener('click', function () { document.querySelector('input[name="array"][value="nr"]').click(); show(); });
