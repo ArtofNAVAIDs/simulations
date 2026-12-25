@@ -929,6 +929,7 @@
     el('identSel').value = state.ident; identRow.classList.toggle('on', state.ident !== 'keyed');
     el('identPlay').disabled = state.ident !== 'keyed' || (p.modType !== 'normal' && p.modType !== 'csb') || !p.on;
     el('identPlay').textContent = identPlaying ? '■ Stop' : '▶ Hear ident';
+    el('identPlay').setAttribute('aria-label', identPlaying ? 'Stop ident' : 'Hear ident');
     el('identSub').textContent = state.ident === 'keyed' ? IDENT_CODE.split('').join(' ') + ' (1020 Hz, every 10 s)' : 'Ident removed from the CSB';
     var ua = r.ddm * FULL_SCALE_UA / EDGE_DDM;
     el('uaVal').textContent = (Math.abs(ua) > FULL_SCALE_UA + 0.5 ? '>' : '') + Math.min(FULL_SCALE_UA, Math.abs(ua)).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' R' : ' L') : '');
@@ -1087,7 +1088,7 @@
   var identRow = document.createElement('div'); identRow.className = 'sel';
   identRow.innerHTML = '<label for="identSel"><span data-tip="ident">Ident Keying</span></label>' +
     '<div class="selrow"><select id="identSel"><option value="keyed">Keyed</option><option value="off">Off</option></select>' +
-    '<button type="button" id="identPlay" aria-label="Play the ident tone">▶ Hear ident</button></div>' +
+    '<button type="button" id="identPlay" aria-label="Hear ident">▶ Hear ident</button></div>' +
     '<span class="sub" id="identSub"></span>';
   host.appendChild(identRow);
   el('identSel').addEventListener('change', function (e) { state.ident = e.target.value; if (state.ident === 'off') stopIdent(); render(); });
