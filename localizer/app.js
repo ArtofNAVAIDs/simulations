@@ -597,6 +597,7 @@
     return true;
   }
   if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(function () { if (sizeScope()) drawScope(); }); }).observe(scp.c.parentNode);
+  function setNote(n, h) { if (n.innerHTML !== h) n.innerHTML = h; }   // leave an unchanged note alone: it is a live region
   function drawScope() {
     sizeScope();
     var ctx = scp.ctx, W = scp.w, H = scp.h; clear(scp);
@@ -623,7 +624,7 @@
         if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       }
       ctx.stroke();
-      note.innerHTML = sboOn() ? '<b>' + txName() + ' SBO:</b> sidebands only, 150 Hz at 180°.' : '<b>' + txName() + ' SBO:</b> no SBO radiated, flat trace.';
+      setNote(note, sboOn() ? '<b>' + txName() + ' SBO:</b> sidebands only, 150 Hz at 180°.' : '<b>' + txName() + ' SBO:</b> no SBO radiated, flat trace.');
     } else {
       var s = E(P()), mt = s.on ? s.modType : 'rf';
       var k90 = (mt === 'normal' || mt === 'csb' || mt === 'm90') ? 1 : 0, k150 = (mt === 'normal' || mt === 'csb' || mt === 'm150') ? 1 : 0;
@@ -649,7 +650,7 @@
       else if (Math.abs(bal) < 0.0005) txt = '<b>Balanced:</b> the inner lobes just kiss.';
       else if (bal > 0) txt = '<b>Over-kissed:</b> too much 150 Hz.';
       else txt = '<b>Under-kissed:</b> too much 90 Hz.';
-      note.innerHTML = txt;
+      setNote(note, txt);
     }
     ctx.shadowBlur = 0;
     if (scopeIn !== 'sbo' && identSending(P())) {
@@ -1146,7 +1147,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target && e.target.tagName; if (t === 'SELECT' || t === 'INPUT') return;
-    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
+    if (e.target.classList && e.target.classList.contains('lesson-body')) return; // the arrows scroll the lesson text while it has the focus
     if (e.key === 'ArrowLeft') { stepAngle(-1); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { stepAngle(1); e.preventDefault(); }
   });
@@ -1210,7 +1211,7 @@
     var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'lessonbtn'; tb.id = 'troubleBtn';
     tb.setAttribute('aria-expanded', 'false'); tb.setAttribute('data-tip', 'trouble'); tb.textContent = 'Troubleshoot';
     hb.parentNode.insertBefore(tb, hb.nextSibling);
-    var pnl = document.createElement('aside'); pnl.className = 'lesson trouble'; pnl.id = 'troublePanel'; pnl.hidden = true;
+    var pnl = document.createElement('aside'); pnl.className = 'lesson trouble'; pnl.id = 'troublePanel'; pnl.hidden = true; pnl.tabIndex = -1;
     pnl.setAttribute('aria-label', 'Troubleshoot');
     pnl.innerHTML = '<div class="lesson-head"><strong class="tr-title">Troubleshoot</strong>' +
       '<button type="button" class="lesson-x" id="trClose" aria-label="End troubleshooting">✕</button></div>' +
@@ -1266,6 +1267,7 @@
       body.innerHTML = '<p class="ref">Simulation only. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>' +
         '<h3>Fault ' + count + '</h3><p class="do">Faults apply to the Single frequency system.</p><p>Something in the transmitter or antenna system is off nominal. The controls still show their settings, not the fault.</p>' +
         '<p>Use the PIR, Monitor, CDI, oscilloscope and phasors to find it, then correct it with the controls. A ground check at centerline and both Edge of Course points is a good start. Press <b>Check my fix</b> when you think it is corrected.</p>';
+      body.scrollTop = 0;
     }
     function start() {
       var sf = document.querySelector('input[name="array"][value="sf"]'); if (!sf.checked) sf.click();   // faults apply to the single frequency system
@@ -1273,6 +1275,7 @@
       el('trCheck').disabled = false; el('trReveal').disabled = false;
     }
     function end() {
+      if (pnl.contains(document.activeElement)) tb.focus();   // and back again
       fault = null; done = false; pnl.hidden = true; tb.setAttribute('aria-expanded', 'false'); resetAll();
     }
     function finish(win) {
@@ -1281,12 +1284,15 @@
         '<p><b>Fault:</b> ' + d.what + '</p><p><b>Clues:</b> ' + d.clues + '</p><p><b>Fix:</b> ' + d.fix + '</p>' +
         '<p class="ref"><b>In the real world:</b> determine the root cause of the fault and correct it, rather than just adjusting around it. If you are unsure, consult 2nd level support.</p>' +
         '<p>Press <b>New fault</b> for another, or ✕ to end and reset the sim.</p>';
+      body.scrollTop = 0;
+      if (pnl.contains(document.activeElement)) pnl.focus({ preventScroll: true });   // the button pressed is about to switch off
       el('trCheck').disabled = true; el('trReveal').disabled = true;
     }
     tb.addEventListener('click', function () {
       if (!pnl.hidden) { end(); return; }
       var lp = el('lessonPanel'); if (lp && !lp.hidden) el('lessonClose').click();
       pnl.hidden = false; tb.setAttribute('aria-expanded', 'true'); start();
+      pnl.focus({ preventScroll: true });   // the panel is last on the page: bring the keyboard to it
     });
     hb.addEventListener('click', function () { if (!pnl.hidden) end(); });
     el('trClose').addEventListener('click', end);
@@ -1298,6 +1304,7 @@
       else {
         var n = body.querySelector('.tr-no'); if (!n) { n = document.createElement('p'); n.className = 'tr-no'; body.appendChild(n); }
         n.textContent = 'Not fixed yet. Compare centerline and both Edge of Course readings with nominal (0.000 and 0.155), and check the Monitor.';
+        body.scrollTop = body.scrollHeight;   // on a small screen the text above it fills the panel
       }
     });
   })();

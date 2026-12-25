@@ -116,8 +116,8 @@
     if (needDf) html += '<p><button type="button" id="lessonDf">Use dual frequency</button></p>';
     body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.LocalizerSim) window.LocalizerSim.resetAll(); });
-    if (needDf) el('lessonDf').addEventListener('click', function () { document.querySelector('input[name="array"][value="df"]').click(); show(); });
-    if (needSf) el('lessonSf').addEventListener('click', function () { document.querySelector('input[name="array"][value="sf"]').click(); show(); });
+    if (needDf) el('lessonDf').addEventListener('click', function () { document.querySelector('input[name="array"][value="df"]').click(); show(); el('lessonNext').focus(); });
+    if (needSf) el('lessonSf').addEventListener('click', function () { document.querySelector('input[name="array"][value="sf"]').click(); show(); el('lessonNext').focus(); });
     el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
     el('lessonBack').disabled = step === 0;
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
@@ -128,14 +128,17 @@
     if (window.ZoneBox) ZoneBox.reveal(hls);
     setTimeout(place, 400); setTimeout(place, 1100);   // again once the scrolling has settled
   }
+  panel.tabIndex = -1;
   function open(o) {
+    var inside = panel.contains(document.activeElement);
     panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
-    if (o) show(); else clearHl();
+    if (o) { show(); panel.focus({ preventScroll: true }); }   // the panel is last on the page: bring the keyboard to it
+    else { clearHl(); if (inside) btn.focus(); }
   }
   btn.addEventListener('click', function () { open(panel.hidden); });
   el('lessonClose').addEventListener('click', function () { open(false); btn.focus(); });
   sel.addEventListener('change', function () { cur = +sel.value; step = 0; show(); });
-  el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); } });
+  el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); if (step === 0) el('lessonNext').focus(); } });   // Back switches off at the first step
   // Confetti when a lesson is completed (no libraries; a calm message instead for reduced motion)
   function celebrate(title) {
     // Square "Lesson complete" card with a trophy; stays up until the student closes it
@@ -149,7 +152,11 @@
       '<rect x="17" y="54" width="30" height="5" rx="1.5" fill="#8a6508"/><path d="M27 18l2 6M25 16h2" stroke="#fff6cf" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<div class="lesson-done-h">Lesson complete</div><div class="lesson-done-t"></div>';
     card.querySelector('.lesson-done-t').textContent = title;
-    function closeCard() { card.remove(); document.removeEventListener('keydown', onKey); }
+    function closeCard() {
+      var a = document.activeElement, back = card.isConnected && (card.contains(a) || a === document.body);
+      card.remove(); document.removeEventListener('keydown', onKey);
+      if (back) (panel.hidden ? btn : el('lessonNext')).focus();   // closing the card would drop the focus
+    }
     function onKey(e) { if (e.key === 'Escape') closeCard(); }
     card.querySelector('.lesson-done-x').addEventListener('click', closeCard);
     document.addEventListener('keydown', onKey);
@@ -180,6 +187,6 @@
     else { open(false); return; }
     show();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden && !document.querySelector('.lesson-done')) open(false); });
   window.addEventListener('resize', place);
 })();

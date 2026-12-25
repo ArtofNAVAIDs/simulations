@@ -142,14 +142,17 @@
     drawBoxes(); window.ZoneBox.show(targets().filter(isSpot).map(zoneOf)); reveal();
     setTimeout(place, 400); setTimeout(place, 1100);   // again once the scrolling has settled
   }
+  panel.tabIndex = -1;
   function open(o) {
+    var inside = panel.contains(document.activeElement);
     panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
-    if (o) show(); else { drawBoxes(); window.ZoneBox.clear(); }
+    if (o) { show(); panel.focus({ preventScroll: true }); }   // the panel is last on the page: bring the keyboard to it
+    else { drawBoxes(); window.ZoneBox.clear(); if (inside) btn.focus(); }
   }
   btn.addEventListener('click', function () { open(panel.hidden); });
   el('lessonClose').addEventListener('click', function () { open(false); btn.focus(); });
   sel.addEventListener('change', function () { cur = +sel.value; step = 0; show(); });
-  el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); } });
+  el('lessonBack').addEventListener('click', function () { if (step > 0) { step--; show(); if (step === 0) el('lessonNext').focus(); } });   // Back switches off at the first step
 
   // Lesson complete: square navy card with a gold trophy and about 3 s of confetti.
   // With reduced motion, a short toast only.
@@ -170,7 +173,11 @@
       '<rect x="17" y="54" width="30" height="5" rx="1.5" fill="#8a6508"/><path d="M27 18l2 6M25 16h2" stroke="#fff6cf" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<div class="lesson-done-h">Lesson complete</div><div class="lesson-done-t"></div>';
     card.querySelector('.lesson-done-t').textContent = title;
-    function closeCard() { card.remove(); document.removeEventListener('keydown', onKey, true); }
+    function closeCard() {
+      var a = document.activeElement, back = card.isConnected && (card.contains(a) || a === document.body);
+      card.remove(); document.removeEventListener('keydown', onKey, true);
+      if (back) (panel.hidden ? btn : el('lessonNext')).focus();   // closing the card would drop the focus
+    }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeCard(); } }
     card.querySelector('.lesson-done-x').addEventListener('click', closeCard);
     document.addEventListener('keydown', onKey, true);
