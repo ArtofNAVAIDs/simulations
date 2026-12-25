@@ -1,7 +1,7 @@
 /* Art of NAVAIDs - labeled pulsing orange box for guided lessons.
    Draws the eye to one spot inside a tile: part of a canvas, a display line or a table row.
    Include once, before the sim's lessons.js:
-     <script src="../common/zonebox.js?v=1"></script>
+     <script src="../common/zonebox.js?v=..."></script>
    In a lesson step:
      zone: [{ at: '#scopeCanvas', box: [40, 35, 20, 30], label: 'Inner lobes' }]
        at     CSS selector of the element that holds the spot; a table cell means its whole row
