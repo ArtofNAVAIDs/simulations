@@ -192,6 +192,7 @@
   }
   function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function el(id) { return document.getElementById(id); }
+  function put(n, s) { if (n.textContent !== s) n.textContent = s; }   // leave unchanged readouts alone: they are live regions
 
   var pat = setup('patternCanvas'), arr = setup('arrayCanvas'), pha = document.getElementById('phasorCanvas') ? setup('phasorCanvas') : null;
 
@@ -521,7 +522,7 @@
     tiles.forEach(function (t, i) {
       if (i && !state.showB) return;
       var az = state.obs[i], sg = signals(az);
-      t.label.textContent = azLabel(az);
+      put(t.label, azLabel(az));
       if (isAll()) {   // every pair has its own path difference: show the range, inner pair to outer pair
         var sn = Math.abs(Math.sin(az * D2R));
         t.path.textContent = sn < 1e-6 ? '0 in (equal)' : (spacingIn(1) * sn / LAMBDA_IN).toFixed(2) + ' to ' + (spacingIn(7) * sn / LAMBDA_IN).toFixed(2) + ' λ';
@@ -714,7 +715,7 @@
     var p = state.pair;
     el('pairSlider').value = p;
     var pmax = +el('pairSlider').max || 7;
-    el('pairName').textContent = isAll() ? 'All 7 pairs · 14 antennas' : 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R';
+    put(el('pairName'), isAll() ? 'All 7 pairs · 14 antennas' : 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R');
     el('pairDown').disabled = p <= 1; el('pairUp').disabled = p >= pmax;
     [['scale-lin', state.scale === 'lin'], ['scale-db', state.scale === 'db']].forEach(function (q) {
       var b = el(q[0]); if (!b) return; b.classList.toggle('on', q[1]); b.setAttribute('aria-pressed', String(q[1]));

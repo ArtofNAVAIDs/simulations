@@ -253,6 +253,7 @@
   }
   function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function el(id) { return document.getElementById(id); }
+  function put(n, s) { if (n.textContent !== s) n.textContent = s; }   // leave unchanged readouts alone: they are live regions
 
   var pat = setup('patternCanvas'), arr = setup('arrayCanvas'), pha = document.getElementById('phasorCanvas') ? setup('phasorCanvas') : null;
 
@@ -537,7 +538,7 @@
     tiles.forEach(function (t, i) {
       if (i && !state.showB) return;
       var az = state.obs[i], sg = signals(az);
-      t.label.textContent = azLabel(az);
+      put(t.label, azLabel(az));
       var pl = sg.path / LAMBDA_IN;
       t.path.textContent = isAll() ? 'one per pair (14 ant.)' : Math.abs(sg.path) < 0.05 ? '0 in (equal)' : Math.abs(sg.path).toFixed(1) + ' in = ' + Math.abs(pl).toFixed(2) + ' λ';
       t.path.title = isAll() || Math.abs(sg.path) < 0.05 ? '' : (sg.path > 0 ? 'Right' : 'Left') + ' antenna is closer';
@@ -724,7 +725,7 @@
   function render() {
     var p = state.pair;
     el('pairSlider').value = p;
-    el('pairName').textContent = isAll() ? 'All pairs · 7L to 7R, 14 antennas' : 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R';
+    put(el('pairName'), isAll() ? 'All pairs · 7L to 7R, 14 antennas' : 'Pair ' + p + ' · ' + p + 'L / ' + p + 'R');
     el('pairDown').disabled = p <= 1; el('pairUp').disabled = p >= ALL;
     ['csb', 'sbo', 'both'].forEach(function (k) { var b = el('feed-' + k), on = state.feed === k; if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     [['quad-90', state.quad], ['quad-0', !state.quad], ['pha-0', state.phaObs === 0], ['pha-1', state.phaObs === 1],

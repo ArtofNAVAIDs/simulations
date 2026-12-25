@@ -231,6 +231,14 @@ body.notips .tiphint{display:none}
 .trouble .lesson-foot button:disabled{opacity:.4;cursor:default}
 .trouble .tr-ok{color:#1A7F37}
 .trouble .tr-no{color:#a05200;font-weight:600}
+/* While the Troubleshoot panel is open the page moves over, so the panel covers none of the readings it asks for.
+   --fit is the scale in full screen (common/sim-fit.js); in a smaller window there is no room beside the sim. */
+@media (min-width:1456px){
+  body:has(#troublePanel:not([hidden])) .fit-stage{padding-right:356px}
+  body:has(#troublePanel:not([hidden])) .fit-stage>:is(.brandbar,.fitnote){margin-right:-356px}
+}
+body:has(#troublePanel:not([hidden])) .fit-outer.on .fit-stage{padding-right:calc(356px / var(--fit,1))}
+body:has(#troublePanel:not([hidden])) .fit-outer.on .fit-stage>.brandbar{margin-right:calc(-356px / var(--fit,1))}
 #cdiNote{display:none}   /* the NAV flag on the instrument shows the flag state; details are in the CDI tooltip */
 /* PIR FCTN key (cycles DDM, SDM, MOD 90, MOD 150, LVL) */
 .pirkeys{display:flex;justify-content:center;margin-top:8px}

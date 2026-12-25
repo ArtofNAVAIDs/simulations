@@ -70,7 +70,7 @@
     if (vw <= BREAKPOINT || !isFull()) {
       if (cur.on !== false) {
         outer.classList.remove('on');
-        stage.style.width = ''; stage.style.transform = ''; outer.style.height = '';
+        stage.style.width = ''; stage.style.transform = ''; outer.style.height = ''; stage.style.removeProperty('--fit');
         cur = { on: false, s: 0, w: 0, h: 0 };
       }
       return;
@@ -79,9 +79,11 @@
     var sw = Math.min(MAX_SCALE, vw / DESIGN_W);
     var w = Math.ceil(vw / sw);
     outer.classList.add('on');
+    stage.style.setProperty('--fit', 1e6);   // measure without the room a sim may keep free at the side
     stage.style.width = w + 'px';
     var simBottom = target.offsetTop + target.offsetHeight;
     var s = Math.max(MIN_SCALE, Math.min(sw, vh / simBottom));
+    stage.style.setProperty('--fit', s);     // the scale, so a sim's CSS can keep that room at its real size
     w = Math.ceil(vw / s);
     if (stage.style.width !== w + 'px') stage.style.width = w + 'px';
     var h = Math.ceil(stage.offsetHeight * s);

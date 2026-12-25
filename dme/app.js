@@ -44,6 +44,8 @@
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', oth: '#7fb0b4', warn: '#a05200', alarm: '#C62828' };
 
   var el = function (id) { return document.getElementById(id); };
+  function put(n, s) { if (n.textContent !== s) n.textContent = s; }   // leave unchanged readouts alone: they are live regions
+  function live(n, on) { var v = on ? 'polite' : 'off'; if (n.getAttribute('aria-live') !== v) n.setAttribute('aria-live', v); }   // a value that keeps moving stays quiet until it stops
   function d2r(d) { return d * Math.PI / 180; }
   function sgn(v, dp) { var s = Math.abs(v).toFixed(dp); return (+s === 0 ? '' : v > 0 ? '+' : '−') + s; }
   function fmtFt(v) { return Math.round(v).toLocaleString('en-US') + ' ft'; }
@@ -828,7 +830,7 @@
   function updStates(r) {
     var s = searchCaption(r), c = el('stepText');
     stateChips.forEach(function (n, i) { var on = STATES[i][0] === acq.phase; n.classList.toggle('on', on); if (on) n.setAttribute('aria-current', 'step'); else n.removeAttribute('aria-current'); });
-    c.setAttribute('aria-live', state.running || fast ? 'off' : 'polite');
+    live(c, !(state.running || fast));
     if (s !== lastCap) c.textContent = lastCap = s;
     c.classList.toggle('bad', !r.valid && !r.keyed);
   }
@@ -836,15 +838,15 @@
     if (state.view === 'search') { updStates(r); return; }
     var n = currentStep(r), L = lastStep(r), s = caption(r, n), c = el('stepText');
     chips.forEach(function (b, i) { b.classList.toggle('on', i === n - 1); b.disabled = i >= L; if (i === n - 1) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    c.setAttribute('aria-live', state.running || state.goal ? 'off' : 'polite');
+    live(c, !(state.running || state.goal));
     if (s !== lastCap) { c.textContent = lastCap = s; }
     c.classList.toggle('bad', n > 1 && !r.keyed && (!r.canReply || (n === 4 && !r.decodes)));
   }
 
   // ---- Readouts ----------------------------------------------------------
-  function setCell(id, s, cls) { var c = el(id); c.textContent = s; c.className = cls || ''; }
+  function setCell(id, s, cls) { var c = el(id); put(c, s); c.className = cls || ''; }
   function updateReadouts(r) {
-    el('posText').textContent = 'Aircraft at ' + nm(state.gd, 1) + ', ' + fmtFt(state.alt);
+    put(el('posText'), 'Aircraft at ' + nm(state.gd, 1) + ', ' + fmtFt(state.alt));
     setCell('rdMode', r.locked ? (r.keyed || r.mem ? 'Track, on memory' : 'Track, ' + TRACK_PPPS + ' ppps') : 'Search, ' + SEARCH_PPPS + ' ppps', r.locked ? '' : 'warn');
     setCell('rdGnd', nm(state.gd, 1));
     setCell('rdHgt', fmtFt(state.alt));
@@ -1039,16 +1041,16 @@
     updRun(); updIdent(); updMode(); updSteps(r);
     evtAt = state.evt && state.goal === null && !state.running ? eventTimes(r)[state.evt - 1] : -1;
     if (Math.abs(evtAt - state.t) > 1e-6) evtAt = -1;
-    el('val-speed').textContent = state.view === 'search' ? ROW_SPEEDS[state.speed] + ' sweeps / s' : SPEEDS[state.speed] + ' µs / s';
+    put(el('val-speed'), state.view === 'search' ? ROW_SPEEDS[state.speed] + ' sweeps / s' : SPEEDS[state.speed] + ' µs / s');
     el('val-speed').classList.toggle('off', state.speed !== SPEED_NOM); el('rst-speed').disabled = state.speed === SPEED_NOM;
-    el('val-tstep').textContent = state.t.toFixed(1) + ' µs'; el('rst-tstep').disabled = state.t === 0;
+    live(el('val-tstep'), !(state.running || state.goal || fast)); put(el('val-tstep'), state.t.toFixed(1) + ' µs'); el('rst-tstep').disabled = state.t === 0;
     [['gd', nm(state.gd, 1), DEF.gd], ['alt', fmtFt(state.alt), DEF.alt], ['traffic', String(state.traffic), DEF.traffic], ['ch', state.ch + state.mode, DEF.ch]].forEach(function (a) {
       var key = a[0], moved = state[key] !== a[2];
-      el('val-' + key).textContent = a[1]; el('val-' + key).classList.toggle('off', moved); el('rst-' + key).disabled = !moved;
+      put(el('val-' + key), a[1]); el('val-' + key).classList.toggle('off', moved); el('rst-' + key).disabled = !moved;
     });
     CONTROLS.forEach(function (c) {
       var v = el('val-' + c.key), moved = Math.abs(tx[c.key] - c.nominal) > 1e-9, al = c.alarm(tx[c.key]);
-      v.textContent = c.fmt(tx[c.key]); v.classList.toggle('off', moved && !al); v.classList.toggle('alarm', al); el('rst-' + c.key).disabled = !moved;
+      put(v, c.fmt(tx[c.key])); v.classList.toggle('off', moved && !al); v.classList.toggle('alarm', al); el('rst-' + c.key).disabled = !moved;
     });
     var nom = makeTx(), moved = Object.keys(nom).some(function (k) { return tx[k] !== nom[k]; }) ||
       state.running !== !reduced || state.speed !== SPEED_NOM || state.gd !== DEF.gd || state.alt !== DEF.alt ||
@@ -1098,7 +1100,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var tn = e.target.tagName; if (tn === 'SELECT' || tn === 'INPUT') return;
-    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
+    if (e.target.classList && e.target.classList.contains('lesson-body')) return; // the arrows scroll the lesson text while it has the focus
     if (e.key === 'ArrowLeft') { setGd(state.gd - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { setGd(state.gd + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
   });

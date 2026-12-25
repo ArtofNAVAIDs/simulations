@@ -30,6 +30,8 @@
     muted: '#5b6675', grid: '#d5dbe3', navy: '#1F3264', ant: '#9aa3ae' };
 
   var el = function (id) { return document.getElementById(id); };
+  function put(n, s) { if (n.textContent !== s) n.textContent = s; }   // leave unchanged readouts alone: they are live regions
+  function live(n, on) { var v = on ? 'polite' : 'off'; if (n.getAttribute('aria-live') !== v) n.setAttribute('aria-live', v); }   // a value that keeps moving stays quiet until it stops
   function mod(a, n) { return ((a % n) + n) % n; }
   function d2r(d) { return d * Math.PI / 180; }
   function pad3(v) { v = Math.round(mod(v, 360)) % 360; return (v < 10 ? '00' : v < 100 ? '0' : '') + v; }
@@ -390,15 +392,15 @@
   var DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   function compassName(a) { return DIRS[Math.round(mod(a, 360) / 45) % 8]; }
   function updateReadouts(r) {
-    el('angText').textContent = 'Aircraft on the ' + deg3(state.radial) + ' radial (' + compassName(state.radial) + ')';
-    el('rdRadial').textContent = deg3(state.radial);
-    el('rdTrue').textContent = deg3(r.trueBrg);
-    el('rdCoarse').textContent = r.coarse === null ? '—' : deg3(r.coarse);
-    el('rdFine').textContent = r.fine === null ? '—' : r.fine.toFixed(1) + '°';
-    el('rdInd').textContent = r.ind === null ? 'FLAG (' + r.why + ')' : deg3(r.ind);
+    put(el('angText'), 'Aircraft on the ' + deg3(state.radial) + ' radial (' + compassName(state.radial) + ')');
+    put(el('rdRadial'), deg3(state.radial));
+    put(el('rdTrue'), deg3(r.trueBrg));
+    put(el('rdCoarse'), r.coarse === null ? '—' : deg3(r.coarse));
+    put(el('rdFine'), r.fine === null ? '—' : r.fine.toFixed(1) + '°');
+    put(el('rdInd'), r.ind === null ? 'FLAG (' + r.why + ')' : deg3(r.ind));
     el('rdInd').classList.toggle('warn', r.ind === null);
     var e = el('rdErr');
-    e.textContent = r.ind === null ? '—' : (Math.abs(r.err) < 0.05 ? '0.0°' : sgn(r.err, 1) + '°');
+    put(e, r.ind === null ? '—' : (Math.abs(r.err) < 0.05 ? '0.0°' : sgn(r.err, 1) + '°'));
     e.classList.toggle('warn', r.ind !== null && Math.abs(r.err) >= 0.5);
   }
 
@@ -576,14 +578,14 @@
     if (state.crsAuto && r.ind !== null) state.crs = mod(Math.round(r.ind), 360);
     updateReadouts(r);
     updRun(); updNrb(); updArb(); updIdent(); updOn15(); updOn135();
-    el('val-speed').textContent = '1 rev / ' + SPEEDS[state.speed] + ' s';
+    put(el('val-speed'), '1 rev / ' + SPEEDS[state.speed] + ' s');
     el('val-speed').classList.toggle('off', state.speed !== SPEED_NOM);
     el('rst-speed').disabled = state.speed === SPEED_NOM;
-    el('val-rot').textContent = 'NRB + ' + Math.floor(state.rot) + '°';
+    live(el('val-rot'), !state.running); put(el('val-rot'), 'NRB + ' + Math.floor(state.rot) + '°');
     el('rst-rot').disabled = Math.floor(state.rot) === 0 && !state.running ? true : false;
     CONTROLS.forEach(function (c) {
       var v = el('val-' + c.key), moved = Math.abs(tx[c.key] - c.nominal) > 1e-9;
-      v.textContent = c.fmt(tx[c.key]); v.classList.toggle('off', moved); el('rst-' + c.key).disabled = !moved;
+      put(v, c.fmt(tx[c.key])); v.classList.toggle('off', moved); el('rst-' + c.key).disabled = !moved;
     });
     var nom = makeTx(), moved = Object.keys(nom).some(function (k) { return tx[k] !== nom[k]; }) ||
       state.running !== !reduced || !state.crsAuto || state.hdg !== null || state.speed !== SPEED_NOM;
@@ -592,9 +594,9 @@
     drawPattern(r, now);
     drawGraph(r);
     drawIndicator(r);
-    el('hdgVal').textContent = deg3(hdgEff(r));
+    put(el('hdgVal'), deg3(hdgEff(r)));
     el('hdgValRst').disabled = state.hdg === null; el('hdgVal').classList.toggle('off', state.hdg !== null);
-    el('crsVal').textContent = deg3(state.crs); el('crsValRst').disabled = state.crsAuto; el('crsVal').classList.toggle('off', !state.crsAuto);
+    put(el('crsVal'), deg3(state.crs)); el('crsValRst').disabled = state.crsAuto; el('crsVal').classList.toggle('off', !state.crsAuto);
     var ab = el('crsAuto'); ab.setAttribute('aria-pressed', String(state.crsAuto)); ab.classList.toggle('on', state.crsAuto);
   }
 
@@ -632,7 +634,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target.tagName; if (t === 'SELECT' || t === 'INPUT') return;
-    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
+    if (e.target.classList && e.target.classList.contains('lesson-body')) return; // the arrows scroll the lesson text while it has the focus
     if (e.key === 'ArrowLeft') { setRadial(state.radial - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { setRadial(state.radial + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
   });
