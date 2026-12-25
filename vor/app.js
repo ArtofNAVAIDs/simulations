@@ -8,8 +8,8 @@
  * loops strapped left (180 deg), so each pair radiates a figure eight, + toward its north loop.
  * The field toward compass direction psi is the RF phasor sum
  *     E = C e^(j phiC) + C m e^(j phi) [ g1 cos(psi - 315) + g2 cos(psi - 45) ]
- * with g1 = sin(rho), g2 = -cos(rho), phiC = 0 (or 90 deg with the quadrature piece in), phi = sideband
- * phase error. With no errors |E| = C (1 + m cos(psi - t)), t = rho - 135: a limacon whose maximum
+ * with g1 = sin(rho), g2 = -cos(rho), phiC = 0 (or -90 deg with the quadrature piece in: the extra line
+ * delays the carrier), phi = sideband phase error. With no errors |E| = C (1 + m cos(psi - t)), t = rho - 135: a limacon whose maximum
  * points toward azimuth t and turns clockwise 30 times a second.
  * The receiver amplitude detects |E| and keeps its 30 Hz component (the variable). The 30 Hz reference
  * (FM on the 9960 Hz subcarrier) peaks when the limacon maximum points to magnetic north (t = 0).
@@ -156,7 +156,7 @@
     var g = gon(t + 135);
     return C() * tx.varMod / 100 * (g.g1 * Math.cos(d2r(psi - 315)) + g.g2 * Math.cos(d2r(psi - 45)));
   }
-  function carPh() { return tx.quad ? 90 : 0; }
+  function carPh() { return tx.quad ? -90 : 0; }      // the quad piece is 90 deg of line, so the carrier is late
   // RF phasor sum of carrier and sideband; |E| is what an AM detector sees
   function fieldMag(psi, t) {
     var c = C(), s = sbField(psi, t), pc = d2r(carPh()), ps = d2r(tx.phi);
@@ -419,7 +419,7 @@
       s += '<g data-tip="b_phasor"><rect x="' + b.x + '" y="' + b.y + '" width="96" height="88" rx="5" fill="#f7f9fc" stroke="#d5dbe3"/>' +
         '<text x="' + (b.x + 5) + '" y="' + (b.y + 12) + '" font-size="9" font-weight="700" fill="#1F3264">' + n + ' RF</text>' +
         '<text id="ph' + n + 'Mag" x="' + (b.x + 91) + '" y="' + (b.y + 12) + '" text-anchor="end" font-size="9" fill="#007A81" font-weight="700"></text>' +
-        '<line x1="' + (b.x + 8) + '" y1="' + (b.y + 52) + '" x2="' + (b.x + 90) + '" y2="' + (b.y + 52) + '" stroke="#d5dbe3"/>' +
+        '<line x1="' + (b.x + 8) + '" y1="' + (b.y + 40) + '" x2="' + (b.x + 90) + '" y2="' + (b.y + 40) + '" stroke="#d5dbe3"/>' +
         '<line x1="' + (b.x + 30) + '" y1="' + (b.y + 18) + '" x2="' + (b.x + 30) + '" y2="' + (b.y + 84) + '" stroke="#d5dbe3"/>' +
         '<g id="ph' + n + '"></g></g>';
     });
@@ -438,7 +438,7 @@
   function drawBlock() {
     var t = state.rot, c = C(), L = 30, pc = d2r(carPh()), ps = d2r(tx.phi);
     Object.keys(PH).forEach(function (n) {
-      var b = PH[n], ox = b.x + 30, oy = b.y + 52;
+      var b = PH[n], ox = b.x + 30, oy = b.y + 40;
       var sv = loopSign(n, t) * c * tx.varMod / 100 * 1.6;      // sideband drawn 1.6x so it is easy to see
       var cx = ox + L * c * Math.cos(pc), cy = oy - L * c * Math.sin(pc);
       var sx = cx + L * sv * Math.cos(ps), sy = cy - L * sv * Math.sin(ps);

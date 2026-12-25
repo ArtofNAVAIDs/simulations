@@ -37,7 +37,7 @@
   <a href="#general-terms">General terms</a> <a href="#ils-terms">ILS signals and measurements</a> <a href="#localizer-terms">Localizer</a> <a href="#glide-slope-terms">Glide slope</a> <a href="#vor-terms">VOR</a> <a href="#tacan-terms">TACAN</a> <a href="#dme-terms">DME</a>
 </nav>
 <details class="az">
-  <summary>All 70 terms, A to Z</summary>
+  <summary>All 72 terms, A to Z</summary>
   <ul>
     <li><a href="#agr">AGR (Automatic Gain Reduction)</a></li>
     <li><a href="#aids">AIDS (TACAN pulse priority)</a></li>
@@ -85,7 +85,9 @@
     <li><a href="#phasor">Phasor</a></li>
     <li><a href="#pir">PIR (Portable ILS Receiver)</a></li>
     <li><a href="#ppps">ppps (pulse pairs per second)</a></li>
+    <li><a href="#quadrantal-error">Quadrantal error</a></li>
     <li><a href="#quadrature">Quadrature (in quad)</a></li>
+    <li><a href="#quadrature-check">Quadrature check (VOR)</a></li>
     <li><a href="#radial">Radial</a></li>
     <li><a href="#range-gate">Range gate</a></li>
     <li><a href="#reply-delay">Reply delay</a></li>
@@ -378,6 +380,16 @@
   <article class="term" id="coax-bridge">
     <h3>Coax bridge</h3>
     <p>A coaxial network with three legs of 90° and one of 270°. In a conventional VOR it routes the carrier to all four loops and a sideband to its pair, while keeping the two inputs isolated from each other.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="quadrature-check">
+    <h3>Quadrature check (VOR)</h3>
+    <p>A check of the RF phase between a conventional VOR’s carrier and its sidebands. A 90° length of line in the carrier feed puts the carrier in quadrature. With the phasing right, an antenna pair then makes no 30 Hz modulation at all, so anything left over shows an error. Each pair is checked on its own.</p>
+    <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="quadrantal-error">
+    <h3>Quadrantal error</h3>
+    <p>A VOR radial error that swings between plus and minus from one quadrant to the next. It comes from unequal sideband power or phasing between the two antenna pairs, and realigning the azimuth cannot remove it.</p>
     <p class="try">Try it: <a href="../vor/">VOR sim</a></p>
   </article>
   <article class="term" id="deviation-ratio">
