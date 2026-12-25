@@ -40,15 +40,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 .mobile-note{display:none;background:#1F3264;color:#FFFFFF;font:600 13px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;padding:7px 16px}
 @media (max-width:820px){.mobile-note{display:block}}
 @media (max-width:640px){h1{font-size:40px !important}h2{font-size:28px !important}}
-.lessons{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
-.lessons>div{padding:28px 28px 12px;background:#FFFFFF;border:1px solid #D5DBE3;border-radius:10px}
-.lessons h3{margin:0 0 18px;font-size:22px;font-weight:800;color:#1F3264}
-.lessons h4{margin:0 0 4px;font-size:16px;line-height:1.4;font-weight:700}
-.lessons h4 a{text-decoration:underline;text-underline-offset:3px}
-.lessons ol{margin:0 0 20px;padding-left:24px;font-size:15px;line-height:1.6;color:#5B6675}
-.lessons .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
-@media (max-width:980px){.lessons{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.lessons .cols{grid-template-columns:minmax(0,1fr)}}
 #fun{max-width:1200px;margin:0 auto;padding:0 32px 64px}
 #fun a{display:flex;align-items:center;gap:28px;padding-right:28px;background:#16244A;border-radius:10px;overflow:hidden}
 #fun img{display:block;flex:none;align-self:stretch;width:272px;height:auto;object-fit:cover}
@@ -68,7 +59,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 <nav style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">
 <a href="#top" style="display: flex; align-items: center; gap: 14px"><svg width="46" height="46" viewBox="0 0 120 120" role="img" aria-label="Art of NAVAIDs mark"><defs><clipPath id="cn"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#cn)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" role="img" aria-label="Art of NAVAIDs" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; font-size: 15px; font-weight: 600">
-<a href="#sims" style="color: #1B2430">Simulations</a><a href="#courses" style="color: #1B2430">Courses</a><a href="glossary/" style="color: #1B2430">Glossary</a><a href="#about" style="color: #1B2430">About</a>
+<a href="#sims" style="color: #1B2430">Simulations</a><a href="glossary/" style="color: #1B2430">Glossary</a><a href="#about" style="color: #1B2430">About</a>
 <a href="https://www.youtube.com/artofnavaids" target="_blank" rel="noopener" style="padding: 10px 16px; border: 1px solid #D5DBE3; border-radius: 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; background: #F7F9FC">YouTube</a>
 </div>
 </nav>
@@ -78,7 +69,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1F3264">Ground-based NAVAID training</span>
 <h1 style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: #1F3264">See the signal in space.</h1>
-<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #5B6675; max-width: 520px">Interactive simulations with 31 guided lessons for the electronics technicians who maintain NAVAIDs.</p>
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #5B6675; max-width: 520px">Interactive simulations for the electronics technicians who maintain NAVAIDs.<br>Each sim contains guided lessons.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px">
 <a href="#sims" style="background: #1F4E8C; color: #FFFFFF; font-weight: 600; font-size: 16px; padding: 14px 22px; border-radius: 8px">All simulations</a>
 </div>
@@ -105,6 +96,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 24px">
 <div><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1F3264">Simulations</span><h2 style="margin: 8px 0 0; font-size: 34px; font-weight: 800; color: #1F3264">Pick a sim</h2></div>
 </div>
+<!-- Lesson counts on the cards: keep them the same as LESSONS in each sim's lessons.js -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px">
 <a href="localizer/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
 <div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path d="M24.0,42.0L23.9,42.0L23.9,41.9L23.7,41.8L23.5,41.6L23.2,41.3L22.7,40.8L22.1,40.1L21.4,39.1L20.5,37.7L19.6,36.0L18.8,34.0L18.1,31.8L17.7,29.7L17.6,27.7L18.0,26.3L18.7,25.6L19.7,25.9L20.9,27.3L22.1,29.7L23.1,33.2L23.8,37.4L24.0,42.0L24.2,37.4L24.9,33.2L25.9,29.7L27.1,27.3L28.3,25.9L29.3,25.6L30.0,26.3L30.4,27.7L30.3,29.7L29.9,31.8L29.2,34.0L28.4,36.0L27.5,37.7L26.6,39.1L25.9,40.1L25.3,40.8L24.8,41.3L24.5,41.6L24.3,41.8L24.1,41.9L24.1,42.0L24.0,42.0Z" fill="none" stroke="#1A52AD" stroke-width="2"></path><path d="M24.0,42.0L23.9,42.0L23.7,41.9L23.4,41.6L22.9,41.2L22.1,40.3L21.0,39.0L19.7,37.0L18.4,34.3L17.2,30.9L16.3,26.8L15.9,22.5L16.2,18.1L17.3,14.1L19.1,10.8L21.4,8.7L24.0,8.0L26.6,8.7L28.9,10.8L30.7,14.1L31.8,18.1L32.1,22.5L31.7,26.8L30.8,30.9L29.6,34.3L28.3,37.0L27.0,39.0L25.9,40.3L25.1,41.2L24.6,41.6L24.3,41.9L24.1,42.0L24.0,42.0Z" fill="none" stroke="#1A9940" stroke-width="2.2"></path><line x1="10" y1="43" x2="38" y2="43" stroke="#1B2430" stroke-width="2" stroke-linecap="round"></line></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">LOC</span></div>
@@ -112,12 +104,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6675; flex-grow: 1">How power, modulation, and phase of the CSB and SBO affect the signal in space for horizontal guidance.</p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #D5DBE3"><span style="font-size: 14px; color: #5B6675">8 guided lessons</span><span style="font-size: 14px; font-weight: 600; color: #1F4E8C">Launch →</span></div>
 </a><a href="localizer-pattern/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
-<div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="4.0" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="8.3" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="12.6" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="16.9" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="21.2" y="30" width="2.4" height="12" rx="1" fill="#1A9940"></rect><rect x="25.5" y="30" width="2.4" height="12" rx="1" fill="#1A9940"></rect><rect x="29.8" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="34.1" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="38.4" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="42.7" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><path d="M6 24 Q24 2 42 24" fill="none" stroke="#5B6675" stroke-width="1.5" stroke-dasharray="2 3"></path></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">LOC · ARRAY</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="4.0" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="8.3" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="12.6" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="16.9" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="21.2" y="30" width="2.4" height="12" rx="1" fill="#1A9940"></rect><rect x="25.5" y="30" width="2.4" height="12" rx="1" fill="#1A9940"></rect><rect x="29.8" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="34.1" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="38.4" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><rect x="42.7" y="30" width="2.4" height="12" rx="1" fill="#1A52AD"></rect><path d="M6 24 Q24 2 42 24" fill="none" stroke="#5B6675" stroke-width="1.5" stroke-dasharray="2 3"></path></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">LOC · DEEPER DIVE</span></div>
 <div style="font-size: 19px; font-weight: 700; color: #1F3264">Localizer RF Pattern Development</div>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6675; flex-grow: 1">How each antenna pair’s spacing, amplitude and phase shape the CSB and SBO radio frequency (RF) patterns.</p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #D5DBE3"><span style="font-size: 14px; color: #5B6675">1 guided lesson</span><span style="font-size: 14px; font-weight: 600; color: #1F4E8C">Launch →</span></div>
 </a><a href="localizer-space-modulation/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
-<div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><line x1="6" y1="13" x2="21" y2="13" stroke="#1A9940" stroke-width="2.4" stroke-linecap="round"></line><path d="M20 9.5 L26 13 L20 16.5 Z" fill="#1A9940"></path><line x1="27" y1="15" x2="27" y2="7.5" stroke="#1A52AD" stroke-width="2.4" stroke-linecap="round"></line><path d="M23.5 8 L27 2 L30.5 8 Z" fill="#1A52AD"></path><line x1="6" y1="24" x2="36" y2="24" stroke="#1A9940" stroke-width="3" stroke-linecap="round"></line><path d="M35 19 L43 24 L35 29 Z" fill="#1A9940"></path><line x1="6" y1="35" x2="21" y2="35" stroke="#1A9940" stroke-width="2.4" stroke-linecap="round"></line><path d="M20 31.5 L26 35 L20 38.5 Z" fill="#1A9940"></path><line x1="27" y1="33" x2="27" y2="40.5" stroke="#1A52AD" stroke-width="2.4" stroke-linecap="round"></line><path d="M23.5 40 L27 46 L30.5 40 Z" fill="#1A52AD"></path></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">LOC · SPACE MOD</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><line x1="6" y1="13" x2="21" y2="13" stroke="#1A9940" stroke-width="2.4" stroke-linecap="round"></line><path d="M20 9.5 L26 13 L20 16.5 Z" fill="#1A9940"></path><line x1="27" y1="15" x2="27" y2="7.5" stroke="#1A52AD" stroke-width="2.4" stroke-linecap="round"></line><path d="M23.5 8 L27 2 L30.5 8 Z" fill="#1A52AD"></path><line x1="6" y1="24" x2="36" y2="24" stroke="#1A9940" stroke-width="3" stroke-linecap="round"></line><path d="M35 19 L43 24 L35 29 Z" fill="#1A9940"></path><line x1="6" y1="35" x2="21" y2="35" stroke="#1A9940" stroke-width="2.4" stroke-linecap="round"></line><path d="M20 31.5 L26 35 L20 38.5 Z" fill="#1A9940"></path><line x1="27" y1="33" x2="27" y2="40.5" stroke="#1A52AD" stroke-width="2.4" stroke-linecap="round"></line><path d="M23.5 40 L27 46 L30.5 40 Z" fill="#1A52AD"></path></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">LOC · DEEPER DIVE</span></div>
 <div style="font-size: 19px; font-weight: 700; color: #1F3264">Localizer Space Modulation</div>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6675; flex-grow: 1">How CSB and SBO, fed 90° apart, combine in space to form DDM.</p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #D5DBE3"><span style="font-size: 14px; color: #5B6675">1 guided lesson</span><span style="font-size: 14px; font-weight: 600; color: #1F4E8C">Launch →</span></div>
@@ -129,6 +121,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 </a><a href="vor/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
 <div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#D5DBE3" stroke-width="1.5"></circle><circle cx="24" cy="24" r="10" fill="none" stroke="#1A9940" stroke-width="1.4" stroke-dasharray="3 2.5"></circle><path d="M24.0 9.0 C32.5 9.0 37.5 15.5 36.6 22.5 C35.8 29.0 30.0 31.0 24.0 30.5 C18.0 31.0 12.2 29.0 11.4 22.5 C10.5 15.5 15.5 9.0 24.0 9.0 Z" fill="rgba(0,122,129,0.18)" stroke="#007A81" stroke-width="1.6" stroke-linejoin="round"></path><rect x="20.2" y="20.2" width="3" height="3" fill="#FFFFFF" stroke="#1B2430" stroke-width="1"></rect><rect x="24.8" y="20.2" width="3" height="3" fill="#FFFFFF" stroke="#1B2430" stroke-width="1"></rect><rect x="20.2" y="24.8" width="3" height="3" fill="#FFFFFF" stroke="#1B2430" stroke-width="1"></rect><rect x="24.8" y="24.8" width="3" height="3" fill="#FFFFFF" stroke="#1B2430" stroke-width="1"></rect></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">VOR</span></div>
 <div style="font-size: 19px; font-weight: 700; color: #1F3264">Conventional VOR</div>
+<p style="margin: -10px 0 0; font-size: 12px; line-height: 1.4; color: #5B6675">Very High Frequency Omnidirectional Range</p>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6675; flex-grow: 1">How the goniometer and four Alford loops make the 30 Hz variable, and how its lag behind the reference gives the radial.</p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #D5DBE3"><span style="font-size: 14px; color: #5B6675">1 guided lesson</span><span style="font-size: 14px; font-weight: 600; color: #1F4E8C">Launch →</span></div>
 </a><a href="dme/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
@@ -139,89 +132,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F4E8C;outline-offset:3p
 </a><a href="tacan/" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFFFF; border: 1px solid #D5DBE3; border-radius: 10px; box-sizing: border-box; color: #1B2430">
 <div style="display: flex; justify-content: space-between; align-items: flex-start"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#D5DBE3" stroke-width="1.5"></circle><path d="M24.0 12.4 L24.9 11.3 L25.9 10.5 L26.9 10.4 L27.8 10.8 L28.5 11.5 L29.2 12.3 L29.9 12.9 L30.8 13.1 L32.0 13.0 L33.5 12.7 L35.0 12.6 L36.3 12.9 L37.2 13.7 L37.6 14.8 L37.7 16.1 L37.6 17.4 L37.7 18.5 L38.2 19.4 L39.0 20.2 L40.1 21.2 L41.2 22.2 L41.8 23.4 L41.8 24.6 L41.2 25.8 L40.1 26.8 L39.0 27.8 L38.2 28.6 L37.7 29.5 L37.6 30.6 L37.7 31.9 L37.6 33.2 L37.2 34.3 L36.3 35.1 L35.0 35.4 L33.5 35.3 L32.0 35.0 L30.8 34.9 L29.9 35.1 L29.2 35.7 L28.5 36.5 L27.8 37.2 L26.9 37.6 L25.9 37.5 L24.9 36.7 L24.0 35.6 L23.3 34.4 L22.7 33.5 L22.1 33.1 L21.4 33.1 L20.6 33.3 L19.8 33.5 L19.0 33.4 L18.5 32.8 L18.4 31.7 L18.6 30.5 L18.9 29.3 L19.1 28.5 L18.9 28.0 L18.4 27.8 L17.6 27.7 L16.8 27.5 L16.2 27.1 L16.1 26.6 L16.5 25.9 L17.3 25.2 L18.1 24.6 L18.6 24.2 L18.6 23.8 L18.1 23.4 L17.3 22.8 L16.5 22.1 L16.1 21.4 L16.2 20.9 L16.8 20.5 L17.6 20.3 L18.4 20.2 L18.9 20.0 L19.1 19.5 L18.9 18.7 L18.6 17.5 L18.4 16.3 L18.5 15.2 L19.0 14.6 L19.8 14.5 L20.6 14.7 L21.4 14.9 L22.1 14.9 L22.7 14.5 L23.3 13.6Z" fill="rgba(0,122,129,0.18)" stroke="#007A81" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="24" cy="24" r="2.5" fill="#FFFFFF" stroke="#1B2430" stroke-width="1.5"></circle></svg><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1F3264">TACAN</span></div>
 <div style="font-size: 19px; font-weight: 700; color: #1F3264">TACAN Azimuth</div>
+<p style="margin: -10px 0 0; font-size: 12px; line-height: 1.4; color: #5B6675">Tactical Air Navigation</p>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6675; flex-grow: 1">How the 15 Hz and 135 Hz modulation, timed from the reference bursts, gives bearing from a rotating-pattern beacon.</p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #D5DBE3"><span style="font-size: 14px; color: #5B6675">4 guided lessons</span><span style="font-size: 14px; font-weight: 600; color: #1F4E8C">Launch →</span></div>
 </a>
-</div>
-</section>
-
-<section id="courses" style="max-width: 1200px; margin: 0 auto; padding: 32px 32px 64px">
-<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1F3264">Courses</span>
-<h2 style="margin: 8px 0 12px; font-size: 34px; font-weight: 800; color: #1F3264">Guided lessons, sim by sim</h2>
-<p style="margin: 0 0 24px; max-width: 46em; font-size: 16px; line-height: 1.6; color: #5B6675">Every sim has lessons that walk you through it one step at a time. Open a sim and press <b>Guided lessons</b>. New to this? Follow the order below.</p>
-<!-- Lesson titles and counts, here, on the cards and at the top of the page: keep them the same as LESSONS in each sim's lessons.js -->
-<div class="lessons">
-<div>
-<h3>Instrument Landing System</h3>
-<div class="cols">
-<div>
-<h4><a href="localizer-pattern/">Localizer RF Pattern Development</a></h4>
-<ol>
-<li>How the RF pattern develops</li>
-</ol>
-<h4><a href="localizer-space-modulation/">Localizer Space Modulation</a></h4>
-<ol>
-<li>Space modulation and DDM</li>
-</ol>
-<h4><a href="localizer/">Localizer</a></h4>
-<ol>
-<li>Reading the PIR</li>
-<li>Powers: RF Level and Sideband Amplitude</li>
-<li>Modulations: SDM (Sum of Depth of Modulation) and modulation balance</li>
-<li>Phasing: SBO phase</li>
-<li>Quadrature</li>
-<li>Capture effect (dual frequency)</li>
-<li>HMI (Hazardous Misleading Information), ident and the monitor</li>
-<li>Derived centerline</li>
-</ol>
-</div>
-<div>
-<h4><a href="glideslope/">Glide Slope</a></h4>
-<ol>
-<li>Measuring the Glide Slope</li>
-<li>Path envelope and path sector</li>
-<li>Power: RF level and sideband amplitude</li>
-<li>Modulations: SDM and modulation balance</li>
-<li>Phasing: SBO phase</li>
-<li>Quadrature and far field phasing</li>
-<li>Dephase runs (null reference)</li>
-<li>Antenna heights and path angle</li>
-<li>False paths and reverse sensing</li>
-<li>Array types and capture effect</li>
-<li>Distribution Unit (DU) or Amplitude and Phase Control Unit (APCU)</li>
-<li>Capture effect: far field phasing and dephase runs</li>
-</ol>
-</div>
-</div>
-</div>
-<div>
-<h3>En route and terminal</h3>
-<h4><a href="vor/">Conventional VOR (Very High Frequency Omnidirectional Range)</a></h4>
-<ol>
-<li>How the receiver finds the radial</li>
-</ol>
-<h4><a href="dme/">Distance Measuring Equipment (DME)</a></h4>
-<ol>
-<li>Measuring one distance</li>
-<li>Reply delay error</li>
-<li>Search and track</li>
-<li>Ident and squitter priority</li>
-</ol>
-<h4><a href="tacan/">TACAN (Tactical Air Navigation) Azimuth</a></h4>
-<ol>
-<li>Getting to know the sim</li>
-<li>How the receiver finds bearing</li>
-<li>Reference bursts and phase errors</li>
-<li>Magnetic variation changes</li>
-</ol>
-</div>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 18px">
-<div style="flex: 2 1 480px; min-width: 0; padding: 28px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DBE3; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #C2410C">IN DEVELOPMENT</span>
-<div style="font-size: 26px; font-weight: 800; color: #1F3264">Flight Inspection</div>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5B6675">A course on flight inspection is in development. Check back soon.</p>
-</div>
 </div>
 </section>
 
