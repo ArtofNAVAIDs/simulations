@@ -34,10 +34,10 @@
 <main>
 <p class="lede">Terms used by the technicians who maintain ground-based navigation aids: ILS localizer and glide slope, VOR, TACAN and DME. Each one links to a free simulation where you can see it work.</p>
 <nav class="jump" aria-label="Sections">
-  <a href="#ils-terms">ILS signals and measurements</a> <a href="#localizer-terms">Localizer</a> <a href="#glide-slope-terms">Glide slope</a> <a href="#vor-terms">VOR</a> <a href="#tacan-terms">TACAN</a> <a href="#dme-terms">DME</a>
+  <a href="#general-terms">General terms</a> <a href="#ils-terms">ILS signals and measurements</a> <a href="#localizer-terms">Localizer</a> <a href="#glide-slope-terms">Glide slope</a> <a href="#vor-terms">VOR</a> <a href="#tacan-terms">TACAN</a> <a href="#dme-terms">DME</a>
 </nav>
 <details class="az">
-  <summary>All 63 terms, A to Z</summary>
+  <summary>All 70 terms, A to Z</summary>
   <ul>
     <li><a href="#agr">AGR (Automatic Gain Reduction)</a></li>
     <li><a href="#aids">AIDS (TACAN pulse priority)</a></li>
@@ -63,19 +63,26 @@
     <li><a href="#edge-of-course">EoC (Edge of Course)</a></li>
     <li><a href="#monitor">Executive monitor</a></li>
     <li><a href="#far-field-phasing">Far field phasing</a></li>
+    <li><a href="#flight-inspection">Flight inspection (flight check)</a></li>
+    <li><a href="#glide-slope">Glide slope (GS)</a></li>
     <li><a href="#goniometer">Goniometer</a></li>
     <li><a href="#hmi">HMI (Hazardous Misleading Information)</a></li>
+    <li><a href="#ils">ILS (Instrument Landing System)</a></li>
     <li><a href="#interrogator">Interrogator</a></li>
     <li><a href="#kissing-pattern">Kissing pattern</a></li>
     <li><a href="#limacon">Limacon</a></li>
+    <li><a href="#localizer">Localizer (LOC)</a></li>
     <li><a href="#localizer-ident">Localizer identification</a></li>
     <li><a href="#low-clearance-point">Low clearance point</a></li>
+    <li><a href="#magnetic-variation">Magnetic variation (MAGVAR)</a></li>
     <li><a href="#modulation-balance">Modulation balance</a></li>
+    <li><a href="#navaid">NAVAID (navigational aid)</a></li>
     <li><a href="#nrb">NRB (North Reference Burst)</a></li>
     <li><a href="#null-reference">Null reference glide slope</a></li>
     <li><a href="#path-angle">Path angle</a></li>
     <li><a href="#path-sector">Path sector width</a></li>
     <li><a href="#path-width">Path width (path envelope)</a></li>
+    <li><a href="#phasor">Phasor</a></li>
     <li><a href="#pir">PIR (Portable ILS Receiver)</a></li>
     <li><a href="#ppps">ppps (pulse pairs per second)</a></li>
     <li><a href="#quadrature">Quadrature (in quad)</a></li>
@@ -104,6 +111,35 @@
     <li><a href="#deviation-ratio">9960 Hz deviation ratio</a></li>
   </ul>
 </details>
+
+<section aria-labelledby="general-terms">
+  <h2 id="general-terms">General terms</h2>
+  <article class="term" id="navaid">
+    <h3>NAVAID (navigational aid)</h3>
+    <p>Ground equipment that sends signals pilots use to find their position or to follow a course or descent path. ILS, VOR, TACAN and DME are all NAVAIDs.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a> · <a href="../vor/">VOR sim</a> · <a href="../dme/">DME sim</a> · <a href="../tacan/">TACAN sim</a></p>
+  </article>
+  <article class="term" id="ils">
+    <h3>ILS (Instrument Landing System)</h3>
+    <p>The ground equipment that guides an aircraft to the runway on an instrument approach. The localizer gives left and right guidance and the glide slope gives up and down guidance. An ILS can also have marker beacons along the approach.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="phasor">
+    <h3>Phasor</h3>
+    <p>An arrow that stands for a signal: its length is the amplitude and its angle is the phase. Phasors are added tip to tail to show how signals combine in space.</p>
+    <p class="try">Try it: <a href="../localizer-pattern/">Localizer RF Pattern sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a> · <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a> · <a href="../vor/">VOR sim</a></p>
+  </article>
+  <article class="term" id="flight-inspection">
+    <h3>Flight inspection (flight check)</h3>
+    <p>Measuring a NAVAID’s signal from an aircraft in flight to confirm that it meets its airborne tolerances. It is done when a facility is commissioned and periodically after that. The results also give technicians a reference for their ground measurements.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
+  <article class="term" id="magnetic-variation">
+    <h3>Magnetic variation (MAGVAR)</h3>
+    <p>The angle between true north and magnetic north. It changes slowly over the years. VOR and TACAN azimuth is measured from magnetic north, so a facility has to be realigned when the variation has changed.</p>
+    <p class="try">Try it: <a href="../tacan/">TACAN sim</a> · <a href="../vor/">VOR sim</a></p>
+  </article>
+</section>
 
 <section aria-labelledby="ils-terms">
   <h2 id="ils-terms">ILS signals and measurements</h2>
@@ -191,6 +227,11 @@
 
 <section aria-labelledby="localizer-terms">
   <h2 id="localizer-terms">Localizer</h2>
+  <article class="term" id="localizer">
+    <h3>Localizer (LOC)</h3>
+    <p>The part of an ILS that gives left and right guidance. Its antenna array usually stands past the stop end of the runway, on the extended centerline. 90 Hz predominates left of course and 150 Hz right of course. It operates from 108.10 to 111.95 MHz.</p>
+    <p class="try">Try it: <a href="../localizer/">Localizer sim</a> · <a href="../localizer-pattern/">Localizer RF Pattern sim</a> · <a href="../localizer-space-modulation/">Localizer Space Modulation sim</a></p>
+  </article>
   <article class="term" id="course-width">
     <h3>Course width</h3>
     <p>The full angle between the two points where DDM reaches 0.155. Localizers use a tailored width: it is set for each runway so the course is 700 ft wide at the landing threshold. Width = 2 × atan(350 ÷ distance in feet from the localizer to the threshold). For 8,000 ft that is about 5.0°.</p>
@@ -235,6 +276,11 @@
 
 <section aria-labelledby="glide-slope-terms">
   <h2 id="glide-slope-terms">Glide slope</h2>
+  <article class="term" id="glide-slope">
+    <h3>Glide slope (GS)</h3>
+    <p>The part of an ILS that gives up and down guidance along a descent path, often 3°. Its antennas stand beside the runway, usually about 1,000 ft past the approach end. 150 Hz predominates below the path and 90 Hz above it. It operates between 328 and 336 MHz.</p>
+    <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
+  </article>
   <article class="term" id="path-angle">
     <h3>Path angle</h3>
     <p>The elevation angle where glide slope DDM is 0.000. It is often 3.00°, but not always. Antenna heights set it. Modulation balance can move it, and so can a misphased upper antenna.</p>
@@ -287,7 +333,7 @@
   </article>
   <article class="term" id="distribution-unit">
     <h3>Distribution unit (DU, APCU)</h3>
-    <p>The unit that splits the CSB and SBO from the glide slope transmitter among the antennas at set power ratios.</p>
+    <p>The unit that splits the CSB and SBO from the glide slope transmitter among the antennas at set power ratios. Some systems call it the amplitude and phase control unit (APCU).</p>
     <p class="try">Try it: <a href="../glideslope/">Glide Slope sim</a></p>
   </article>
 </section>
@@ -419,7 +465,7 @@
   </article>
   <article class="term" id="squitter">
     <h3>Squitter</h3>
-    <p>Filler pulse pairs a transponder sends at random times when there are not enough distance replies, to keep its pulse rate up. As more aircraft interrogate, fewer squitter pulses are sent.</p>
+    <p>Filler pulse pairs a transponder sends at random times when there are not enough distance replies, to keep its pulse rate up: about 1350 pulse pairs per second for a DME and 2700 for a TACAN. As more aircraft interrogate, fewer squitter pulses are sent.</p>
     <p class="try">Try it: <a href="../dme/">DME sim</a> · <a href="../tacan/">TACAN sim</a></p>
   </article>
   <article class="term" id="ppps">
@@ -446,7 +492,7 @@
 
 </main>
 <footer class="foot">
-  <p>For public educational use. This is not official FAA or DoD guidance. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>
+  <p>For public educational use. Art of NAVAIDs is an independent project and is not affiliated with or endorsed by any government agency. On a real facility, always work from your facility reference data and approved maintenance procedures.</p>
   <p>© 2026 Art of NAVAIDs · Licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a></p>
   <p><a class="homebtn" href="../">← Back to Home</a></p>
 </footer>
