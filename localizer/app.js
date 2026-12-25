@@ -6,7 +6,7 @@
  * CSB: carrier + 90 Hz and 150 Hz sidebands. Each sideband = SDM/2 (-/+ DDM/2).
  * SBO: sidebands only. 90 Hz SBO at the SBO phase, 150 Hz SBO 180 deg from it.
  *      The SBO field reverses (180 deg) across centerline (null on centerline).
- * In space each tone's CSB and SBO sidebands add as vectors. The receiver only
+ * In space each tone's CSB and SBO sidebands add as phasors. The receiver only
  * detects the part of a sideband that is in phase with the carrier, so
  * DDM = in-phase 150 - in-phase 90 (PIR convention: negative = 90 Hz predominates).
  * SDM is unaffected by SBO; quadrature SBO (90 deg) gives 0 DDM everywhere.
@@ -85,7 +85,7 @@
     { id: 'cw1', name: 'CLR Width 1*', tol: [0.300, 0.320, 0.350, 0.380, 0.400], dp: 3, df: true, at: 10 },
     { id: 'cw2', name: 'CLR Width 2*', tol: [0.230, 0.250, 0.275, 0.300, 0.330], dp: 3, df: true, at: 35 }
   ];
-  var VEC_DB_SCALE = 1 / 3;    // vectors shrink with 1/3 of the RF level change (subtle, drawn only)
+  var VEC_DB_SCALE = 1 / 3;    // phasors shrink with 1/3 of the RF level change (subtle, drawn only)
   var PAT_MAX = 50;            // angular extent drawn in the polar plot (real deg)
   var EXAG = 1.25;             // drawing exaggeration of angles in the polar plot
   var S0 = EDGE_DDM / 2;       // nominal SBO sideband (rel. to carrier) at EoC
@@ -292,7 +292,7 @@
     var a = txCompute(theta, tx.crs, CURVES.crs), b = txCompute(theta, tx.clr, CURVES.clr);
     var Pa = Math.pow(a.Ac * a.f, 2), Pb = Math.pow(b.Ac * b.f, 2), w = (Pa + Pb) > 0 ? Pa / (Pa + Pb) : 1;
     function mix(k) { return w * a[k] + (1 - w) * b[k]; }
-    var clr = Math.abs(theta) >= CP;       // vectors switch to the clearance signal at the capture point
+    var clr = Math.abs(theta) >= CP;       // phasors switch to the clearance signal at the capture point
     return { kind: clr ? 'clr' : 'crs', w: w, crs: a, clr: b, vt: clr ? b : a, vtTx: clr ? tx.clr : tx.crs,
              mod90: mix('mod90'), mod150: mix('mod150'), ddm: mix('ddm'), sdm: mix('sdm'),
              rel90: mix('rel90'), rel150: mix('rel150'), rfDb: (Pa + Pb) > 0 ? 10 * Math.log10(Pa + Pb) - DF_RF_REF_DB : -Infinity,
@@ -325,7 +325,7 @@
     return { c: c, ctx: ctx, w: w, h: h };
   }
   function clear(cv) { cv.ctx.clearRect(0, 0, cv.w, cv.h); }
-  var LINE = 4; // one line width for every vector
+  var LINE = 4; // one line width for every phasor
   function arrow(ctx, x0, y0, x1, y1, color) {
     var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
     ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = LINE; ctx.lineCap = 'round';
@@ -516,7 +516,7 @@
 
     // Group 1: CSB 150 | Carrier | CSB 90, with the in-phase SBO stacked on each CSB sideband.
     // Everything is scaled by field strength at the observation point.
-    // Dual frequency: course (CRS) vectors inside the capture point, clearance (CLR) vectors beyond it.
+    // Dual frequency: course (CRS) phasors inside the capture point, clearance (CLR) phasors beyond it.
     var v = r.vt, clr = r.kind === 'clr';
     var cC = clr ? COLORS.clrCsb : COLORS.csb, cS = clr ? COLORS.clrSbo : COLORS.sbo, cR = clr ? COLORS.clrRes : COLORS.res;
     var pre = r.kind === 'sf' ? '' : (clr ? 'CLR ' : 'CRS ');
@@ -537,7 +537,7 @@
       // SBO drawn head-to-tail on the CSB sideband, nudged right so both stay visible
       var len = sboY * f * G;
       if (Math.abs(len) > 0.8) arrow(ctx, x + 7, y1, x + 7, y1 - len, cS);
-      // floating SBO label that rides with the SBO vector
+      // floating SBO label that rides with the SBO phasor
       if (showSbo) text(ctx, name, x + 16, y1 - len / 2, { base: 'middle', size: 11, bold: true, color: cS });
     }
     sideband(x150, v.csb150, v.sbo150.y, 'SBO 150');
@@ -879,7 +879,7 @@
 
   function txName() { return isDF() && state.edit === 'clr' ? 'Clearance' : 'Course'; }
 
-  // Legends follow the array type (and, for the vectors, which transmitter is shown)
+  // Legends follow the array type (and, for the phasors, which transmitter is shown)
   function sw(cls, style) { return '<i class="sw ' + cls + '"' + (style ? ' style="' + style + '"' : '') + '></i>'; }
   var legendKey = '';
   function drawLegends(r) {
