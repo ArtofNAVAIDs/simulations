@@ -10,11 +10,11 @@
  *   CSB feed: L 0 deg, R 0 deg   -> field = 2a*cos(psi/2)  (max on centerline)
  *   SBO feed: L 0 deg, R 180 deg -> field = 2a*sin(psi/2)  (null on centerline,
  *             phase reverses across centerline)
- * Each LPDA element has a simple cos(theta) pattern.
- * CSB + SBO: both radiate together. The SBO is fed 90 deg (quadrature) from the CSB
- * at the feedpoint. The out-of-phase pair adds its own 90 deg in space (j*sin), so at
- * the observation point the SBO lands in line with (or against) the CSB carrier.
- * Fed in phase (0 deg), the SBO would arrive 90 deg from the carrier instead.
+ * Each LPDA element has a cos(theta)^4 pattern (ELEMENT_EXP).
+ * CSB + SBO: both radiate together. The SBO is fed 90 deg from the CSB at the feedpoint
+ * (the normal condition). Off course the left and right SBO phasors each tilt toward the
+ * carrier, so their sum lands in line with (or against) the CSB carrier.
+ * In quad (shifted 90 deg from normal) the sum arrives 90 deg from the carrier instead.
  */
 (function () {
   'use strict';
@@ -121,12 +121,12 @@
   }
   function signals(theta, p) { return field(theta, both() ? 'csb' : state.feed, p); }
   // ---- CSB + SBO with 90/150 Hz modulation -----------------------------------
-  // Each sideband pair (upper + lower) of a tone is drawn as one vector, as in the classic diagrams.
+  // Each sideband pair (upper + lower) of a tone is drawn as one phasor, as in the classic diagrams.
   // CSB: carrier plus 90 and 150 Hz sidebands in phase with it (CSB_MOD each, SDM 40%).
-  // SBO: 90 and 150 Hz sidebands only, fed in quadrature with the CSB (+/-90 deg) and
+  // SBO: 90 and 150 Hz sidebands only, fed 90 deg from the CSB (+/-90 deg, the normal condition) and
   //      180 deg apart from each other; the right antenna is 180 deg from the left.
   var CSB_MOD = 0.20;   // depth of each tone in the CSB
-  var SBO_SB = 0.10;    // SBO sideband vector per tone, relative to the CSB carrier (fixed teaching value)
+  var SBO_SB = 0.10;    // SBO sideband phasor per tone, relative to the CSB carrier (fixed teaching value)
   function cx(m, deg) { return [m * Math.cos(deg * D2R), m * Math.sin(deg * D2R)]; }
   function cadd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
   function cmag(a) { return Math.hypot(a[0], a[1]); }
@@ -144,7 +144,7 @@
     });
     state.dual = sd; state.sys = ss;
   })();
-  // vectors for one antenna: [amplitude, phase deg]. feedPt: no path difference and no element pattern.
+  // phasors for one antenna: [amplitude, phase deg]. feedPt: no path difference and no element pattern.
   function antVecs(theta, side, feedPt) {
     var p = state.pair, psi = feedPt ? 0 : 360 * spacingIn(p) * Math.sin(theta * D2R) / LAMBDA_IN;
     var e = feedPt ? 1 : element(theta), rot = side === 'L' ? -psi / 2 : psi / 2;
@@ -348,7 +348,7 @@
           text(ctx, 'not fed', x, ty + 42, { align: 'center', size: 11, bold: true, color: COLORS.muted });
         }
         arrGeom.push({ x: x, pair: p });
-        // RF page: the active antennas take the colors of their own waves and vectors
+        // RF page: the active antennas take the colors of their own waves and phasors
         var ac = on && MODE === 'rf' && !both() ? (side < 0 ? COLORS.left : COLORS.right) : col;
         // all pairs: the fill shows each antenna's share of the distribution
         ctx.fillStyle = on ? (isAll() ? hexA(ac, 0.2 + 0.8 * Math.abs(ampOf(p, state.feed))) : ac) : '#fff'; ctx.strokeStyle = on ? ac : COLORS.idle; ctx.lineWidth = on ? 2 : 1.5;
@@ -598,7 +598,7 @@
     if (!state.showB) state.phaObs = 0;
     var az = state.obs[state.phaObs], cw = W / 4, U = 150, US = U * 3.5, P = state.phaObs ? 'B' : 'A';
     var md = modAt(az);
-    var titles = ['1. At the feedpoint', '2. At point ' + P + ' (' + azLabel(az) + ')', '3. Superposition of vectors', '4. Resultants at point ' + P];
+    var titles = ['1. At the feedpoint', '2. At point ' + P + ' (' + azLabel(az) + ')', '3. Phasor addition at point ' + P, '4. Resultants at point ' + P];
     for (var i = 0; i < 4; i++) {
       text(ctx, titles[i], cw * i + 12, 18, { size: 13, bold: true, color: '#1F3264', base: 'middle' });
       if (i) { ctx.strokeStyle = '#d5dbe3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cw * i, 8); ctx.lineTo(cw * i, H - 8); ctx.stroke(); }
@@ -692,7 +692,7 @@
     });
     tb.innerHTML = h + '</tbody>';
     tableSys = sysKey();
-    var hn = el('distNote'); if (hn) hn.textContent = state.dual ? 'the 14/10 dual frequency array (' + sysName().toLowerCase() + ' carrier). SBO phases use this sim’s reference: left 0°, right 180°.' : 'the 14 element LPDA array (single frequency).';
+    var hn = el('distNote'); if (hn) hn.textContent = state.dual ? 'the 14/10 dual frequency array (' + sysName().toLowerCase() + ' carrier). SBO phases use this sim’s reference: left 0°, right 180°.' : 'the 14 element log-periodic dipole antenna (LPDA) array (single frequency).';
     if (tableWired) return; tableWired = true;
     tb.addEventListener('click', function (e) {
       var cell = e.target.closest('[data-pair]'); if (!cell) return;
@@ -848,28 +848,28 @@
     pairsel: '<b>Active pair.</b> Only one pair radiates at a time. Pair 1 (1L/1R) is the innermost pair and pair 7 (7L/7R) the outermost. Wider spacing means more, narrower lobes. The last position, <b>All</b>, turns on all 7 pairs (14 antennas) at their amplitudes from the distribution table: the composite pattern of the whole array. You can also click an antenna in the array drawing or a column in the distribution table.',
     freq: '<b>Carrier frequency.</b> Fixed at 110.00 MHz, a wavelength (λ) of about 107.3 in. At this frequency the single frequency pairs are 0.6, 2.1, 3.6, 5.1, 6.6, 8.1 and 9.6 λ apart: each pair is 1.5 λ wider than the one inside it. The 14/10 dual frequency array is wider: 0.6, 2.2, 3.9, 5.7, 7.5, 9.2 and 11.1 λ. Its course and clearance carriers are only a few kHz apart, so both use the same wavelength here.',
     dualfreq: '<b>Single frequency or 14/10 dual frequency.</b> <b>Single frequency</b>: one transmitter feeds the 14 antennas. <b>14/10 dual frequency</b>: two transmitters a few kHz apart share the same 14 antennas, each with its own distribution. The <b>course</b> carrier forms the narrow, accurate course. The <b>clearance</b> carrier fills the wide sector beyond it (to about ±35°) and is weak on centerline. Why 14/10: all 14 antennas radiate the course, but only the inner 10 (pairs 1 to 5) radiate the clearance. Clearance patterns and phasors are drawn red (CSB) and violet (SBO). The lessons use the single frequency array; 14/10 is modeled for anyone who wants to explore it.',
-    syssel: '<b>Carrier.</b> In a 14/10 dual frequency array the antennas radiate two signals, each with its own distribution. <b>Course</b>: a narrow CSB beam with the SBO peaks close in. <b>Clearance</b>: a broad CSB that is weak on centerline (the outer pairs are fed 180° to cut it there) and strongest about 10° to 30° out, with a wide SBO. To see how a receiver combines the two, use Course + Clearance in Localizer Space Modulation.',
+    syssel: '<b>Carrier.</b> In a 14/10 dual frequency array the antennas radiate two signals, each with its own distribution. <b>Course</b>: a narrow CSB beam with the SBO peaks close in. <b>Clearance</b>: a broad CSB that is weak on centerline (the outer pairs are fed 180° to cut it there) and strongest about 10° to 30° out, with a wide SBO. To see how a receiver combines the two, use the dual frequency array in the Localizer Simulation.',
     spacing: '<b>Spacing.</b> Each antenna’s distance from the array centerline, in inches. The pair spacing is twice that.',
     lambda: '<b>Spacing in wavelengths.</b> Pair spacing divided by the wavelength (about 107.3 in at 110 MHz). The pattern depends only on this ratio: the larger it is, the more lobes the pair produces.',
     lobes: '<b>Lobes.</b> The number of lobes this pair produces between 90° left and 90° right. A pair about n wavelengths apart has roughly 2n lobes across the front.',
     dist: '<b>Distribution.</b> The relative amplitude and phase each antenna is fed for CSB and SBO. CSB is strongest in the center pairs and tapered toward the outside. Every SBO pair is fed 0° left and 180° right.',
     ampscale: '<b>Scale by distribution amplitude.</b> Off: every pair is drawn full size so its shape is easy to see. On: the pattern and signals are scaled by the pair’s amplitude from the distribution table, so the outer CSB pairs become small (0.060 for pairs 6 and 7). With All pairs the distribution is always used.',
     animate: '<b>Animate RF signals.</b> Moves the carrier waves in the observation point panels, slowed far below the real 110 MHz so you can follow the peaks.',
-    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly (with All pairs, the CSB on course). Switch to <b>dB</b> for a rectangular chart: relative field in decibels from 40° left to 40° right, down to −30 dB.',
+    pattern: '<b>Radiation pattern.</b> The relative field strength of the active pair in every direction, viewed from above with the array at the bottom center and the runway straight ahead. The rings are linear: 100% is the two antennas adding perfectly (with All pairs, the CSB on course). Switch to <b>Rectangular</b> for the relative field in decibels (dB) from 40° left to 40° right, down to −30 dB.',
     scale: '<b>Polar or Rectangular.</b> <b>Polar</b>: the field strength around the array as seen from above, on a linear scale (the rings are 25%, 50%, 75% and 100%). <b>Rectangular</b>: the same field plotted against azimuth in decibels (dB), 0 dB at the top. Small sidelobes and the narrow composite course are easier to read there. You can drag A or B on either view.',
     lobephase: '<b>Lobe phase.</b> Next to each null the field reverses phase by 180°. Solid lobes are in phase with the main CSB lobe (or the right SBO lobe); dashed lobes are reversed. For SBO the two lobes beside centerline are opposite in phase, which is what tells the receiver which side it is on once modulation is added.',
     obsA: '<b>Observation point A.</b> A receiver far from the array. Drag A on the pattern or step it with ◀ ▶ (drag moves in 0.5° steps).',
     addb: 'Add a second observation point (B) to compare two azimuths side by side. Remove it to go back to one larger point.',
     obsB: '<b>Observation point B.</b> A second receiver so you can compare two azimuths. Drag B on the pattern or step it with ◀ ▶.',
-    sigview: '<b>Waves or phasors.</b> Two ways to show the same three signals. <b>Waves</b>: each signal as a sinewave over time. <b>Phasors</b>: each signal as a phasor (rotating vector), an arrow whose length is the amplitude and whose angle is the phase, frozen in time; counterclockwise is a phase lead. 0° (to the right) is the carrier phase at the array center. The dashed arrow is the right antenna’s phasor moved tip to tail onto the left’s: where it ends is the resultant. Inner ring: one antenna at full strength; outer ring: the largest possible resultant, both in phase.',
+    sigview: '<b>Waves or phasors.</b> Two ways to show the same three signals. <b>Waves</b>: each signal as a sinewave over time. <b>Phasors</b>: each signal as a phasor, an arrow whose length is the amplitude and whose angle is the phase, frozen in time; counterclockwise is a phase lead. 0° (to the right) is the carrier phase at the array center. The dashed arrow is the right antenna’s phasor moved tip to tail onto the left’s: where it ends is the resultant. Inner ring: one antenna at full strength; outer ring: the largest possible resultant, both in phase.',
     azbox: 'The azimuth of the observation point. Click it to return to centerline (0°).',
     pathdiff: '<b>Path difference.</b> How much closer one antenna is to the observation point than the other: spacing × sin(azimuth). One wavelength of path difference is a 360° phase shift.',
     phasediff: '<b>Phase R vs L.</b> How far the right antenna’s signal leads (+) or lags (−) the left antenna’s signal at the observation point: the path difference in degrees plus the feed phase difference (0° CSB, 180° SBO). Near 0° the signals add; near ±180° they cancel.',
     resultant: '<b>Resultant.</b> The sum of the two antenna signals at the observation point, as a percentage of the pair’s maximum (both signals in phase, on boresight), and in dB. With All pairs: a percentage of the CSB on course, and the left and right sides are the sums of their 7 antennas.',
-    resetall: '<b>Reset all.</b> Back to ' + (MODE === 'mod' ? 'SBO feed Normal, ' : 'CSB, ') + 'pair 1, one observation point on centerline, unscaled' + (MODE === 'rf' ? ', waves.' : '.'),
-    quadfeed: '<b>SBO feed vs CSB.</b> The phase of the SBO sidebands relative to the CSB where they enter the antennas. <b>Normal (90°)</b> is how a localizer runs: the SBO is fed 90° from the CSB, an out-of-phase pair adds its own 90° in space, so at the observation point the SBO sidebands land in line with the carrier, adding to one tone and taking from the other, and DDM appears off centerline. <b>Quadrature (0°)</b> is what techs call putting the system in quad: it shifts the SBO 90° from normal, which here leaves it in phase with the CSB at the feedpoint. In space it then arrives 90° from the carrier everywhere, the receiver ignores it and DDM stays 0.<br><br>Yes, you put the system in quad by taking the SBO out of quadrature at the feedpoint. You do this with a quadrature line section or electronically through the transmitter. It is not a well known concept, because manuals do not discuss the phase relationship between CSB and SBO in the array. Studying the phasor diagram below should help you understand it.',
-    phasors: '<b>Phasors.</b> Each arrow is a signal: its length is the amplitude and its angle the phase relative to the carrier. Each sideband vector stands for the upper and lower sideband pair of that tone. 1: what each antenna is fed: carrier and CSB sidebands in phase (0°), SBO sidebands in quadrature (±90°). 2: at the observation point the farther antenna’s vectors are delayed (rotated clockwise) and the closer antenna’s advanced (counterclockwise). 3: all the 150 Hz vectors add tip to tail, the carriers add, and all the 90 Hz vectors add. 4: the receiver measures each tone’s resultant in line with the resultant carrier; the difference is the DDM.',
-    depths: '<b>90 Hz and 150 Hz depth of modulation</b> detected at the point. The receiver measures only the part of each sideband vector that lines up with the carrier, as a % of the carrier. Both are 20% on centerline.',
+    resetall: '<b>Reset all adjustments.</b> Back to the single frequency array, CSB, pair 1, the Polar and Waves views and one observation point on centerline, unscaled.',
+    quadfeed: '<b>SBO feed vs CSB.</b> The phase of the SBO sidebands relative to the CSB where they enter the antennas. <b>Normal (90°)</b> is how a localizer runs: the SBO is fed 90° from the CSB. Off course, the left and right SBO phasors each tilt toward the carrier, so their sum lands in line with it. It adds to one tone and takes from the other, and DDM appears off centerline. <b>Quadrature (0°)</b> is what techs call putting the system in quad: it shifts the SBO 90° from normal, which here leaves it in phase with the CSB at the feedpoint. In space it then arrives 90° from the carrier everywhere, the receiver ignores it and DDM stays 0.<br><br>Yes, you put the system in quad by taking the SBO out of quadrature at the feedpoint. You do this with a quadrature line section or electronically through the transmitter. It is not a well known concept, because manuals do not discuss the phase relationship between CSB and SBO in the array. Studying the phasor diagram below should help you understand it.',
+    phasors: '<b>Phasors.</b> Each arrow is a signal: its length is the amplitude and its angle the phase relative to the carrier. Each sideband phasor stands for the upper and lower sideband pair of that tone. 1: what each antenna is fed: carrier and CSB sidebands in phase (0°), SBO sidebands 90° from them (±90°). 2: at the observation point the farther antenna’s phasors are delayed (rotated clockwise) and the closer antenna’s advanced (counterclockwise). 3: all the 150 Hz phasors add tip to tail, the carriers add, and all the 90 Hz phasors add. 4: the receiver measures each tone’s resultant in line with the resultant carrier; the difference is the DDM.',
+    depths: '<b>90 Hz and 150 Hz depth of modulation</b> detected at the point. The receiver measures only the part of each sideband phasor that lines up with the carrier, as a % of the carrier. Both are 20% on centerline.',
     ddm: '<b>DDM, Difference in Depth of Modulation.</b> 150 Hz depth minus 90 Hz depth, shown PIR style with the predominant tone (0.155 90 means 90 Hz is 15.5 points deeper). For a single pair it grows with the SBO to CSB ratio, which here is a fixed teaching value; the full array shapes the real course.',
     sdm: '<b>SDM, Sum of Depth of Modulation.</b> 90 Hz depth plus 150 Hz depth. It stays 40% because the SBO adds to one tone exactly what it takes from the other.'
   };

@@ -7,12 +7,12 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from one antenna pair, phasors at the feedpoint and in space, and the resulting DDM.">
+<meta name="description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from a 14 element array, phasors at the feedpoint and in space, and the resulting DDM.">
 <link rel="canonical" href="https://artofnavaids.com/localizer-space-modulation/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Art of NAVAIDs">
 <meta property="og:title" content="Localizer Space Modulation Simulation">
-<meta property="og:description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from one antenna pair, phasors at the feedpoint and in space, and the resulting DDM.">
+<meta property="og:description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from a 14 element array, phasors at the feedpoint and in space, and the resulting DDM.">
 <meta property="og:url" content="https://artofnavaids.com/localizer-space-modulation/">
 <meta property="og:image" content="https://artofnavaids.com/images/preview/localizer-space-modulation.jpg">
 <meta property="og:image:width" content="1200">
@@ -34,14 +34,14 @@
   </div>
 </header>
 <div class="top">
-  <p class="lede">See how DDM forms in space. The 14 element array radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
+  <p class="lede">See how <abbr data-tip="ddm">DDM</abbr> forms in space. The 14 element array radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
     with 90 Hz and 150 Hz sidebands. Follow the phasors from the feedpoint to the observation point, see how the left and right sides' phasors add,
     and watch the 90 Hz and 150 Hz depths split apart off centerline. Switch the SBO feed between Normal and Quadrature to see why the phase between CSB and SBO matters.
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
     <span class="cfgtext"><span class="txsw viewsw arrsw" role="group" aria-label="Array type" data-tip="dualfreq"><button type="button" id="arr-1" aria-pressed="true">Single frequency</button><button type="button" id="arr-2" aria-pressed="false">14/10 dual frequency</button></span> <span id="arrName">14 element array</span> · <span data-tip="freq">110.00 MHz carrier</span></span>
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
-    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button></span>
   </div>
 </div>
 
@@ -99,10 +99,10 @@
       </div>
     </div>
     <div class="patwrap">
-      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Polar plot of the antenna pair pattern with two observation points"></canvas>
+      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Plot of the CSB and SBO patterns of the whole array, with the observation point"></canvas>
     </div>
     <div class="legend" id="patLegend"></div>
-    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale, with the active pair highlighted. Click an antenna to select its pair."></canvas>
+    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale. The antennas that radiate are filled in."></canvas>
   </section>
 
   <div class="rightcol">

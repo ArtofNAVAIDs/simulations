@@ -632,6 +632,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target.tagName; if (t === 'SELECT' || t === 'INPUT') return;
+    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
     if (e.key === 'ArrowLeft') { setRadial(state.radial - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { setRadial(state.radial + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
   });

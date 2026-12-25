@@ -16,7 +16,7 @@
   // Order follows transmitter optimization priority: powers, modulations, then phasing.
   var LESSONS = [
     { title: 'Reading the PIR', sf: true, steps: [
-      { t: '.lcd', zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'The DDM display', p: 'The PIR can read DDM, SDM, 90 Hz only, 150 Hz only, and RF level. The large number is set to DDM, Difference in Depth of Modulation, as the primary function, and the <b>FCTN</b> key steps through the others. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but not always in the real world: at its finer 0.0001 resolution one tone almost always predominates, however slightly. We record DDM to 3 places past the decimal.' },
+      { t: '.lcd', zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'The DDM display', p: 'The PIR can read DDM, SDM, 90 Hz only, 150 Hz only, and RF level. The large number is set to DDM, Difference in Depth of Modulation, as the primary function, and the <b>FCTN</b> key steps through the others. It is a unitless index, not a percent. <b>+ with 150</b> means 150 Hz predominates; <b>− with 90</b> means 90 Hz predominates. On centerline it reads 0.000, but not always in the real world: at its finer 0.0001 resolution one tone almost always predominates, however slightly. We record DDM to 3 places past the decimal.</p><p><b>Full screen</b> shows every part at once.' },
       { t: '.anglebar', h: 'Move to the Edge of Course', p: 'Press <b>▶</b> until the azimuth box reads <b>2.5° (90 Hz side) · EoC</b>.' },
       { t: '.lcd', zone: [{ at: '#pirLcd', box: [33, 0, 53, 100], label: 'DDM', dark: true }], h: 'Edge of Course reading', p: 'The PIR now reads <b>−0.155/90</b>. 0.155 DDM is the Edge of Course: the 90 Hz and 150 Hz depths differ by 15.5 percentage points.' },
       { t: ['#pirFctn', '.lcd'], zone: [{ at: '#pirLcd', box: [17, 18, 15, 64], label: 'FREQ', dark: true }], h: 'Tone depths and SDM', p: 'Press <b>FCTN</b> to step through the PIR functions. <b>MOD</b> with 90 in the FREQ window reads about <b>27.75%</b>, and with 150 about <b>12.25%</b>. Their sum, <b>SDM</b>, is still <b>40%</b>: changing the modulation balance or DDM at the transmitters does not change the total modulation between the two tones, known as SDM or Sum of Depth of Modulation. <b>LVL</b> is the RF level. Keep pressing FCTN until the display reads <b>DDM</b> again.' },
@@ -43,7 +43,7 @@
       { t: '#cwVal', zone: [{ at: '#cwVal' }, { at: '#mv-wid' }], h: 'Misphase widens the course', p: 'At ±30° the course width grows to about <b>5.80°</b> and the Monitor shows Course Width ALARM LOW. DDM at the Edge of Course is lower - as if SBO power was reduced, but in fact it is due to misphasing of the SBO. This is one reason SBO phasing optimization is important. It helps us reduce the amount of SBO required to achieve our desired width. With less power, there are less reflections off of buildings, hangars, and aircraft around the airport too. These reflections are also known as multipath, which causes a rough course centerline. Press <b>↺</b> to restore.' }
     ] },
     { title: 'Quadrature', sf: true, steps: [
-      { t: '.quad', h: 'Put the SBO in quadrature', p: 'Check <b>Quadrature</b>. The SBO is now 90° from the CSB, so none of it adds to DDM.', reset: true },
+      { t: '.quad', h: 'Put the SBO in quadrature', p: 'Check <b>Quadrature</b>. The SBO is now 90° from normal, so none of it adds to DDM.', reset: true },
       { t: ['.anglebar', '.vectors'], zone: [{ at: '#vectorCanvas', box: [6, 20, 36, 72], label: 'CSB and SBO' }, { at: '#vectorCanvas', box: [80, 41, 12.5, 16], label: 'DDM' }], h: 'DDM is the same everywhere', p: 'Step the observation point anywhere. The PIR stays at the CSB modulation balance (0.000). Of course, this is assuming that SBO is optimally phased with the CSB. Note this condition produces HMI or Hazardous Misleading Information. Now compare the <b>CSB and SBO phasors</b> before and after quadrature. Move to <b>2.5° (90 Hz side) · EoC</b> and uncheck <b>Quadrature</b>: the blue SBO 90 adds to the CSB 90, the SBO 150 subtracts from the CSB 150, and the 90 Hz resultant is larger. Check <b>Quadrature</b> again: the SBO phasors disappear and the 90 Hz and 150 Hz resultants are equal.' },
       { t: '.vectors', zone: [{ at: '#vectorCanvas', box: [6, 20, 36, 72], label: 'CSB and SBO' }], h: 'Why', p: 'Only the in-phase part of the SBO is drawn, so the SBO phasors shrink to nothing in quadrature. Uncheck Quadrature when done.' },
       { t: '.config', df: true, h: 'Quadrature in dual frequency', p: 'Now select <b>Dual frequency, 14/10 element array</b> at the top of the page. In dual frequency the clearance signal still produces DDM, so quadrature on the course alone does not read 0.000 everywhere. To check course phasing there, select <b>CLR</b> and switch the <b>CLR Transmitter</b> to <b>OFF</b>; then select <b>CRS</b> and use Quadrature as above. Turn the CLR back on afterwards (or press <b>Reset all adjustments</b>).' }
@@ -121,15 +121,12 @@
     el('lessonCount').textContent = 'Step ' + (step + 1) + ' of ' + L.steps.length;
     el('lessonBack').disabled = step === 0;
     el('lessonNext').textContent = step === L.steps.length - 1 ? (cur < LESSONS.length - 1 ? 'Next lesson ▶' : 'Finish') : 'Next ▶';
-    // t may be one target or a list; the first one is scrolled into view
+    // t may be one target or a list; ZoneBox.reveal scrolls to all of them, the first one before the rest
     hls = [].concat(s.t).map(target).filter(Boolean); hl = hls[0] || null;
     hls.forEach(function (n) { n.classList.add('lesson-hl'); });
     if (window.ZoneBox) ZoneBox.show(s.zone);
-    if (hl) {
-      var r = hl.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight) hl.scrollIntoView({ block: window.innerWidth <= 720 ? 'start' : 'center', behavior: 'smooth' });
-    }
-    setTimeout(place, 350);
+    if (window.ZoneBox) ZoneBox.reveal(hls);
+    setTimeout(place, 400); setTimeout(place, 1100);   // again once the scrolling has settled
   }
   function open(o) {
     panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
