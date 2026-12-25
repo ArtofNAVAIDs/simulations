@@ -3,9 +3,9 @@
 Four files, no build step, no libraries. Same structure as the TACAN Azimuth sim.
 
 - Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
-- Loads the shared `../common/zonebox.js` (labeled orange box in the lessons) and `../common/sim-fit.js` (Full screen button and full-screen fit).
+- Loads the shared `../common/zonebox.js` (labeled orange box in the lessons) and `../common/sim-fit.js` (Full screen button, full-screen fit and the small-screen note).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop.
+- Publish: open a pull request. Merging it into `main` makes it live. Raise the `?v=` number of a changed file in `index.html`.
 
 Model: the aircraft sends an interrogation pair (X 12 us, Y 36 us apart). It reaches the DME after
 slant range x 6.18 us. The transponder waits the reply delay (X 50 us, Y 56 us, first pulse to first

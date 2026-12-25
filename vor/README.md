@@ -4,7 +4,8 @@ Four files plus the shared indicator, no build step, no libraries. Same structur
 
 - Files: `index.html`, `style.css`, `app.js` (simulation), `hsi.js` (generic aircraft indicator, same as `tacan/hsi.js`) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop.
+- Loads the shared `../common/zonebox.js` (labeled orange box in the lessons) and `../common/sim-fit.js` (Full screen button, full-screen fit and the small-screen note).
+- Publish: open a pull request. Merging it into `main` makes it live. Raise the `?v=` number of a changed file in `index.html`.
 
 Model: goniometer angle rho; SB1 = sin(rho) on the NW-SE pair, SB2 = -cos(rho) on the NE-SW pair; north loops
 strapped right (0 deg), south loops strapped left (180 deg). The field toward azimuth psi is the RF phasor sum

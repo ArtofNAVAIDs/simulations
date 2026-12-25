@@ -118,7 +118,7 @@ abbr[data-tip],span[data-tip]{text-decoration:underline dotted #8a94a3;text-unde
 span.hmi{position:absolute;right:1%;top:68%;text-decoration:none;font-size:clamp(1.6rem,4.2vw,2.8rem);font-weight:800;letter-spacing:.06em;color:#C8102E;border:3px solid #C8102E;border-radius:8px;padding:2px 12px;background:#fff5f5;line-height:1.1;cursor:help}
 .hmi[hidden]{display:none}
 
-/* oscilloscope: the screen fills whatever height is left so the tile ends level with the vectors tile */
+/* oscilloscope: the screen fills whatever height is left so the tile ends level with the phasors tile */
 .scope{flex:1;display:flex;flex-direction:column;min-height:0}
 .scopesel{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:600}
 .scopesel select{flex:1;font:inherit;font-weight:400;padding:5px 8px;border:1px solid #b9c3d0;border-radius:7px;background:#f7f9fc;color:var(--ink);cursor:pointer}
@@ -172,12 +172,14 @@ table.mon tr{cursor:help}
 .lesson-body:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
 .lesson-body p{margin:0 0 6px}
+.lesson-body a{color:var(--accent)}
 .lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}
 .lesson-body .do{font-weight:600}
 .lesson-body button{font-size:.8rem;padding:3px 8px}
 .lesson-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
 .lesson-foot span{font-size:.8rem;color:var(--muted)}
 .lesson-hl{outline:3px solid #F28C28 !important;outline-offset:3px;border-radius:8px;animation:hlpulse 1.6s ease-in-out infinite}
+tr.lesson-hl{outline-offset:0;border-radius:4px}
 @keyframes hlpulse{50%{outline-color:rgba(242,140,40,.35)}}
 @media (prefers-reduced-motion:reduce){.lesson-hl{animation:none}}
 @media (max-width:720px){.lesson{left:8px;right:8px;bottom:8px;width:auto;max-width:none}.lesson.left{left:8px}.lesson-body{max-height:30vh}}

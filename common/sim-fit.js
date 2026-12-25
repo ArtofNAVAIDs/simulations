@@ -6,6 +6,9 @@
       On screens big enough to scale up, canvases get a 2x pixel buffer so they stay sharp.
    2) Full screen button in the header (browser Fullscreen API; Esc exits). In full screen
       the introductory text (.top .lede) is hidden; the title bar and buttons stay.
+   3) Small screen note: the sims are designed for a 1920 x 1080 screen. On a smaller one a line
+      at the top of the page suggests full screen. It can be closed (remembered on this device)
+      and does not show in full screen or at phone widths, which have their own note.
    Include once, after the page content and before the sim's own scripts:
      <script src="../common/sim-fit.js?v=..."></script>                                  */
 (function () {
@@ -36,7 +39,13 @@
     '.fsbtn svg{flex:none}' +
     '.fsbtn[hidden]{display:none}' +
     'html.fit-full .top .lede{display:none}' +
-    '@media (max-width:820px){.fsbtn{display:none}}';
+    '.fitnote{display:flex;align-items:center;justify-content:center;gap:10px;background:#1F3264;color:#FFFFFF;' +
+    'font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:3px 16px}' +
+    '.fitnote[hidden]{display:none}' +
+    '.fitnote button{flex:none;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1;cursor:pointer}' +
+    '.fitnote button:hover{background:rgba(255,255,255,.18)}' +
+    '.fitnote button:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}' +
+    '@media (max-width:820px){.fsbtn,.fitnote{display:none}}';
   document.head.appendChild(css);
 
   // Wrap the page content (not the fixed tooltip, lesson panel or scripts) in a stage.
@@ -118,7 +127,25 @@
       if (p && p.catch) p.catch(function () {});
     }
   });
-  document.addEventListener('fullscreenchange', function () { label(); refit(); });
-  document.addEventListener('webkitfullscreenchange', function () { label(); refit(); });
-  label();
+
+  // ---- Small screen note -----------------------------------------------------
+  var SCREEN_W = 1920, SCREEN_H = 1080, NOTE_KEY = 'simfit.note', closed = false;
+  try { closed = localStorage.getItem(NOTE_KEY) === 'off'; } catch (e) {}
+  var note = document.createElement('div');
+  note.className = 'fitnote'; note.hidden = true; note.setAttribute('role', 'note');
+  note.innerHTML = '<span>Designed for a 1920 × 1080 screen. On a smaller one, press <b>Full screen</b> to see every part at once.</span>' +
+    '<button type="button" aria-label="Close this note">✕</button>';
+  stage.insertBefore(note, stage.firstChild);
+  function showNote() { note.hidden = closed || isFull() || (screen.width >= SCREEN_W && screen.height >= SCREEN_H); }
+  note.querySelector('button').addEventListener('click', function () {
+    closed = true; showNote(); btn.focus();
+    window.dispatchEvent(new Event('resize'));   // the page moved up: lesson outlines follow
+    try { localStorage.setItem(NOTE_KEY, 'off'); } catch (e) {}
+  });
+  window.addEventListener('resize', showNote);   // the window may have moved to another screen
+
+  function changed() { label(); showNote(); refit(); }
+  document.addEventListener('fullscreenchange', changed);
+  document.addEventListener('webkitfullscreenchange', changed);
+  label(); showNote();
 })();

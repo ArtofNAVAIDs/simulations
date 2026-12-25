@@ -96,7 +96,7 @@
     err: '<b>Distance error.</b> Indicated distance minus the actual slant range. It comes from reply delay error: (delay error ÷ 12.36) NM, the same at every distance.',
     rates: '<b>Transponder output</b>, in pulse pairs per second (ppps). Every time the DME transmitter fires, for any reason (monitor reply, aircraft reply, squitter, identification), it transmits a pulse pair.',
     rReplies: '<b>Distance replies.</b> Replies to aircraft interrogations, about 27 ppps for each aircraft in track. The DME limits the number of replies, to keep from overloading the final RF amplifiers. This sim uses 5400 ppps; some older equipment is limited to 2700 ppps.',
-    squitter: '<b>Squitter.</b> If the interrogations do not generate enough replies to keep the minimum transmitter rate, the ground transponder generates pulse pairs, called squitter, at random times: just enough to keep 1350 ppps. As more aircraft interrogations are decoded, fewer squitter pulses are generated. Squitter is blanked for about 56 µs after each decoded interrogation, so it never lands on a reply.',
+    squitter: '<b>Squitter.</b> If the interrogations do not generate enough replies to keep the minimum transmitter rate, the ground transponder generates pulse pairs, called squitter, at random times: just enough to keep 1350 ppps (a TACAN, Tactical Air Navigation, keeps 2700). As more aircraft interrogations are decoded, fewer squitter pulses are generated. Squitter is blanked for about 56 µs after each decoded interrogation, so it never lands on a reply.',
     rIdent: '<b>Identification.</b> First in priority. While the ident is keyed, 1350 ident groups per second of two pulse pairs each = 2700 ppps, in place of the distance replies and squitter.',
     rTotal: '<b>Total pulse pairs.</b> Distance replies plus squitter, or the ident alone while it is keyed. Normally 1350 ppps; it rises above that only when there are more than 1350 replies per second, up to the 5400 ppps limit.',
     agr: '<b>AGR, Automatic Gain Reduction.</b> If too many aircraft are interrogating, needing more than 5400 replies per second, the DME reduces its receiver sensitivity so that replies are limited to the closest 200 interrogators. AGR also reduces the sensitivity when continuous wave (CW) RF from a faulty aircraft interrogator would otherwise jam the DME.',
@@ -395,7 +395,7 @@
     if (r.replyTx && t >= tArr && t < tArr + 0.35 * r.tMax) {
       var ok = r.decodes;
       ctx.strokeStyle = ok ? COLORS.rep : COLORS.alarm; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(A[0], A[1], 20, 0, 2 * Math.PI); ctx.stroke();
-      var tx2 = ok ? 'Reply received at ' + r.total.toFixed(1) + ' µs' : 'Reply spacing not recognized';
+      var tx2 = ok ? 'Reply received at ' + r.total.toFixed(2) + ' µs' : 'Reply spacing not recognized';
       if (!quick) label(ctx, tx2, Math.min(Math.max(A[0], 110), W - 110), Math.max(A[1] - 28, 60), { align: 'center', bold: true, size: 12, color: ok ? COLORS.rep : COLORS.alarm });
     }
     // clock
@@ -485,10 +485,10 @@
       label(ctx, s, mx, y + (below ? 18 : 4), { align: 'center', bold: true, size: 11, color: col });
     }
     if (r.replyTx && cur >= tRep) bracket(r.oneWay, tRep, LANES[1].y + 12, COLORS.hi, 'Reply delay ' + r.delay.toFixed(1) + ' µs', true);
-    if (r.replyTx && r.decodes && cur >= tArr) bracket(0, tArr, LANES[2].y + 12, COLORS.res, 'Total time measured ' + r.total.toFixed(1) + ' µs');
+    if (r.replyTx && r.decodes && cur >= tArr) bracket(0, tArr, LANES[2].y + 12, COLORS.res, 'Total time measured ' + r.total.toFixed(2) + ' µs');
     // the equation
     var eq;
-    if (r.replyTx && r.decodes && cur >= tArr) eq = 'Distance = (' + r.total.toFixed(1) + ' µs − ' + r.m.delay.toFixed(1) + ' µs) ÷ 12.36 µs/NM = ' + nm(r.ind);
+    if (r.replyTx && r.decodes && cur >= tArr) eq = 'Distance = (' + r.total.toFixed(2) + ' µs − ' + r.m.delay.toFixed(1) + ' µs) ÷ 12.36 µs/NM = ' + nm(r.ind);
     else if (r.replyTx && !r.decodes && cur >= tArr) eq = 'Reply pulse spacing ' + r.rSp.toFixed(1) + ' µs is not recognized: no distance';
     else if (r.keyed) eq = 'IDENT ' + IDENT_CODE + ' keyed: no reply. ' + (r.locked ? 'The aircraft holds ' + nm(r.ind) + ' on memory' : 'No distance yet');
     else if (!r.replyTx) eq = 'No reply to this aircraft (' + r.why.replace('no reply: ', '') + ')';
@@ -540,7 +540,7 @@
     var ph = PHASES[acq.phase], g = acq.gate === null ? gateStart(r) : acq.gate, hd;
     if (acq.phase === 'search') hd = 'Search: the range gate is at ' + gateDist(r, g).toFixed(1) + ' to ' + gateDist(r, g + gateW(r)).toFixed(1) + ' NM';
     else if (acq.phase === 'check') hd = 'Check: ' + acq.hits + ' of ' + NEED_HITS + ' in a row in the gate';
-    else if (acq.phase === 'track') hd = 'Track: reply at ' + r.total.toFixed(1) + ' µs every time = ' + nm(r.ind);
+    else if (acq.phase === 'track') hd = 'Track: reply at ' + r.total.toFixed(2) + ' µs every time = ' + nm(r.ind);
     else hd = 'Memory: no reply, holding ' + nm(r.ind);
     text(ctx, hd, x0, 22, { size: 14, bold: true, color: ph[1] });
     // right pane: what the gate is doing
@@ -737,9 +737,9 @@
     }
     if (n === 3) return 'The DME waits. The reply goes out ' + (off ? r.delay.toFixed(1) + ' µs after the first pulse arrived, ' + Math.abs(d).toFixed(1) + ' µs too ' + (d > 0 ? 'late.' : 'early.')
       : 'exactly ' + m.delay + ' µs after the first pulse arrived.');
-    if (n === 4) return r.decodes ? 'The reply arrives. The clock stops on its first pulse, at ' + r.total.toFixed(1) + ' µs.'
+    if (n === 4) return r.decodes ? 'The reply arrives. The clock stops on its first pulse, at ' + r.total.toFixed(2) + ' µs.'
       : 'The reply arrives with its pulses ' + r.rSp.toFixed(1) + ' µs apart. The aircraft expects ' + m.rSp + ' µs, so it ignores the reply and shows a flag.';
-    var trav = (r.total - m.delay).toFixed(1), res = 'Divide by 12.36: ' + nm(r.ind) + '.';
+    var trav = (r.total - m.delay).toFixed(2), res = 'Divide by 12.36: ' + nm(r.ind) + '.';
     if (off) return 'The aircraft always takes away ' + m.delay + ' µs, not ' + r.delay.toFixed(1) + '. That leaves ' + trav + ' µs. ' + res + ' It reads ' +
       Math.round(Math.abs(r.err) * FT_PER_NM).toLocaleString('en-US') + ' ft too ' + (d > 0 ? 'far' : 'near') + ', at any distance.';
     return 'Take away the ' + m.delay + ' µs wait: ' + trav + ' µs of travel. ' + res + (r.locked ? '' : ' The aircraft is still searching: it needs the reply at the same time again before it shows a distance.');
@@ -849,9 +849,9 @@
     setCell('rdGnd', nm(state.gd, 1));
     setCell('rdHgt', fmtFt(state.alt));
     setCell('rdSlant', nm(r.slant));
-    setCell('rdTravel', r.travel.toFixed(1) + ' µs');
+    setCell('rdTravel', r.travel.toFixed(2) + ' µs');
     setCell('rdDelay', r.delay.toFixed(1) + ' µs', Math.abs(tx.dDelay) > 0.6 - 1e-9 ? 'alarm' : Math.abs(tx.dDelay) > 0.2 + 1e-9 ? 'warn' : '');
-    setCell('rdTotal', r.valid ? r.total.toFixed(1) + ' µs' : '—');
+    setCell('rdTotal', r.valid ? r.total.toFixed(2) + ' µs' : '—');
     setCell('rdSub', r.m.delay.toFixed(1) + ' µs');
     setCell('rdInd', r.locked ? nm(r.ind) : r.valid ? 'Searching…' : 'FLAG (' + r.short + ')', r.locked ? '' : 'warn');
     if (r.locked) {
@@ -1098,6 +1098,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var tn = e.target.tagName; if (tn === 'SELECT' || tn === 'INPUT') return;
+    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
     if (e.key === 'ArrowLeft') { setGd(state.gd - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { setGd(state.gd + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
   });

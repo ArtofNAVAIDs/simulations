@@ -20,8 +20,8 @@
 
   // ---- Tunable constants -------------------------------------------------
   var CYCLE_MS = 1000 / 30;           // one rotation: 33.3 ms
-  var SPEEDS = [4, 8, 16];            // seconds per rotation on screen (slow motion)
-  var SPEED_NOM = 1;                  // index into SPEEDS (8 s)
+  var SPEEDS = [6, 12, 24];           // seconds per revolution on screen (slow motion), as in the TACAN sim
+  var SPEED_NOM = 1;                  // index into SPEEDS (12 s)
   var DEFAULT_RADIAL = 90;            // aircraft starts east of the VOR
   var IDENT_CODE = 'TST';             // example three-letter identifier
   var ID_EVERY = 7500;                // ident keyed about every 7.5 s (4 times every 30 s)
@@ -61,7 +61,7 @@
     txadj: '<b>Transmitter adjustments.</b> The transmitter produces the carrier and its amplitude modulation: the 9960 Hz reference subcarrier, the 1020 Hz identification and voice. Equipment agnostic adjustments, relative to nominal; orange means moved from nominal. Click or hold ▲▼ to change a value (shift-click steps ×10); ↺ returns that setting to nominal.',
     antadj: '<b>Goniometer and antenna adjustments.</b> These set the sidebands that produce the 30 Hz variable signal in space. <b>Azimuth Alignment, 30 Hz Mod % and Sideband Phase</b> stand for real maintenance adjustments. <b>SB1 / SB2 Balance</b> is sim-only. The <b>90° Quad Piece</b> and the <b>SB1 / SB2 feed</b> switches let you run the quadrature check (sideband phasing) the way technicians do.',
     rotate: '<b>Pattern rotation.</b> Starts and stops the rotating limacon. A real CVOR pattern turns 30 times a second (one rotation every 33.3 ms); here it is slowed down so you can follow it.',
-    speed: '<b>Rotation speed.</b> How long one rotation takes on screen. A real rotation takes 33.3 ms (30 per second).',
+    speed: '<b>Rotation speed.</b> How long one revolution takes on screen. A real revolution takes 33.3 ms (30 revolutions a second).',
     step: '<b>Step rotation.</b> Steps the pattern 5° at a time (stops the rotation first); shift-click steps 1°. The readout is the goniometer angle ρ (rho). ↺ returns to the moment the limacon maximum points to magnetic north (ρ = 135°), where the reference peaks.',
     c_pwr: '<b>Power Out.</b> Carrier power as a percentage of the established value (80 to 120% is in tolerance). The sidebands come from the same transmitter, so the whole pattern grows or shrinks; the modulation depths are ratios, so they and the radial do not change. Set as required to provide coverage for at least 40 NM at IFR (Instrument Flight Rules) minimums; final setting is determined by flight check. At 0% nothing is radiated and the indicator flags.',
     c_refMod: '<b>9960 Hz Mod %.</b> Depth of the amplitude modulation of the carrier by the 9960 Hz subcarrier. Standard 30%, tolerance ±2%. A real maintenance adjustment. It sets the level of the reference subcarrier, not its phase, so the radial does not change; with too little the receiver loses the reference and flags.',
@@ -988,7 +988,7 @@
     if (state.crsAuto && r.brg !== null) state.crs = mod(Math.round(r.brg), 360);
     updateReadouts(r);
     updRun(); updIdent(); updQuad(); updSb1(); updSb2();
-    el('val-speed').textContent = '1 rot / ' + SPEEDS[state.speed] + ' s';
+    el('val-speed').textContent = '1 rev / ' + SPEEDS[state.speed] + ' s';
     el('val-speed').classList.toggle('off', state.speed !== SPEED_NOM);
     el('rst-speed').disabled = state.speed === SPEED_NOM;
     el('val-rot').textContent = 'ρ = ' + pad3(state.rot + 135) + '°';
@@ -1034,6 +1034,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target.tagName; if (t === 'SELECT' || t === 'INPUT') return;
+    if (e.target.closest && e.target.closest('.lesson-body')) return; // the arrows scroll the lesson text there
     if (e.key === 'ArrowLeft') { setRadial(state.radial - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { setRadial(state.radial + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
   });

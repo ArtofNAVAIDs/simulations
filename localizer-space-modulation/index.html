@@ -7,12 +7,12 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from one antenna pair, phasors at the feedpoint and in space, and the resulting DDM.">
+<meta name="description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from a 14 element array, phasors at the feedpoint and in space, and the resulting DDM.">
 <link rel="canonical" href="https://artofnavaids.com/localizer-space-modulation/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Art of NAVAIDs">
 <meta property="og:title" content="Localizer Space Modulation Simulation">
-<meta property="og:description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from one antenna pair, phasors at the feedpoint and in space, and the resulting DDM.">
+<meta property="og:description" content="Interactive localizer space modulation simulation: CSB and SBO with 90 Hz and 150 Hz sidebands from a 14 element array, phasors at the feedpoint and in space, and the resulting DDM.">
 <meta property="og:url" content="https://artofnavaids.com/localizer-space-modulation/">
 <meta property="og:image" content="https://artofnavaids.com/images/preview/localizer-space-modulation.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,25 +23,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="lessons.css?v=4">
+<link rel="stylesheet" href="lessons.css?v=5">
 </head>
 <body data-mode="mod">
 <div class="mobile-note" role="note">Best viewed on a desktop or laptop computer.</div>
 <header class="brandbar">
   <div class="brandrow">
-    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text><text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
+    <a class="brand" href="../" aria-label="Art of NAVAIDs home"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><defs><clipPath id="aon-logo-clip"><rect x="6" y="6" width="108" height="108"></rect></clipPath></defs><circle cx="16.0" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="25.8" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="35.6" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="45.3" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="55.1" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="64.9" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="74.7" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="84.5" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="94.2" cy="18" r="2.7" fill="#1F3264"></circle><circle cx="104.0" cy="18" r="2.7" fill="#1F3264"></circle><g clip-path="url(#aon-logo-clip)" fill="none" stroke-width="4" stroke-linecap="round"><line x1="60" y1="26" x2="60" y2="112" stroke="#1F3264" stroke-dasharray="5 6"></line><path d="M8 44 Q60 24 112 44" stroke="#1F3264"></path><path d="M8 44 C30 58 50 80 55 114" stroke="#1F3264"></path><path d="M112 44 C90 58 70 80 65 114" stroke="#1F3264"></path><path d="M6 114 Q60 50 114 114" stroke="#1F3264"></path><path d="M6 114 Q20 88 36 114" stroke="#1F3264"></path><path d="M84 114 Q100 88 114 114" stroke="#1F3264"></path></g><rect x="6" y="6" width="108" height="108" fill="none" stroke="#1F3264" stroke-width="6"></rect></svg><svg width="88" height="36" viewBox="0 0 176 72" aria-hidden="true" style="display: block; overflow: visible"><text x="0" y="38" textLength="176" lengthAdjust="spacingAndGlyphs" style="font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 50px; letter-spacing: 1px" fill="#1F3264">ART OF</text> <text x="1" y="68" textLength="174" lengthAdjust="spacing" style="font-family: Poppins, system-ui, sans-serif; font-weight: 300; font-size: 21px" fill="#1F3264">NAVAIDS</text></svg></a>
     <h1>Localizer Space Modulation</h1>
   </div>
 </header>
 <div class="top">
-  <p class="lede">See how DDM forms in space. The 14 element array radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
+  <p class="lede">See how <abbr data-tip="ddm">DDM</abbr> forms in space. The 14 element array radiates <abbr data-tip="csb">CSB</abbr> and <abbr data-tip="sbo">SBO</abbr>
     with 90 Hz and 150 Hz sidebands. Follow the phasors from the feedpoint to the observation point, see how the left and right sides' phasors add,
     and watch the 90 Hz and 150 Hz depths split apart off centerline. Switch the SBO feed between Normal and Quadrature to see why the phase between CSB and SBO matters.
     <span class="tiphint">Hover or tap any underlined term for its definition.</span></p>
   <div class="config">
     <span class="cfgtext"><span class="txsw viewsw arrsw" role="group" aria-label="Array type" data-tip="dualfreq"><button type="button" id="arr-1" aria-pressed="true">Single frequency</button><button type="button" id="arr-2" aria-pressed="false">14/10 dual frequency</button></span> <span id="arrName">14 element array</span> · <span data-tip="freq">110.00 MHz carrier</span></span>
     <span class="hdrbtns"><button type="button" class="lessonbtn tipbtn" id="tipBtn" aria-pressed="true">Tooltips: On</button>
-    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all</button></span>
+    <button type="button" class="resetbtn" id="resetAllBtn" data-tip="resetall">Reset all adjustments</button></span>
   </div>
 </div>
 
@@ -99,10 +99,10 @@
       </div>
     </div>
     <div class="patwrap">
-      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Polar plot of the antenna pair pattern with two observation points"></canvas>
+      <canvas id="patternCanvas" width="680" height="380" role="img" aria-label="Plot of the CSB and SBO patterns of the whole array, with the observation point"></canvas>
     </div>
     <div class="legend" id="patLegend"></div>
-    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale, with the active pair highlighted. Click an antenna to select its pair."></canvas>
+    <canvas id="arrayCanvas" width="680" height="175" role="img" aria-label="The 14 antenna array to scale. The antennas that radiate are filled in."></canvas>
   </section>
 
   <div class="rightcol">
@@ -138,9 +138,9 @@
 </footer>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
-<script src="../common/sim-fit.js?v=4"></script>
-<script src="app.js?v=21"></script>
-<script src="../common/zonebox.js?v=1"></script>
-<script src="lessons.js?v=11"></script>
+<script src="../common/sim-fit.js?v=5"></script>
+<script src="app.js?v=22"></script>
+<script src="../common/zonebox.js?v=2"></script>
+<script src="lessons.js?v=12"></script>
 </body>
 </html>

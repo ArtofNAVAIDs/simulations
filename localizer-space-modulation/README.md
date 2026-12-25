@@ -4,9 +4,9 @@ Spun off from `../localizer-pattern/` (Localizer RF Pattern Development). Same d
 
 What it shows: the whole 14 element array radiating CSB and SBO with 90 Hz and 150 Hz sidebands. Always the full array: the pair selector is hidden (`DEFAULTS.pair = ALL` when MODE is mod; the markup stays because app.js reads its ids). Single pairs live on the RF Pattern Development page.
 - SBO feed vs CSB: Normal (SBO 90° from CSB) or Quadrature (what techs call putting the system in quad).
-- Pattern: CSB and SBO RF patterns together, dB chart by default (Polar switch).
-- Observation point A (optional B): 90 Hz, 150 Hz and detected audio, depths, DDM, SDM.
-- Phasor panel: at the feedpoint, at the point (path delay/advance), superposition, resultants with DDM.
+- Pattern: CSB and SBO RF patterns together, Polar by default (Rectangular switch: dB chart).
+- Observation point A (optional B): the detected audio, depths, DDM, SDM and receiver status. A depth below zero shows a dash.
+- Phasor panel: at the feedpoint, at the point (path delay/advance), phasor addition, resultants with DDM.
 
 Shares `app.js` / `style.css` with `../localizer-pattern/`; `<body data-mode="mod">` selects this mode.
 Tuning (top of `app.js`): `CSB_MOD` (20% per tone), `SBO_SB` (SBO sideband per tone vs carrier, teaching value), `SBO_LEVEL`.

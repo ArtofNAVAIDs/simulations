@@ -140,7 +140,7 @@ body.notips .addobs[data-tip]{cursor:pointer}
 #quadRow:first-of-type{margin-top:0}
 .foot a{color:var(--accent)}
 
-/* Waves | Vectors switch in the observation point tiles (RF page) */
+/* Waves | Phasors switch in the observation point tiles (RF page) */
 .txsw.viewsw{margin:0 0 6px}
 .txsw.viewsw button{font-size:.85rem;padding:4px 6px}
 .txsw.viewsw button.on{background:var(--title);color:#fff}

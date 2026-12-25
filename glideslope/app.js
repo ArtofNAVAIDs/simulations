@@ -104,7 +104,7 @@
     arrayNR: '<b>Null reference.</b> Two antennas on the mast. CSB feeds the lower antenna, about 14 ft (a quarter wavelength for a 3° path); SBO feeds the upper antenna at twice that height, about 28 ft (height ratio 2:1). The upper antenna height sets the SBO null, and so the path angle. It needs a long, smooth ground plane (about 1,500 to 2,000 ft) in front of the mast.',
     arraySBR: '<b>Sideband reference.</b> Two antennas at about 7 ft and 21 ft (height ratio 3:1). CSB feeds the lower antenna; SBO feeds both antennas, 180° apart, so the two SBO patterns cancel at the path angle. The lower heights need a shorter ground plane (about 800 ft), for sites where the terrain falls away.',
     arrayCE: '<b>Capture effect.</b> Three antennas at about 14, 28 and 42 ft (height ratio 3:2:1). The course CSB and SBO patterns are shaped to put very little energy below about 1° elevation, so rough terrain and obstacles in front of the array reflect less. A separate <b>clearance</b> transmitter, on a carrier about 8 kHz away from the course carrier and modulated by 150 Hz only, fills in strong fly-up guidance at low angles. The receiver is captured by the stronger carrier: clearance below the capture point (about 1.7°), course above it.',
-    du: '<b>Distribution unit (APCU / DU).</b> Splits the CSB and SBO from the transmitter among the antennas at set power ratios. Most are fixed at the factory and cannot be adjusted in the field; some solid state systems have adjustable power dividers. Here the ratios are adjustable so you can see what each one does. Sideband reference: SBO split equally (0 dB) and 180° apart between the lower and upper antennas, CSB to the lower only. Capture effect: CSB lower to middle 4:1 (6 dB), SBO middle to upper 4:1 (6 dB), SBO lower to upper 1:1 (0 dB). Phase is set with the antenna phasers, not in the DU.',
+    du: '<b>Distribution Unit (DU) or Amplitude and Phase Control Unit (APCU).</b> Splits the CSB and SBO from the transmitter among the antennas at set power ratios. Most are fixed at the factory and cannot be adjusted in the field; some solid state systems have adjustable power dividers. Here the ratios are adjustable so you can see what each one does. Sideband reference: SBO split equally (0 dB) and 180° apart between the lower and upper antennas, CSB to the lower only. Capture effect: CSB lower to middle 4:1 (6 dB), SBO middle to upper 4:1 (6 dB), SBO lower to upper 1:1 (0 dB). Phase is set with the antenna phasers, not in the DU.',
     du_csbLM: '<b>CSB Lower:Middle power ratio</b> (capture effect). Nominal 4:1 (6 dB). It shapes the course carrier and changes the path angle and the capture point.',
     du_sboMU: '<b>SBO Middle:Upper power ratio</b> (capture effect). Nominal 4:1 (6 dB). It shapes the sideband pattern and changes the path angle and width.',
     du_sboLU: '<b>SBO Lower:Upper power ratio.</b> Nominal 1:1 (0 dB). In a sideband reference system the two SBO signals must be equal for the SBO null, and the path, to sit at the path angle: an unequal split moves the path and makes it unsymmetrical.',
@@ -123,7 +123,7 @@
     h_U: '<b>Upper antenna height</b>, relative to nominal. In a null reference system the upper (SBO) antenna sets the SBO null: raise it and the path angle drops, lower it and the path angle rises.',
     patscale: '<b>Pattern scale.</b> How far up the elevation plot reaches. <b>6°</b> shows the path and the lobes around it in the most detail. <b>9°</b> and <b>12°</b> show the higher lobes and the nulls above them, where false paths form. The aircraft can be flown up through the larger scales too.',
     pattern: 'Elevation pattern of field strength from the antenna mast and its ground reflection, seen from the side, with the mast at the bottom left. Angles are exaggerated (×12 at the 6° scale) so the shapes are readable. 150 Hz predominates below the path, 90 Hz above it.',
-    obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation. The path angle and the two 75 µA points are also stops.',
+    obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation (higher on the 9° and 12° scales). The path angle and the two 75 µA points are also stops.',
     pir: '<b>PIR, Portable ILS Receiver, at the far field phasing point.</b> On a glide slope the PIR is a ground tool: nobody reads DDM in the air, where flight inspection works in microamps. Its main job is <b>far field phasing</b>. The PIR sits on the ground on the extended centerline (between the threshold and the middle marker) with a directional antenna at head height, facing the mast. With the SBO in <b>quadrature</b>, the DDM it reads depends on CSB/SBO phasing, and is compared with the facility reference that was set up right after the reference flight inspection (the SBO advance and delay runs that confirmed phasing is optimum). <b>+ and 150</b> = 150 Hz predominates, <b>− and 90</b> = 90 Hz predominates. Field notation writes this as 0.004/150.',
     ffref: '<b>Far field phasing reference.</b> The DDM read at this point in quadrature when phasing was optimum, and the DDM limits found by advancing and delaying the SBO by the ' + FF_TOL_DEG + '° operating tolerance. A reading inside the limits means CSB/SBO phasing is within tolerance; no need to move the phasing to prove it. References must be set again whenever phasing is optimized with flight inspection, or the CSB:SBO power ratio changes.',
     ffcfg: '<b>Far field phasing pair (capture effect).</b> A capture effect glide slope is far field phased one antenna pair at a time, with the clearance transmitter off. <b>Lower to middle:</b> CSB to the lower antenna only, SBO to the middle, upper dummy loaded; the <b>lower antenna phaser</b> is adjusted for the PIR reference. <b>Lower to upper:</b> CSB to the lower, SBO to the upper, middle dummy loaded; the <b>upper antenna phaser</b> is adjusted for the PIR reference. The two references usually differ. CSB to SBO phase is set at the transmitter, at the middle antenna thruline (0.000 DDM), not here. Restore the facility to normal afterwards.',
@@ -138,18 +138,18 @@
     txon: '<b>Transmitter On / Off.</b> Turns the selected transmitter off so it radiates nothing. With the capture effect array each transmitter has its own switch: turning the clearance (CLR) off lets you check the course (CRS) signal on its own, for example during quadrature phasing. The monitor alarms when a transmitter is off.',
     resetall: '<b>Reset all adjustments.</b> Returns every transmitter setting and antenna height to nominal, turns transmitters back on and moves the observation point to the path angle. It is highlighted whenever any setting is off nominal and greyed out when everything is nominal. The array type stays as selected.',
     trouble: '<b>Troubleshoot.</b> Switches to the null reference array and puts a random hidden fault into the transmitter or antenna system. Find it with the Monitor, flight check readings, far field phasing (PIR), CDI, oscilloscope and phasors, correct it with the controls, then press Check my fix. Closing the panel removes the fault and resets the sim.',
-    hmi: '<b>Hazardous Misleading Information (HMI).</b> Certain facility maintenance practices (for example, quadrature phasing or checking modulation balance) may require intentionally radiating HMI, but do not produce abnormal cockpit indications. Because pilots have accidentally used these signals despite NOTAMs, technicians should minimize radiating HMI to the maximum extent possible.',
+    hmi: '<b>Hazardous Misleading Information (HMI).</b> Certain facility maintenance practices (for example, quadrature phasing or checking modulation balance) may require intentionally radiating HMI, but do not produce abnormal cockpit indications. Because pilots have accidentally used these signals despite NOTAMs, technicians should minimize radiating HMI to the maximum extent possible.<br><br>In a capture effect system, radiating only the course or only the clearance is HMI too. The executive monitor would have to be bypassed for any of these signals to stay on the air.',
     scope: '<b>Oscilloscope (at Transmitter).</b> The detected audio of the selected transmitter output, as you would see it on a scope at the transmitter test point. It does not depend on the observation point.',
     scopein: '<b>Test Input.</b> <b>Course CSB</b> shows the 90 Hz and 150 Hz tones together, the “kissing pattern”. With modulation balance correct, the inner lobes just touch (kiss) on the center line. Too much 150 Hz makes them cross over (over-kissed); too much 90 Hz leaves a gap (under-kissed). <b>Course SBO</b> shows the sideband-only output. With the capture effect array the scope follows the CRS | CLR switch.',
     clrcsb: '<b>CLR, Clearance signal.</b> A separate carrier modulated by 150 Hz only, fed to the lower and upper antennas. Its pattern is strong at low angles and has a null near the path angle, so it gives fly-up guidance below the capture point and does not disturb the course near the path.',
     cp: '<b>CP, Capture Point.</b> The elevation angle where the course and clearance carriers arrive at equal strength (about 1.7° here). Below it the receiver is captured by the clearance signal; above it by the course. The readings blend smoothly through this point.',
     crsclr: '<b>Transmitter.</b> Choose which transmitter the adjustments apply to: <b>CRS</b>, the course transmitter, or <b>CLR</b>, the clearance transmitter. Each keeps its own settings. The oscilloscope shows the selected transmitter.',
-    quad: '<b>Quadrature.</b> Shifts the SBO 90° (here −90°) from the CSB, electronically or with a 90° cable, depending on the system. In quadrature the SBO adds no DDM anywhere, so DDM reads the CSB modulation balance at every angle. Technicians use this condition to verify the phasing between CSB and SBO: when phasing is optimized, any misphase widens the path, because less of the SBO contributes to DDM.',
+    quad: '<b>Quadrature.</b> Shifts the SBO 90° from normal (here −90°), electronically or with a 90° cable, depending on the system. In quadrature the SBO adds no DDM anywhere, so DDM reads the CSB modulation balance at every angle. Technicians use this condition to verify the phasing between CSB and SBO: when phasing is optimized, any misphase widens the path, because less of the SBO contributes to DDM.',
     ua: '<b>CDI current</b> at the observation point. Flight inspection works in microamps: 75 µA at the edges of the path width, 190 µA for structure below path. Glide slope needle deflection in microamps. 0.0875 DDM = 75 µA, 0.175 DDM = 150 µA = full scale. The needle stops at full scale, but the current is shown past it so you can find the 190 µA point. U/D is the direction the needle moves (up = fly up).',
     commangle: '<b>Commissioned angle.</b> The path angle this facility was commissioned at, set for the runway and site. It is often 3.00°, but not always. Flight inspection compares the measured path angle with it. (The width needs no commissioned value: it is 0.70° for every glide slope.)',
-    angle: '<b>Path angle.</b> The elevation angle where DDM is 0.000 with the current settings. Antenna heights set it; modulation balance and SBO phase can move it.',
+    angle: '<b>Path angle.</b> The elevation angle where DDM is 0.000 with the current settings. Antenna heights set it. Modulation balance can move it, and so can a misphased upper antenna.',
     width: '<b>Path envelope width</b>, what flight inspection reports as \u201cwidth\u201d. The angle between the two 75 µA points (0.0875 DDM): the lower point (150 Hz) below the path and the upper point (90 Hz) above it. Standard 0.70° for all glide slopes. Sideband Amplitude sets it. Do not confuse it with the path sector (150 µA to 150 µA, 1.4°), which is twice as wide and is not reported.',
-    sym: '<b>Symmetry.</b> The lower half of the path width (path angle to the lower 75 µA point) as a percent of the full width. 50% means the two halves are equal.',
+    sym: '<b>Symmetry.</b> The upper (90 Hz) half of the path width, from the path angle to the upper 75 µA point, as a percent of the full width. 50% means the two halves are equal.',
     cdi: '<b>CDI, Course Deviation Indicator.</b> The horizontal glide slope needle points toward the path: it moves <b>up</b> when 150 Hz predominates (aircraft below path, fly up) and <b>down</b> when 90 Hz predominates (above path, fly down). Full scale (fifth dot) = 0.175 DDM. The vertical localizer needle stays centered in this sim. The red and white GS flag appears when SDM is too low for a usable signal (about 70% in this sim).',
     vectors: 'The signals at the observation point, drawn as phasors, which shrink gently as the field gets weaker (drawn compressed so the shapes stay readable; the RF level readout gives the true dB). The left group shows the CSB (green) with the SBO (blue) added to each sideband. Only the part of the SBO in phase with the CSB is drawn, so SBO misphase or quadrature shortens the blue phasors. The right group is the resultant the receiver detects. With the capture effect array the clearance phasors (red) are shown wherever the clearance carrier is the stronger.',
     resultant: '<b>Resultant.</b> The phasor sum of CSB and SBO arriving at the observation point, scaled by field strength there. The difference in height between the resultant 150 and 90 Hz sidebands is the DDM. With the capture effect array the resultant is what the receiver detects after capture effect, so it matches the PIR.',
@@ -223,9 +223,9 @@
   function isCE() { return state.array === 'ce'; }
   function ARR() { return ARRAYS[state.array]; }
   function P() { return tx[isCE() ? state.edit : 'crs']; }      // transmitter shown in the controls
-  function active() { return isCE() ? [tx.crs, tx.clr] : [tx.crs]; }
-  function allNormal() { return active().every(function (t) { return t.on && t.modType === 'normal'; }); }
-  function anyHMI() { return tx.crs.on && (tx.crs.quad || tx.crs.modType === 'csb'); }
+  function hasPath() { return tx.crs.on && tx.crs.modType === 'normal'; }   // the course transmitter makes the path, with or without the clearance
+  // HMI: quadrature or CSB Only, or only one of the two capture effect transmitters on
+  function anyHMI() { return (tx.crs.on && (tx.crs.quad || tx.crs.modType === 'csb')) || (isCE() && tx.crs.on !== tx.clr.on); }
   function sboEff(s) { return s.sboPwr * (s.track ? s.csbPwr / 100 : 1); }
   function sboOn(t) { t = t || tx.crs; return t === tx.crs && t.on && sboEff(t) > 0 && t.modType !== 'rf' && t.modType !== 'csb'; }
 
@@ -482,7 +482,7 @@
     ctx.fillStyle = '#eef1e6'; ctx.fillRect(0, oy, W, H - oy);
     ctx.strokeStyle = '#9aa38a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
     text(ctx, 'Ground plane', W - 12, oy + 20, { align: 'right', size: 11, color: COLORS.muted });
-    var g = allNormal() ? geometry() : null, cpa = isCE() && !state.ffcfg ? capturePoint() : null;
+    var g = hasPath() ? geometry() : null, cpa = isCE() && !state.ffcfg ? capturePoint() : null;
     // elevation grid (degree numbers hidden where a path or CP label sits)
     var lblGap = 0.45 * 12 / EXAG;   // keep degree numbers clear of the path and CP labels
     for (var d = 0; d <= PAT_MAX + 1e-9; d += 0.5) {
@@ -933,7 +933,7 @@
       v.wid -= (wA - wN) * WIDTH_MON / EDGE_DDM;
     }
     if (isCE()) {
-      v.crt = !c.on ? 0 : !tx.clr.on ? 999.9 : 100 * e.csbPwr / tx.clr.csbPwr;
+      v.crt = !c.on ? 0 : !tx.clr.on ? Infinity : 100 * e.csbPwr / tx.clr.csbPwr;   // shown as a dash
       v.cmod = tx.clr.on ? tx.clr.clrMod : 0;
     }
     return v;
@@ -961,7 +961,7 @@
     MON.forEach(function (m) {
       if (m.ce && !isCE()) return;
       var x = v[m.id], st = monStatus(m, +x.toFixed(m.dp));
-      el('mv-' + m.id).textContent = (m.sign && x > 0.0005 ? '+' : '') + (Math.abs(x) < 0.0005 && m.sign ? 0 : x).toFixed(m.dp);
+      el('mv-' + m.id).textContent = !isFinite(x) ? '—' : (m.sign && x > 0.0005 ? '+' : '') + (Math.abs(x) < 0.0005 && m.sign ? 0 : x).toFixed(m.dp);
       var s2 = el('ms-' + m.id); s2.className = 'mst ' + st[0]; s2.textContent = st[1];
     });
   }
@@ -1036,12 +1036,12 @@
     // shown past full scale (the needle pegs at 150 µA) so the 190 µA SBP point can be found with the observation point
     el('uaVal').textContent = Math.abs(ua).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' D' : ' U') : '');
     drawMonitor();
-    var g = allNormal() ? geometry() : null;
+    var g = hasPath() ? geometry() : null;
     el('paVal').textContent = g ? g.pa.toFixed(2) + '°' : 'n/a';
     el('caComm').textContent = PATH.toFixed(2) + '°';
     el('cwVal').textContent = g && g.width ? g.width.toFixed(2) + '°' : 'n/a';
     el('secVal').textContent = g && g.sector ? g.sector.toFixed(2) + '°' : 'n/a';
-    el('symVal').textContent = g && g.width ? ((g.pa - g.lo) / g.width * 100).toFixed(0) + '%' : 'n/a';
+    el('symVal').textContent = g && g.width ? ((g.hi - g.pa) / g.width * 100).toFixed(0) + '%' : 'n/a';
     el('sbpVal').textContent = g && g.sbp !== null ? g.sbp.toFixed(2) + '° (' + (g.sbp / g.pa * 100).toFixed(0) + '%)' : 'n/a';
     // Reset all: active when any transmitter setting or antenna height differs from nominal
     var nom = makeTx(), moved = state.ffcfg || duMoved() || state.dh.L || state.dh.M || state.dh.U || state.ph.L || state.ph.M || state.ph.U || ['crs', 'clr'].some(function (k) {
@@ -1337,7 +1337,7 @@
           clues: 'The path angle moved ' + (f.d > 0 ? 'down' : 'up') + ' and the Path Angle monitor reads the error, while the flight check width is nearly unchanged (the Path Width monitor moves by the same amount, because it also sees the modulation balance). The scope (Course CSB) shows the lobes over- or under-kissed.',
           fix: 'Modulation Balance to ' + a.toFixed(3) + '/' + tone(-f.d) + '.' };
         case 'height': if (f.ant === 'L') return { what: 'Lower antenna ' + a + ' in ' + (f.d > 0 ? 'too high' : 'too low') + '.',
-          clues: 'Flight check shows Symmetry off 50% (' + (f.d > 0 ? 'above' : 'below') + ' it) and the width a little narrow, with the path angle on the commissioned angle, while the Monitor stays Normal and far field phasing is within reference. In a null reference system the lower (CSB) antenna height sets symmetry, and the monitor samples the signals at the antennas, so it cannot see a height error. The mast drawing shows the antenna height that is actually radiating.',
+          clues: 'Flight check shows Symmetry off 50% (' + (f.d > 0 ? 'below' : 'above') + ' it) and the width a little narrow, with the path angle on the commissioned angle, while the Monitor stays Normal and far field phasing is within reference. In a null reference system the lower (CSB) antenna height sets symmetry, and the monitor samples the signals at the antennas, so it cannot see a height error. The mast drawing shows the antenna height that is actually radiating.',
           fix: 'Lower antenna height ' + (f.d > 0 ? '−' : '+') + a + ' in.' };
           return { what: 'Upper antenna ' + a + ' in ' + (f.d > 0 ? 'too high' : 'too low') + '.',
           clues: 'Flight check shows the path angle ' + (f.d > 0 ? 'low' : 'high') + ', but the Monitor stays Normal and far field phasing is within reference, and the scope shows the CSB balanced (the lobes just kiss): the monitor samples the signals at the antennas, so it cannot see a height error. Nothing in the transmitter is off. The mast drawing shows the antenna height that is actually radiating.',

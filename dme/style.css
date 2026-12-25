@@ -96,6 +96,7 @@ table.nums tr td.warn{color:#a05200;font-weight:700}
 .chk input{width:16px;height:16px;accent-color:#1F3264;cursor:pointer}
 
 .foot{max-width:1320px;margin:0 auto;padding:6px 16px 24px;color:var(--muted);font-size:.85rem}
+.foot a,.lede a{color:var(--accent)}
 .homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent) !important;font-weight:600;font-size:.95rem;text-decoration:none}
 .homebtn:hover{background:#F7F9FC;color:var(--title) !important}
 .mobile-note{display:none;background:#1F3264;color:#FFFFFF;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:7px 16px}
@@ -130,6 +131,7 @@ body.notips .tiphint{display:none}
 .lesson-body:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
 .lesson-body p{margin:0 0 6px}
+.lesson-body a{color:var(--accent)}
 .lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}
 .lesson-body button{font-size:.8rem;padding:3px 8px}
 .lesson-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
