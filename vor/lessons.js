@@ -1,7 +1,7 @@
 /* Guided lessons for the Conventional VOR Simulation.
  * A slim panel, one step at a time. Each step points at (highlights) one or more parts of the page.
  * Lessons never change the simulation by themselves; the student makes every adjustment.
- * The only exception is the "Reset sim to nominal" button that the student presses.
+ * The only exception is the "Reset all adjustments" button that the student presses.
  */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
       { t: ['#story', '.graph', '.readouts'], zone: [{ at: '#graphCanvas', box: [4, 4, 44, 11], label: 'Lag' }, { at: '#rdVar' }, { at: '#rdInd' }], h: 'The delay is the radial', p: 'The variable peaked a quarter turn after the reference. A quarter of 360° is 90°, so the variable <b>lags 90°</b> and the aircraft is on the <b>090° radial</b>. The graph shows the same thing: the blue wave is the green wave moved 90° to the right. The receiver does nothing more than measure that lag.' },
       { t: ['.anglebar', '.graph', '.readouts'], zone: [{ at: '#rdVar' }, { at: '#rdInd' }], h: 'Move the aircraft', p: 'Use <b>◀ ▶</b> beside the radial, or drag the aircraft, to the <b>180° radial (S)</b>. The green wave has not moved, because the reference is the same everywhere. The blue wave has: it now lags 180°. Try the <b>000° radial (N)</b> as well. There the two waves lie on top of each other, because there is no delay.' },
       { t: ['#grSwitch', '#rotBtn', '.graph'], h: 'Where the waves come from', p: 'Press <b>Signal path</b> on the graph and switch <b>Pattern rotation</b> back <b>ON</b>. Follow the vertical line from top to bottom:</p><p>The <b>carrier</b> and the <b>sidebands</b> are two separate feeds. The 9960 Hz FM (frequency modulated) subcarrier amplitude modulates the carrier in the transmitter, and it holds the reference: its cycles bunch together and spread apart. The goniometer supplies the two sidebands separately. One is largest when the other is zero, which is what turns the pattern. The two feeds combine in space. At the <b>aircraft</b>, the carrier swells and shrinks as the pattern turns. The <b>receiver</b> then recovers the two 30 Hz waves and compares them.' },
-      { t: ['#quadBtn', '.graph', '.ind'], zone: [{ at: '#indCanvas', box: [35, 59, 11, 10], label: 'Flag', dark: true }], h: 'Take the variable away', p: 'Switch the <b>90° Quad Piece</b> to <b>ON</b>. Both sidebands are still being made, but they now reach the carrier 90° out of RF (radio frequency) phase. The signal at the aircraft stops swelling at 30 Hz, the blue wave goes flat, and the indicator shows its flag. The reference is still perfect, but one signal alone cannot give a radial. Switch the quad piece back to <b>OFF</b>.' }
+      { t: ['#quadBtn', '.graph', '.ind'], zone: [{ at: '#indCanvas', box: [35, 59, 11, 10], label: 'Flag', dark: true }], h: 'Take the variable away', p: 'Switch the <b>90° Quad Piece</b> to <b>ON</b>. Both sidebands are still being made, but they now reach the carrier 90° out of RF (radio frequency) phase. The signal at the aircraft stops swelling at 30 Hz, the blue wave goes flat, and the indicator shows its flag. The reference is still perfect, but one signal alone cannot give a radial. Switch the quad piece back to <b>OFF</b>.</p><p>Next en route and terminal sim: <a href="../dme/">Distance Measuring Equipment (DME) Simulation</a>.' }
     ] }
   ];
   var el = function (id) { return document.getElementById(id); };
@@ -59,7 +59,7 @@
     clearHl();
     var html = '';
     if (step === 0) html += '<p class="ref">' + REF + '</p>';
-    if (s.reset) html += '<p><button type="button" id="lessonReset">Reset sim to nominal</button></p>';
+    if (s.reset) html += '<p><button type="button" id="lessonReset">Reset all adjustments</button></p>';
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
     body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.VorSim) window.VorSim.resetAll(); });

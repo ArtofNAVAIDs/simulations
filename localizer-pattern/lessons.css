@@ -13,6 +13,7 @@
 .lesson-body:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
 .lesson-body p{margin:0 0 6px}
+.lesson-body a{color:var(--accent)}
 .lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}
 .lesson-body .do{font-weight:600}
 .lesson-body button{font-size:.8rem;padding:3px 8px}

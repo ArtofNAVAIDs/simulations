@@ -172,12 +172,14 @@ table.mon tr{cursor:help}
 .lesson-body:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lesson-body h3{font-size:.95rem;margin:4px 0 6px;color:var(--title)}
 .lesson-body p{margin:0 0 6px}
+.lesson-body a{color:var(--accent)}
 .lesson-body .ref{font-size:.8rem;color:#8a4b00;background:#fff6e6;border-radius:6px;padding:5px 8px}
 .lesson-body .do{font-weight:600}
 .lesson-body button{font-size:.8rem;padding:3px 8px}
 .lesson-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
 .lesson-foot span{font-size:.8rem;color:var(--muted)}
 .lesson-hl{outline:3px solid #F28C28 !important;outline-offset:3px;border-radius:8px;animation:hlpulse 1.6s ease-in-out infinite}
+tr.lesson-hl{outline-offset:0;border-radius:4px}
 @keyframes hlpulse{50%{outline-color:rgba(242,140,40,.35)}}
 @media (prefers-reduced-motion:reduce){.lesson-hl{animation:none}}
 @media (max-width:720px){.lesson{left:8px;right:8px;bottom:8px;width:auto;max-width:none}.lesson.left{left:8px}.lesson-body{max-height:30vh}}

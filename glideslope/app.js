@@ -123,7 +123,7 @@
     h_U: '<b>Upper antenna height</b>, relative to nominal. In a null reference system the upper (SBO) antenna sets the SBO null: raise it and the path angle drops, lower it and the path angle rises.',
     patscale: '<b>Pattern scale.</b> How far up the elevation plot reaches. <b>6°</b> shows the path and the lobes around it in the most detail. <b>9°</b> and <b>12°</b> show the higher lobes and the nulls above them, where false paths form. The aircraft can be flown up through the larger scales too.',
     pattern: 'Elevation pattern of field strength from the antenna mast and its ground reflection, seen from the side, with the mast at the bottom left. Angles are exaggerated (×12 at the 6° scale) so the shapes are readable. 150 Hz predominates below the path, 90 Hz above it.',
-    obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation. The path angle and the two 75 µA points are also stops.',
+    obs: '<b>Observation point.</b> The aircraft position, as seen from the antenna mast. The CDI and the flight check readings are taken here. Drag it, or step it 0.05° at a time from 0.10° to 5.40° elevation (higher on the 9° and 12° scales). The path angle and the two 75 µA points are also stops.',
     pir: '<b>PIR, Portable ILS Receiver, at the far field phasing point.</b> On a glide slope the PIR is a ground tool: nobody reads DDM in the air, where flight inspection works in microamps. Its main job is <b>far field phasing</b>. The PIR sits on the ground on the extended centerline (between the threshold and the middle marker) with a directional antenna at head height, facing the mast. With the SBO in <b>quadrature</b>, the DDM it reads depends on CSB/SBO phasing, and is compared with the facility reference that was set up right after the reference flight inspection (the SBO advance and delay runs that confirmed phasing is optimum). <b>+ and 150</b> = 150 Hz predominates, <b>− and 90</b> = 90 Hz predominates. Field notation writes this as 0.004/150.',
     ffref: '<b>Far field phasing reference.</b> The DDM read at this point in quadrature when phasing was optimum, and the DDM limits found by advancing and delaying the SBO by the ' + FF_TOL_DEG + '° operating tolerance. A reading inside the limits means CSB/SBO phasing is within tolerance; no need to move the phasing to prove it. References must be set again whenever phasing is optimized with flight inspection, or the CSB:SBO power ratio changes.',
     ffcfg: '<b>Far field phasing pair (capture effect).</b> A capture effect glide slope is far field phased one antenna pair at a time, with the clearance transmitter off. <b>Lower to middle:</b> CSB to the lower antenna only, SBO to the middle, upper dummy loaded; the <b>lower antenna phaser</b> is adjusted for the PIR reference. <b>Lower to upper:</b> CSB to the lower, SBO to the upper, middle dummy loaded; the <b>upper antenna phaser</b> is adjusted for the PIR reference. The two references usually differ. CSB to SBO phase is set at the transmitter, at the middle antenna thruline (0.000 DDM), not here. Restore the facility to normal afterwards.',
@@ -223,8 +223,7 @@
   function isCE() { return state.array === 'ce'; }
   function ARR() { return ARRAYS[state.array]; }
   function P() { return tx[isCE() ? state.edit : 'crs']; }      // transmitter shown in the controls
-  function active() { return isCE() ? [tx.crs, tx.clr] : [tx.crs]; }
-  function allNormal() { return active().every(function (t) { return t.on && t.modType === 'normal'; }); }
+  function hasPath() { return tx.crs.on && tx.crs.modType === 'normal'; }   // the course transmitter makes the path, with or without the clearance
   // HMI: quadrature or CSB Only, or only one of the two capture effect transmitters on
   function anyHMI() { return (tx.crs.on && (tx.crs.quad || tx.crs.modType === 'csb')) || (isCE() && tx.crs.on !== tx.clr.on); }
   function sboEff(s) { return s.sboPwr * (s.track ? s.csbPwr / 100 : 1); }
@@ -483,7 +482,7 @@
     ctx.fillStyle = '#eef1e6'; ctx.fillRect(0, oy, W, H - oy);
     ctx.strokeStyle = '#9aa38a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
     text(ctx, 'Ground plane', W - 12, oy + 20, { align: 'right', size: 11, color: COLORS.muted });
-    var g = allNormal() ? geometry() : null, cpa = isCE() && !state.ffcfg ? capturePoint() : null;
+    var g = hasPath() ? geometry() : null, cpa = isCE() && !state.ffcfg ? capturePoint() : null;
     // elevation grid (degree numbers hidden where a path or CP label sits)
     var lblGap = 0.45 * 12 / EXAG;   // keep degree numbers clear of the path and CP labels
     for (var d = 0; d <= PAT_MAX + 1e-9; d += 0.5) {
@@ -934,7 +933,7 @@
       v.wid -= (wA - wN) * WIDTH_MON / EDGE_DDM;
     }
     if (isCE()) {
-      v.crt = !c.on ? 0 : !tx.clr.on ? 999.9 : 100 * e.csbPwr / tx.clr.csbPwr;
+      v.crt = !c.on ? 0 : !tx.clr.on ? Infinity : 100 * e.csbPwr / tx.clr.csbPwr;   // shown as a dash
       v.cmod = tx.clr.on ? tx.clr.clrMod : 0;
     }
     return v;
@@ -962,7 +961,7 @@
     MON.forEach(function (m) {
       if (m.ce && !isCE()) return;
       var x = v[m.id], st = monStatus(m, +x.toFixed(m.dp));
-      el('mv-' + m.id).textContent = (m.sign && x > 0.0005 ? '+' : '') + (Math.abs(x) < 0.0005 && m.sign ? 0 : x).toFixed(m.dp);
+      el('mv-' + m.id).textContent = !isFinite(x) ? '—' : (m.sign && x > 0.0005 ? '+' : '') + (Math.abs(x) < 0.0005 && m.sign ? 0 : x).toFixed(m.dp);
       var s2 = el('ms-' + m.id); s2.className = 'mst ' + st[0]; s2.textContent = st[1];
     });
   }
@@ -1037,7 +1036,7 @@
     // shown past full scale (the needle pegs at 150 µA) so the 190 µA SBP point can be found with the observation point
     el('uaVal').textContent = Math.abs(ua).toFixed(0) + ' µA' + (Math.abs(ua) >= 0.5 ? (ua > 0 ? ' D' : ' U') : '');
     drawMonitor();
-    var g = allNormal() ? geometry() : null;
+    var g = hasPath() ? geometry() : null;
     el('paVal').textContent = g ? g.pa.toFixed(2) + '°' : 'n/a';
     el('caComm').textContent = PATH.toFixed(2) + '°';
     el('cwVal').textContent = g && g.width ? g.width.toFixed(2) + '°' : 'n/a';

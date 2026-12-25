@@ -1,7 +1,7 @@
 /* Guided lessons for the DME Simulation.
  * A slim panel, one step at a time. Each step points at (highlights) one or more parts of the page.
  * Lessons never change the simulation by themselves; the student makes every adjustment.
- * The only exception is the "Reset sim to nominal" button that the student presses.
+ * The only exception is the "Reset all adjustments" button that the student presses.
  */
 (function () {
   'use strict';
@@ -16,8 +16,8 @@
       { t: ['chip:1', 'at:aircraft|Aircraft'], h: 'The aircraft asks', p: 'Press <b>1 Aircraft asks</b>. The aircraft sends an <b>interrogation</b>: two pulses, 12 µs apart (blue). Its clock starts on the first pulse.' },
       { t: ['chip:2', 'at:station|DME'], h: 'The DME checks', p: 'Press <b>2 DME checks</b>. The pair took about <b>124 µs</b> to cross 20 NM. The DME checks that the two pulses are 12 µs apart. With the wrong spacing, it would not answer.' },
       { t: ['chip:3', 'at:delay|Reply delay'], h: 'The DME waits', p: 'Press <b>3 DME waits</b>. The DME does not answer at once. The reply (green) goes out <b>50 µs</b> after the first pulse arrived. This is the <b>reply delay</b>. The reply also uses a different frequency: 978 MHz instead of 1041 MHz.' },
-      { t: ['chip:4', 'at:total|Total time'], h: 'The reply arrives', p: 'Press <b>4 Reply arrives</b>. The clock stops on the first pulse of the reply, at <b>298.0 µs</b>. That is the trip out, the wait and the trip back, all together.' },
-      { t: ['chip:5', 'at:eq|Distance', '.ind'], h: 'Find the distance', p: 'Press <b>5 Find distance</b>. Take away the 50 µs wait and <b>248.0 µs</b> of travel is left. Every nautical mile costs 12.36 µs, out and back, so 248.0 ÷ 12.36 = <b>20.07 NM</b>. The indicator shows <b>20.1</b>.' },
+      { t: ['chip:4', 'at:total|Total time'], h: 'The reply arrives', p: 'Press <b>4 Reply arrives</b>. The clock stops on the first pulse of the reply, at <b>298.04 µs</b>. That is the trip out, the wait and the trip back, all together.' },
+      { t: ['chip:5', 'at:eq|Distance', '.ind'], h: 'Find the distance', p: 'Press <b>5 Find distance</b>. Take away the 50 µs wait and <b>248.04 µs</b> of travel is left. Every nautical mile costs 12.36 µs, out and back, so 248.04 ÷ 12.36 = <b>20.07 NM</b>. The indicator shows <b>20.1</b>.' },
       { t: ['ctl:gd', '#rdGnd', '#rdHgt', '#rdSlant', '.ind'], h: 'Slant range, not ground distance', p: 'The aircraft is 20.0 NM away along the ground but reads 20.07 NM, because DME measures the straight line up to the aircraft.</p><p>Shift-click <b>▼</b> on <b>Ground distance</b> twice, to <b>0.0 NM</b>. The aircraft is now right overhead, and the indicator shows <b>1.6 NM</b>, not zero. That is its height, 10,000 ft. Press <b>↺</b> to go back to 20 NM.' }
     ] },
     { title: 'Reply delay error', steps: [
@@ -34,7 +34,7 @@
       { t: 'at:rows|One row = one sweep', h: 'One row for each sweep', p: 'Each row starts at the moment our aircraft sends an interrogation, and the newest row is at the bottom. Let a few rows build up. The teal pulses land in a different place every time, because every aircraft varies the timing of its interrogations a little. This is called <b>jitter</b>.' },
       { t: 'at:column|Our reply', h: 'Our reply lines up', p: 'The green pulses always land at the same time, about <b>298 µs</b> after our interrogation, so they form a straight column. That is the whole trick: our own reply is the one that keeps coming back at the same time.' },
       { t: ['#againBtn', 'at:gate|Range gate', '#rdMode'], h: 'The range gate searches', p: 'The aircraft cannot see the column at once. It checks one short window of time, the <b>range gate</b>. Press <b>New search</b> and watch the gate step outward from 0 NM. To find the reply quickly, the aircraft sends up to 150 pairs a second.' },
-      { t: ['#nextEvt', '#stateChips', 'at:gatepane|Gate status'], h: 'Catch, then check', p: 'Press <b>Next event</b> until <b>Check</b> lights up. Something landed in the gate, so the gate stays put. If it was a random pulse, the next sweep has nothing there and the gate moves on.</p><p>Keep pressing until <b>Track</b> lights up. In this sim that takes five in a row.' },
+      { t: ['#nextEvt', '#stateChips', 'at:gatepane|Gate status'], h: 'Catch, then check', p: 'Press <b>Next event</b> until <b>Check</b> lights up. Something landed in the gate, so the gate stays put. If it was a random pulse, the next sweep has nothing there and the gate moves on.</p><p>Keep pressing until <b>Track</b> lights up. In this sim that takes five matching sweeps in a row.' },
       { t: ['#rdMode', '#rdInd', 'at:gate|Range gate'], h: 'Tracking', p: 'The gate is locked on our reply. The indicator changes to <b>TRK</b> and the distance appears, <b>20.07 NM</b>. The aircraft drops to about <b>27 pairs a second</b>. That leaves the DME more time to answer everyone else.' },
       { t: ['#nextEvt', '#rdMode', '#rdInd', 'at:gatepane|Gate status'], h: 'Memory', p: 'Press <b>Next event</b>. The DME sends its ident, so our replies stop. The distance does not drop out, because the aircraft holds it on <b>memory</b>. The same thing helps when a steep bank blocks the antenna for a moment. Press <b>Next event</b> again: the reply returns and tracking goes on.' },
       { t: ['ctl:pwr', '#nextEvt', '#rdInd'], h: 'When the reply does not return', p: 'Shift-click <b>▼</b> on <b>Peak Power</b> twice, to <b>0 W</b>, then press <b>Next event</b>. The aircraft goes on memory. Press <b>Next event</b> again: memory runs out, the flag shows, and the search starts over from 0 NM. Press <b>Reset all adjustments</b> when done.' }
@@ -46,7 +46,7 @@
       { t: ['ctl:traffic', '#rtTot', '#rtAgr'], h: 'Too many aircraft', p: 'Hold <b>Shift</b> and hold down <b>▲</b> until it reads <b>210</b> or more. In this sim the DME stops at <b>5400</b> replies a second. <b>AGR</b> (Automatic Gain Reduction) turns the receiver down, so only the closest 200 aircraft are answered. Press <b>↺</b> on Other aircraft.' },
       { t: ['chip:3', 'at:delay|Reply delay'], h: 'Squitter stays off the reply', p: 'Press <b>3 DME waits</b>. Once the DME has accepted an interrogation, it blanks squitter for about <b>56 µs</b>. That is why no teal pulse ever lands between the interrogation and its reply.' },
       { t: ['#identPlay', '#rtId', '#rtRep', '#rtSq', '#rtTot', '#rdMode'], h: 'Ident comes first', p: 'Turn your sound on and press <b>▶ Hear</b>, then press <b>2 DME checks</b> under the side view. While the ident is keyed it replaces everything else: <b>2700</b> ident pulse pairs a second, no replies and no squitter. The aircraft holds its distance on memory.' },
-      { t: ['#identBtn', '#rdInd'], h: 'No ident', p: 'Switch <b>Identification</b> to <b>OFF</b>. There is no flag, because the distance is still good. But without the ident the pilot cannot confirm the station and should not use it. Technicians remove the ident on purpose during maintenance to signal exactly that. Switch it back <b>ON</b>.' }
+      { t: ['#identBtn', '#rdInd'], h: 'No ident', p: 'Switch <b>Identification</b> to <b>OFF</b>. There is no flag, because the distance is still good. But without the ident the pilot cannot confirm the station and should not use it. Technicians remove the ident on purpose during maintenance to signal exactly that. Switch it back <b>ON</b>.</p><p>Next en route and terminal sim: <a href="../tacan/">TACAN Azimuth Simulation</a>, which builds on both the VOR and the DME.' }
     ] }
   ];
   var el = function (id) { return document.getElementById(id); };
@@ -132,7 +132,7 @@
     var L = LESSONS[cur], s = L.steps[step];
     var html = '';
     if (step === 0) html += '<p class="ref">' + REF + '</p>';
-    if (s.reset) html += '<p><button type="button" id="lessonReset">Reset sim to nominal</button></p>';
+    if (s.reset) html += '<p><button type="button" id="lessonReset">Reset all adjustments</button></p>';
     html += '<h3>' + s.h + '</h3><p>' + s.p + '</p>';
     body.innerHTML = html; body.scrollTop = 0;
     if (s.reset) el('lessonReset').addEventListener('click', function () { if (window.DmeSim) window.DmeSim.lessonReset(); });

@@ -4,7 +4,8 @@ Four files, no build step, no libraries. Same structure as the localizer sim.
 
 - Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop.
+- Loads the shared `../common/zonebox.js` (labeled orange box in the lessons) and `../common/sim-fit.js` (Full screen button, full-screen fit and the small-screen note).
+- Publish: open a pull request. Merging it into `main` makes it live. Raise the `?v=` number of a changed file in `index.html`.
 
 Model: image arrays above a flat, perfectly reflecting ground plane. Each antenna radiates sin(k h sin(theta)).
 - Null reference: CSB lower (h), SBO upper (2h).

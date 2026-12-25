@@ -1,10 +1,11 @@
 # TACAN Azimuth Simulation (HTML version)
 
-Four files, no build step, no libraries. Same structure as the Localizer and Glide Slope sims.
+Four files plus the shared indicator, no build step, no libraries. Same structure as the Localizer and Glide Slope sims.
 
-- Files: `index.html`, `style.css`, `app.js` (simulation) and `lessons.js` (guided lessons).
+- Files: `index.html`, `style.css`, `app.js` (simulation), `hsi.js` (generic aircraft indicator, same as `vor/hsi.js`) and `lessons.js` (guided lessons).
 - Test locally: double-click `index.html` (any modern browser).
-- Publish: commit and push in GitHub Desktop.
+- Loads the shared `../common/zonebox.js` (labeled orange box in the lessons) and `../common/sim-fit.js` (Full screen button, full-screen fit and the small-screen note).
+- Publish: open a pull request. Merging it into `main` makes it live. Raise the `?v=` number of a changed file in `index.html`.
 
 Model (simplified): the pattern rotates clockwise; field toward compass direction psi is
 `1 + m15 cos(psi - rho + e15) + m135 cos(9 (psi - rho + e135))`, rho = direction of the 15 Hz maximum.
@@ -15,4 +16,4 @@ error beyond 20 deg gives a 40 deg bearing error.
 
 Tuning (top of `app.js`): `SPEEDS` (seconds per revolution on screen), `DEFAULT_RADIAL`, `PAIRS_PER_REV`.
 Control ranges and steps are in `CONTROLS`; tooltip definitions are in `TIPS`.
-Guided lessons: `LESSONS` in `lessons.js` (lesson 1 follows the original Flash lesson).
+Guided lessons: `LESSONS` in `lessons.js` (lessons 1 and 2 follow the original Flash lesson).
