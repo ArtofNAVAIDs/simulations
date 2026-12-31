@@ -37,7 +37,7 @@
   var SBO_AMP = [1.000, 0.759, 0.414, 0.586, 0.276, 0.379, 0.138];
   var FEED = { csb: { L: 0, R: 0 }, sbo: { L: 0, R: 180 } };
 
-  var COLORS = { csb: '#1A9940', sbo: '#1A52AD', res: '#007A81', left: '#B45309', right: '#0891B2',
+  var COLORS = { csb: '#1A9940', sbo: '#1A52AD', res: '#10205A', left: '#B45309', right: '#0891B2',
                  obsA: '#78350F', obsB: '#B8860B', array: '#F28C28', ink: '#1b2430', muted: '#5b6675',
                  grid: '#dde3ea', gridDark: '#bfc7d1', idle: '#b9c3d0' };
   // 14/10 clearance colors, as in the Localizer sim: CSB red, SBO violet, resultant purple.
@@ -521,14 +521,26 @@
       var yc = lh * j + lh / 2 + 4;
       ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
       if (j) { ctx.strokeStyle = '#eef1f5'; ctx.beginPath(); ctx.moveTo(0, lh * j + 4); ctx.lineTo(W, lh * j + 4); ctx.stroke(); }
+      // near a CSB null the depths can outgrow the scale: the wave is cut at the 50% lines, with a note
+      var half = amp + 1, off = false;   // clear of the labels at the top
+      ctx.save(); ctx.beginPath(); ctx.rect(0, yc - half, W, 2 * half); ctx.clip();
       ctx.strokeStyle = ln[1]; ctx.lineWidth = 2.4; ctx.beginPath();
       for (var x = x0; x <= x1; x++) {
         var tt = (x - x0) / (x1 - x0), v = 0;
         ln[2].forEach(function (tone) { v += tone[0] * Math.sin((tt * 360 * 3 * tone[1] / 90 - tPhase * tone[1] / 90) * D2R); });
         var y = yc - amp * k * v / 0.5;   // 50% depth fills the lane
+        if (Math.abs(y - yc) > half) off = true;
         if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.stroke();
+      ctx.stroke(); ctx.restore();
+      if (off) {
+        ctx.strokeStyle = COLORS.muted; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+        [yc - half, yc + half].forEach(function (e) { ctx.beginPath(); ctx.moveTo(x0, e); ctx.lineTo(x1, e); ctx.stroke(); });
+        ctx.setLineDash([]);
+        ctx.font = '700 10px Arial'; var ow = ctx.measureText('Off scale').width;
+        ctx.fillStyle = 'rgba(251,252,253,0.85)'; ctx.fillRect(W - ow - 10, lh * j + 6, ow + 6, 13);
+        text(ctx, 'Off scale', W - 7, lh * j + 7, { size: 10, bold: true, color: COLORS.muted, align: 'right', base: 'top' });
+      }
       ctx.font = '700 10px Arial'; var tw = ctx.measureText(ln[0]).width;
       ctx.fillStyle = 'rgba(251,252,253,0.85)'; ctx.fillRect(4, lh * j + 6, tw + 6, 13);
       text(ctx, ln[0], 7, lh * j + 7, { size: 10, bold: true, color: ln[1], base: 'top' });
@@ -653,7 +665,7 @@
         }
       });
     });
-    // 3: tip to tail, left (dashed) then right (solid); thick teal = resultant
+    // 3: tip to tail, left (dashed) then right (solid); thick navy = resultant
     var x3 = cw * 2 + cw / 2;
     [['150 Hz', 100, ['c150', 's150'], US * 0.85], ['Carrier', 210, ['car'], U * 0.9], ['90 Hz', 320, ['c90', 's90'], US * 0.85]].forEach(function (g) {
       var y = g[1], pos = [x3, y], tot = [0, 0];

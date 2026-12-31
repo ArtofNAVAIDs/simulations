@@ -10,6 +10,7 @@ What it shows: the whole 14 element array radiating CSB and SBO with 90 Hz and 1
 
 Shares `app.js` / `style.css` with `../localizer-pattern/`; `<body data-mode="mod">` selects this mode.
 Tuning (top of `app.js`): `CSB_MOD` (20% per tone), `SBO_SB` (SBO sideband per tone vs carrier, teaching value), `SBO_LEVEL`.
+Colors: resultants are dark navy (#10205A) on this page, not the teal of the other sims, so they stand apart from the cyan right antenna. Past 50% depth the detected wave is cut at dashed lines and marked "Off scale".
 Bump the `?v=` number on the `app.js` and `style.css` links in `index.html` after each change.
 
 ## 14/10 dual frequency (optional)
