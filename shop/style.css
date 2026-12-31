@@ -23,7 +23,8 @@ dd{margin:0}
 .buy p{margin:0;color:var(--muted)}
 .buy .price{font-size:1.4rem;font-weight:800;color:var(--title)}
 .buy .price span{font-size:1rem;font-weight:600}
-.buy .soon{margin:4px 0;font-weight:600;color:var(--ink)}
+.buybtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0;padding:0 32px;border-radius:8px;background:var(--accent);color:#fff;font-size:1.05rem;font-weight:700;text-decoration:none}
+.buybtn:hover{background:var(--title);color:#fff}
 .button,.homebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;font-size:.95rem;text-decoration:none}
 figure{margin:24px 0 0}
 figcaption{margin-top:8px;color:var(--muted);font-size:.95rem}
