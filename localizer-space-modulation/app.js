@@ -37,7 +37,7 @@
   var SBO_AMP = [1.000, 0.759, 0.414, 0.586, 0.276, 0.379, 0.138];
   var FEED = { csb: { L: 0, R: 0 }, sbo: { L: 0, R: 180 } };
 
-  var COLORS = { csb: '#1A9940', sbo: '#1A52AD', res: '#10205A', left: '#B45309', right: '#0891B2',
+  var COLORS = { csb: '#1A9940', sbo: '#1A52AD', res: '#007A81', left: '#B45309', right: '#0891B2',
                  obsA: '#78350F', obsB: '#B8860B', array: '#F28C28', ink: '#1b2430', muted: '#5b6675',
                  grid: '#dde3ea', gridDark: '#bfc7d1', idle: '#b9c3d0' };
   // 14/10 clearance colors, as in the Localizer sim: CSB red, SBO violet, resultant purple.
@@ -665,7 +665,7 @@
         }
       });
     });
-    // 3: tip to tail, left (dashed) then right (solid); thick navy = resultant
+    // 3: tip to tail, left (dashed) then right (solid); thick teal = resultant
     var x3 = cw * 2 + cw / 2;
     [['150 Hz', 100, ['c150', 's150'], US * 0.85], ['Carrier', 210, ['car'], U * 0.9], ['90 Hz', 320, ['c90', 's90'], US * 0.85]].forEach(function (g) {
       var y = g[1], pos = [x3, y], tot = [0, 0];

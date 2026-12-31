@@ -1,7 +1,7 @@
 /* Localizer RF Pattern Development / Space Modulation - Art of Navaids. Same design scheme as ../localizer/style.css */
 :root{
   --bg:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#d5dbe3;
-  --accent:#1f4e8c; --csb:#1A9940; --sbo:#1A52AD; --res:#10205A; --title:#1F3264;
+  --accent:#1f4e8c; --csb:#1A9940; --sbo:#1A52AD; --res:#007A81; --title:#1F3264;
   --left:#B45309; --right:#0891B2; --obsA:#78350F; --obsB:#B8860B; --array:#F28C28;
 }
 *{box-sizing:border-box}
