@@ -3,7 +3,7 @@
 
   <url>
        <loc>https://artofnavaids.com/</loc>
-       <lastmod>2026-12-25</lastmod>
+       <lastmod>2026-12-31</lastmod>
   </url>
   <url>
        <loc>https://artofnavaids.com/localizer/</loc>
@@ -40,5 +40,9 @@
   <url>
        <loc>https://artofnavaids.com/fly-the-ils/</loc>
        <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+       <loc>https://artofnavaids.com/shop/</loc>
+       <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
